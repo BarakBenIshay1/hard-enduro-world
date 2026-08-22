@@ -50,6 +50,9 @@ jobs:
       - name: Validate Prisma schema
         run: pnpm exec prisma validate
 
+      - name: Apply Prisma migrations
+        run: pnpm exec prisma migrate deploy
+
       - name: Typecheck
         run: pnpm run typecheck
 
