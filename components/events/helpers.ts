@@ -40,7 +40,7 @@ export function mapTimingResults(
   }));
 }
 
-export function buildStageCard(stage: EventStage, terrain: string, elevation: string) {
+export function buildStageCard(stage: EventStage) {
   const finishedResults = stage.stageResults.filter(
     (result) => result.status === "FINISHED",
   );
@@ -57,8 +57,8 @@ export function buildStageCard(stage: EventStage, terrain: string, elevation: st
     type: stage.stageType,
     name: stage.name,
     distance: stage.distanceKm ? `${stage.distanceKm.toString()} km` : "Distance TBC",
-    terrain: terrain || "TBC",
-    elevation: elevation || "Elevation TBC",
+    terrain: "TBC",
+    elevation: "Elevation TBC",
     winner: winner ? winnerName(winner.rider) : "Pending",
     bestTime: bestTime?.totalTimeText ?? "Pending",
     dnfCount: String(dnfCount),

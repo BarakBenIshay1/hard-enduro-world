@@ -176,6 +176,7 @@ export const productionSourceRegistry: ProductionSourceRegistryEntry[] = [
     displayName: "Official Hard Enduro World Championship",
     shortDescription:
       "Series-level source for official championship calendar and event context.",
+    websiteUrl: "https://fim-hardenduro.com",
     category: "official-championship",
     priority: "critical",
     entityTypes: ["event", "stage", "season", "standings", "document", "media"],
@@ -185,7 +186,7 @@ export const productionSourceRegistry: ProductionSourceRegistryEntry[] = [
     connectorName: "hard-enduro-championship-calendar",
     tags: ["championship", "calendar"],
     notes:
-      "Website URL should be attached after manual source review. Registry entry is prepared without external validation.",
+      "Official championship website. Sporting facts still require source snapshot and review before application.",
   }),
   createSource({
     id: "red-bull-erzbergrodeo",

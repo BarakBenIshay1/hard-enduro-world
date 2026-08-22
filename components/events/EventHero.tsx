@@ -1,9 +1,8 @@
-import { CalendarDays, MapPin, Medal, Mountain } from "lucide-react";
+import { CalendarDays, MapPin, Medal } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
-import type { VerifiedEventFact } from "@/data/verified/types";
 import { buildOverview, winnerName } from "./helpers";
 import { RaceStatusBadge } from "./RaceStatusBadge";
 import type { RaceStatusView } from "./race-status";
@@ -11,14 +10,10 @@ import type { EventDetail, EventResult } from "./types";
 
 export function EventHero({
   event,
-  verifiedFact,
   raceStatus,
-  elevation,
 }: {
   event: EventDetail;
-  verifiedFact: VerifiedEventFact | null;
   raceStatus: RaceStatusView;
-  elevation: string;
 }) {
   const podium = event.results
     .filter((result) => result.overallPosition !== null && result.overallPosition <= 3)
@@ -48,7 +43,7 @@ export function EventHero({
             {event.name}
           </h1>
           <p className="mt-6 max-w-3xl text-base leading-7 text-white/[0.72] md:text-lg">
-            {verifiedFact?.eventDescription?.value ?? buildOverview(event)}
+            {buildOverview(event)}
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm font-semibold text-white/[0.72]">
             <HeroFact
@@ -61,9 +56,6 @@ export function EventHero({
               icon={CalendarDays}
               value={formatHeroDateRange(event.startDate, event.endDate)}
             />
-            {elevation ? (
-              <HeroFact icon={Mountain} value={formatElevation(elevation)} />
-            ) : null}
           </div>
         </div>
 
@@ -260,10 +252,6 @@ function formatHeroDateRange(startDate: Date, endDate?: Date | null) {
   }
 
   return `${month} ${startDay}, ${year} - ${endMonth} ${endDay}, ${endYear}`;
-}
-
-function formatElevation(elevation: string) {
-  return elevation ? `${elevation} Elevation` : "Elevation TBC";
 }
 
 function getInitials(rider: EventResult["rider"]) {

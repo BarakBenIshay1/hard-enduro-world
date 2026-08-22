@@ -16,6 +16,7 @@
     "db:studio": "prisma studio",
     "db:seed": "node --import tsx prisma/seed.ts",
     "connector:fim-calendar:dry-run": "node --import tsx scripts/fim-calendar-dry-run.ts",
+    "connector:official-championship-events:enrich": "node --import tsx scripts/official-championship-event-enrichment.ts",
     "connector:results-overall:dry-run": "node --import tsx scripts/results-overall-import.ts",
     "connector:stage-results:dry-run": "node --import tsx scripts/stage-results-import.ts",
     "test": "pnpm run test:data-quality && pnpm run test:data-quality-workflow && pnpm run test:classification-intelligence && pnpm run test:source-link-canonicalization && pnpm run test:production-content && pnpm run test:scoring-components && pnpm run test:component-rollup && pnpm run test:admin-results && pnpm run test:admin-standings && pnpm run test:standing-publications && pnpm run test:regulations && pnpm run test:results-import && pnpm run test:stage-results-import && pnpm run test:auth && pnpm run test:admin-ui",

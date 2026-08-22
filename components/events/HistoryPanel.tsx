@@ -3,24 +3,21 @@ import { Clock, Trophy } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SectionTitle } from "@/components/ui/section-title";
-import type { VerifiedEventFact } from "@/data/verified/types";
 import { CompactMetricRow } from "./dashboard-ui";
 import { winnerName } from "./helpers";
 import type { EventDetail, EventResult, SummaryRow } from "./types";
 
 export function HistoryPanel({
   event,
-  verifiedFact,
   fastestStage,
   manufacturerRows,
   previousWinner,
   finalWinner,
 }: {
   event: EventDetail;
-  verifiedFact: VerifiedEventFact | null;
   fastestStage: EventDetail["stages"][number]["stageResults"][number] | undefined;
   manufacturerRows: SummaryRow[];
-  previousWinner: string;
+  previousWinner: string | null;
   finalWinner: EventResult["rider"] | undefined;
 }) {
   return (
@@ -70,12 +67,8 @@ export function HistoryPanel({
               value={fastestStage?.totalTimeText ?? "TBC"}
             />
             <CompactMetricRow
-              label="Largest field"
-              value={
-                verifiedFact?.verifiedFinisherCount
-                  ? `${verifiedFact.verifiedFinisherCount} verified finishers`
-                  : "TBC"
-              }
+              label="Public result rows"
+              value={event.results.length > 0 ? String(event.results.length) : "TBC"}
             />
             <CompactMetricRow
               label="Best manufacturer"
@@ -83,7 +76,7 @@ export function HistoryPanel({
             />
             <CompactMetricRow
               label="Previous winner"
-              value={previousWinner || winnerName(finalWinner)}
+              value={previousWinner ?? winnerName(finalWinner)}
             />
           </div>
         </Card>

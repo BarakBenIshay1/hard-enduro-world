@@ -1,19 +1,19 @@
 import { Card } from "@/components/ui/card";
 import { SectionTitle } from "@/components/ui/section-title";
-import type { VerifiedEventFact } from "@/data/verified/types";
 import { CompactTextBlock, MetricCard } from "./dashboard-ui";
 import { UNKNOWN_VERIFIED_VALUE } from "./helpers";
+import type { EventDetail } from "./types";
 
 export function RaceOverviewPanel({
-  verifiedFact,
+  event,
+  winnerLabel,
   podiumLabel,
-  terrain,
-  elevation,
+  finisherCount,
 }: {
-  verifiedFact: VerifiedEventFact | null;
+  event: EventDetail;
+  winnerLabel: string | null;
   podiumLabel: string | null;
-  terrain: string;
-  elevation: string;
+  finisherCount: number | null;
 }) {
   return (
     <section id="race-overview" className="scroll-mt-32">
@@ -25,7 +25,7 @@ export function RaceOverviewPanel({
       <div className="mt-6 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
         <MetricCard
           label="Winner"
-          value={verifiedFact?.verifiedWinner}
+          value={winnerLabel}
           fallback={UNKNOWN_VERIFIED_VALUE}
         />
         <MetricCard
@@ -35,43 +35,20 @@ export function RaceOverviewPanel({
         />
         <MetricCard
           label="Finishers"
-          value={verifiedFact?.raceStatistics?.finishers.value}
+          value={finisherCount?.toString()}
           fallback={UNKNOWN_VERIFIED_VALUE}
         />
-        <MetricCard
-          label="Finish rate"
-          value={verifiedFact?.raceStatistics?.finishRate.value}
-          fallback="TBC"
-        />
-        <MetricCard
-          label="Terrain"
-          value={verifiedFact?.terrainDescription?.value ?? terrain}
-          fallback="TBC"
-        />
-        <MetricCard
-          label="Elevation"
-          value={verifiedFact?.elevation?.value ?? elevation}
-          fallback="TBC"
-        />
-        <MetricCard
-          label="Distance"
-          value={verifiedFact?.raceStatistics?.totalDistance.value}
-          fallback="TBC"
-        />
-        <MetricCard
-          label="Checkpoints"
-          value={verifiedFact?.raceStatistics?.checkpointCount.value}
-          fallback="TBC"
-        />
+        <MetricCard label="Finish rate" value={null} fallback="TBC" />
+        <MetricCard label="Terrain" value={null} fallback="TBC" />
+        <MetricCard label="Elevation" value={null} fallback="TBC" />
+        <MetricCard label="Distance" value={null} fallback="TBC" />
+        <MetricCard label="Checkpoints" value={null} fallback="TBC" />
       </div>
       <Card className="mt-4 p-5">
         <div className="grid gap-4 lg:grid-cols-3">
-          <CompactTextBlock title="About" text={verifiedFact?.eventDescription?.value} />
-          <CompactTextBlock title="Race format" text={verifiedFact?.eventFormat?.value} />
-          <CompactTextBlock
-            title="Course"
-            text={verifiedFact?.terrainDescription?.value}
-          />
+          <CompactTextBlock title="About" text={event.description} />
+          <CompactTextBlock title="Race format" text={null} />
+          <CompactTextBlock title="Course" text={null} />
         </div>
       </Card>
     </section>

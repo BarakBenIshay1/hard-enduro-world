@@ -198,6 +198,7 @@ function testEventDetailDoesNotShipHiddenSeedSchedule() {
   assert.doesNotMatch(eventDetailPage, /Demo entry list published/);
   assert.doesNotMatch(eventDetailPage, /Schedule placeholder/);
   assert.doesNotMatch(eventDetailPage, /buildEventDashboardPlaceholderFact/);
+  assert.doesNotMatch(eventDetailPage, /getVerifiedEventFact/);
   assert.doesNotMatch(eventHelpers, /buildEventDashboardPlaceholderFact/);
   assert.doesNotMatch(eventResultsPanel, /isVerified\s*\?\s*event\.results/);
   assert.doesNotMatch(eventResultsPanel, /isVerified\s*\?\s*event\.stages/);

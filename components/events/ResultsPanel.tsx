@@ -3,7 +3,6 @@ import { StageTimingTable } from "@/components/stage-timing-table";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SectionTitle } from "@/components/ui/section-title";
-import type { VerifiedEventFact } from "@/data/verified/types";
 import { formatOptional } from "@/lib/format";
 import { CourseMapsBlock } from "./CourseMapsBlock";
 import { CompactMessage, MetricCard } from "./dashboard-ui";
@@ -13,12 +12,10 @@ import type { EventDetail, EventResult, EventStageCard } from "./types";
 
 export function ResultsPanel({
   event,
-  verifiedFact,
   stageCards,
   racePhase,
 }: {
   event: EventDetail;
-  verifiedFact: VerifiedEventFact | null;
   stageCards: EventStageCard[];
   racePhase: RacePhase;
 }) {
@@ -77,23 +74,17 @@ export function ResultsPanel({
         <div className="grid gap-3 md:grid-cols-3">
           <MetricCard
             label="DNF"
-            value={
-              verifiedFact?.participants?.dnf.value ?? countStatus(classifiedRows, "DNF")
-            }
+            value={countStatus(classifiedRows, "DNF")}
             fallback="TBC"
           />
           <MetricCard
             label="DNS"
-            value={
-              verifiedFact?.participants?.dns.value ?? countStatus(classifiedRows, "DNS")
-            }
+            value={countStatus(classifiedRows, "DNS")}
             fallback="TBC"
           />
           <MetricCard
             label="DSQ"
-            value={
-              verifiedFact?.participants?.dsq.value ?? countStatus(classifiedRows, "DSQ")
-            }
+            value={countStatus(classifiedRows, "DSQ")}
             fallback="TBC"
           />
         </div>

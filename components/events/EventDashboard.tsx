@@ -1,5 +1,4 @@
 import { Container } from "@/components/ui/container";
-import type { VerifiedEventFact } from "@/data/verified/types";
 import { buildManufacturerRows, buildStageCard, winnerName } from "./helpers";
 import { HistoryPanel } from "./HistoryPanel";
 import { RaceOverviewPanel } from "./RaceOverviewPanel";
@@ -9,51 +8,42 @@ import type { EventDetail, EventResult } from "./types";
 
 export function EventDashboard({
   event,
-  verifiedFact,
   raceStatus,
-  terrain,
-  elevation,
-  previousWinner,
   finalWinner,
   fastestStage,
 }: {
   event: EventDetail;
-  verifiedFact: VerifiedEventFact | null;
   raceStatus: RaceStatusView;
-  terrain: string;
-  elevation: string;
-  previousWinner: string;
   finalWinner: EventResult["rider"] | undefined;
   fastestStage: EventDetail["stages"][number]["stageResults"][number] | undefined;
 }) {
-  const stageCards = event.stages.map((stage) =>
-    buildStageCard(stage, terrain, elevation),
-  );
+  const stageCards = event.stages.map((stage) => buildStageCard(stage));
   const manufacturerRows = buildManufacturerRows(event.results);
+  const winnerLabel = finalWinner ? winnerName(finalWinner) : null;
+  const finisherCount = event.results.filter(
+    (result) => result.status === "FINISHED",
+  ).length;
+  const previousEditionWinner = event.previousEditions
+    .flatMap((edition) => edition.results)
+    .find((result) => result.overallPosition === 1)?.rider;
 
   const resultsPanel = (
-    <ResultsPanel
-      event={event}
-      verifiedFact={verifiedFact}
-      stageCards={stageCards}
-      racePhase={raceStatus.phase}
-    />
+    <ResultsPanel event={event} stageCards={stageCards} racePhase={raceStatus.phase} />
   );
   const overviewPanel = (
     <RaceOverviewPanel
-      verifiedFact={verifiedFact}
+      event={event}
+      winnerLabel={winnerLabel}
       podiumLabel={getPodiumLabel(event.results)}
-      terrain={terrain}
-      elevation={elevation}
+      finisherCount={finisherCount > 0 ? finisherCount : null}
     />
   );
   const historyPanel = (
     <HistoryPanel
       event={event}
-      verifiedFact={verifiedFact}
       fastestStage={fastestStage}
       manufacturerRows={manufacturerRows}
-      previousWinner={previousWinner}
+      previousWinner={previousEditionWinner ? winnerName(previousEditionWinner) : null}
       finalWinner={finalWinner}
     />
   );

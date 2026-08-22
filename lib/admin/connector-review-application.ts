@@ -85,11 +85,18 @@ const allowedProposalFields = new Set([
   "countryCode",
   "location",
   "venue",
+  "roundNumber",
+  "organizer",
+  "description",
+  "latitude",
+  "longitude",
   "startDate",
   "endDate",
   "startDatePrecision",
   "endDatePrecision",
   "officialUrl",
+  "sourceUrl",
+  "sourceDataSourceId",
   "raceStatusCandidate",
 ]);
 
@@ -101,6 +108,11 @@ const allowedChangedFields = new Set([
   "countryCode",
   "location",
   "venue",
+  "roundNumber",
+  "organizer",
+  "description",
+  "latitude",
+  "longitude",
   "startDate",
   "endDate",
   "officialUrl",
@@ -563,6 +575,13 @@ async function applyConnectorReviewItemTransaction(
           sourceUrl: getString(context.proposed, "officialUrl"),
           createdBy: input.actor.id,
         },
+      });
+
+      await createEventSourceLinkIfNeeded({
+        client: tx,
+        eventId: event.id,
+        proposed: context.proposed,
+        reviewItemId: review.id,
       });
 
       await tx.dataVersion.create({
@@ -2601,6 +2620,11 @@ async function createEventFromReview(
       endDate: optionalDate(context.proposed, "endDate"),
       status: mapEventStatus(getString(context.proposed, "raceStatusCandidate")),
       officialUrl: validateUrl(getString(context.proposed, "officialUrl")),
+      roundNumber: getOptionalInteger(context.proposed, "roundNumber"),
+      organizer: getString(context.proposed, "organizer"),
+      description: getString(context.proposed, "description"),
+      latitude: getOptionalDecimal(context.proposed, "latitude"),
+      longitude: getOptionalDecimal(context.proposed, "longitude"),
     },
   });
 }
@@ -2670,6 +2694,15 @@ async function buildEventUpdateData(context: ApplicationContext, client: PrismaE
     }
     if (field === "city") data.city = getString(context.proposed, "location");
     if (field === "venue") data.venue = getString(context.proposed, "venue");
+    if (field === "roundNumber")
+      data.roundNumber = getOptionalInteger(context.proposed, "roundNumber");
+    if (field === "organizer") data.organizer = getString(context.proposed, "organizer");
+    if (field === "description")
+      data.description = getString(context.proposed, "description");
+    if (field === "latitude")
+      data.latitude = getOptionalDecimal(context.proposed, "latitude");
+    if (field === "longitude")
+      data.longitude = getOptionalDecimal(context.proposed, "longitude");
     if (field === "startDate")
       data.startDate = requiredDate(context.proposed, "startDate");
     if (field === "endDate") data.endDate = optionalDate(context.proposed, "endDate");
@@ -2693,6 +2726,50 @@ async function buildEventUpdateData(context: ApplicationContext, client: PrismaE
   return data;
 }
 
+async function createEventSourceLinkIfNeeded({
+  client,
+  eventId,
+  proposed,
+  reviewItemId,
+}: {
+  client: PrismaExecutor;
+  eventId: string;
+  proposed: Record<string, unknown>;
+  reviewItemId: string;
+}) {
+  const dataSourceId = getString(proposed, "sourceDataSourceId");
+  const sourceUrl = validateUrl(
+    getString(proposed, "sourceUrl") ?? getString(proposed, "officialUrl"),
+  );
+
+  if (!dataSourceId || !sourceUrl) return;
+
+  const dataSource = await client.dataSource.findUnique({
+    where: { id: dataSourceId },
+  });
+  if (!dataSource) throw new Error("SourceLink DataSource was not found.");
+
+  const existing = await client.sourceLink.findFirst({
+    where: {
+      dataSourceId,
+      entityType: "EVENT",
+      entityId: eventId,
+      url: sourceUrl,
+    },
+  });
+  if (existing) return;
+
+  await client.sourceLink.create({
+    data: {
+      dataSourceId,
+      entityType: "EVENT",
+      entityId: eventId,
+      url: sourceUrl,
+      note: `Applied from review item ${reviewItemId}`,
+    },
+  });
+}
+
 function toEventField(field: string) {
   const map: Record<string, string> = {
     event: "",
@@ -2702,6 +2779,11 @@ function toEventField(field: string) {
     slugCandidate: "slug",
     location: "city",
     venue: "venue",
+    roundNumber: "roundNumber",
+    organizer: "organizer",
+    description: "description",
+    latitude: "latitude",
+    longitude: "longitude",
     startDate: "startDate",
     endDate: "endDate",
     officialUrl: "officialUrl",
@@ -2719,6 +2801,11 @@ function getExpectedCurrentValue(expected: Record<string, unknown>, eventField: 
     slug: ["slug", "slugCandidate"],
     city: ["city", "location"],
     venue: ["venue"],
+    roundNumber: ["roundNumber"],
+    organizer: ["organizer"],
+    description: ["description"],
+    latitude: ["latitude"],
+    longitude: ["longitude"],
     startDate: ["startDate"],
     endDate: ["endDate"],
     officialUrl: ["officialUrl"],
@@ -2794,6 +2881,11 @@ function toAuditedEventState(event: {
   endDate: Date | null;
   status: EventStatus;
   officialUrl: string | null;
+  roundNumber?: number | null;
+  organizer?: string | null;
+  description?: string | null;
+  latitude?: Prisma.Decimal | number | string | null;
+  longitude?: Prisma.Decimal | number | string | null;
 }) {
   return {
     id: event.id,
@@ -2809,6 +2901,17 @@ function toAuditedEventState(event: {
     endDate: event.endDate?.toISOString() ?? null,
     status: event.status,
     officialUrl: event.officialUrl,
+    roundNumber: event.roundNumber ?? null,
+    organizer: event.organizer ?? null,
+    description: event.description ?? null,
+    latitude:
+      event.latitude === null || event.latitude === undefined
+        ? null
+        : String(event.latitude),
+    longitude:
+      event.longitude === null || event.longitude === undefined
+        ? null
+        : String(event.longitude),
   };
 }
 
@@ -2981,6 +3084,18 @@ function requiredNumber(value: Record<string, unknown>, key: string) {
 function getNumber(value: Record<string, unknown>, key: string) {
   const field = value[key];
   return typeof field === "number" && Number.isFinite(field) ? field : null;
+}
+
+function getOptionalInteger(value: Record<string, unknown>, key: string) {
+  const field = getNumber(value, key);
+  if (field === null) return null;
+  if (!Number.isInteger(field)) throw new Error(`Expected integer field: ${key}`);
+  return field;
+}
+
+function getOptionalDecimal(value: Record<string, unknown>, key: string) {
+  const field = getNumber(value, key);
+  return field === null ? null : new Prisma.Decimal(field);
 }
 
 function getString(value: Record<string, unknown>, key: string) {

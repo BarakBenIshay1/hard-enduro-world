@@ -881,13 +881,40 @@ async function main() {
     }
   });
 
+  await test("application policy supports sourced Event enrichment fields", () => {
+    assert.equal(
+      validateConnectorReviewApplicationPolicy({
+        reviewStatus: "APPROVED",
+        applicationStatus: "NOT_APPLIED",
+        suggestedAction: "UPDATE_EVENT",
+        changedFields: [
+          "description",
+          "organizer",
+          "roundNumber",
+          "latitude",
+          "longitude",
+        ],
+        proposedValues: applicationProposal({
+          description: "Official source-backed event description.",
+          organizer: "FIM Hard Enduro World Championship",
+          roundNumber: 8,
+          latitude: 42.79,
+          longitude: -4.26,
+          sourceUrl: "https://fim-hardenduro.com/calendar",
+          sourceDataSourceId: "source-official-championship",
+        }),
+      }).ok,
+      true,
+    );
+  });
+
   await test("application policy rejects unsupported fields and maps safe statuses", () => {
     assert.equal(
       validateConnectorReviewApplicationPolicy({
         reviewStatus: "APPROVED",
         applicationStatus: "NOT_APPLIED",
         suggestedAction: "UPDATE_EVENT",
-        changedFields: ["description"],
+        changedFields: ["inventedElevation"],
         proposedValues: applicationProposal(),
       }).ok,
       false,

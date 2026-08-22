@@ -5,7 +5,6 @@ import { EventHero } from "@/components/events/EventHero";
 import { getRaceDashboardTabs, getRaceStatus } from "@/components/events/race-status";
 import { Container } from "@/components/ui/container";
 import { siteConfig } from "@/config/site";
-import { getVerifiedEventFact } from "@/data/verified/events";
 import { getEventDetail } from "@/db/events";
 import { cn } from "@/lib/cn";
 
@@ -46,14 +45,7 @@ export async function generateMetadata({
 export default async function EventDetailPage({ params }: EventDetailPageProps) {
   const { slug } = await params;
   const event = await getEventDetail(slug);
-  const verifiedFact = getVerifiedEventFact(event.slug);
   const raceStatus = getRaceStatus(event);
-  const terrain = extractDescriptionField(event.description, "Terrain");
-  const elevation = extractDescriptionField(event.description, "Elevation");
-  const previousWinner = extractDescriptionField(
-    event.description,
-    "Previous winner marker",
-  );
   const finalWinner = event.results.find((result) => result.overallPosition === 1)?.rider;
   const fastestStage = event.stages
     .flatMap((stage) => stage.stageResults)
@@ -63,12 +55,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
 
   return (
     <main className="min-h-screen bg-surface text-foreground">
-      <EventHero
-        event={event}
-        verifiedFact={verifiedFact}
-        raceStatus={raceStatus}
-        elevation={elevation}
-      />
+      <EventHero event={event} raceStatus={raceStatus} />
 
       <nav className="sticky top-16 z-30 border-y border-border bg-black/[0.94] text-white shadow-xl shadow-black/20 backdrop-blur-xl">
         <Container className="overflow-x-auto py-3">
@@ -92,11 +79,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
 
       <EventDashboard
         event={event}
-        verifiedFact={verifiedFact}
         raceStatus={raceStatus}
-        terrain={terrain}
-        elevation={elevation}
-        previousWinner={previousWinner}
         finalWinner={finalWinner}
         fastestStage={fastestStage}
       />
@@ -110,13 +93,4 @@ function getDashboardTabId(tab: string) {
   }
 
   return tab.toLowerCase().replaceAll(" ", "-");
-}
-
-function extractDescriptionField(description: string | null, label: string) {
-  if (!description) {
-    return "";
-  }
-
-  const match = description.match(new RegExp(`${label}:\\s*([^.]*)`, "i"));
-  return match?.[1]?.trim() ?? "";
 }
