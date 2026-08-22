@@ -129,7 +129,9 @@ export default async function HomePage() {
         targetDate: nextEventResult.event.startDate.toISOString(),
         href: `/events/${nextEventResult.event.slug}`,
         label:
-          nextEventResult.raceStatus.phase === "live-now" ? "Current Event" : "Next Event",
+          nextEventResult.raceStatus.phase === "live-now"
+            ? "Current Event"
+            : "Next Event",
       }
     : null;
 
