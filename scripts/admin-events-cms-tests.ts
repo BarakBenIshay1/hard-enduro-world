@@ -196,10 +196,10 @@ function testAuditDiffNormalization() {
 }
 
 function testPublicEventVisibilityPolicy() {
-  assert.deepEqual(publicEventWhere, {
-    visibility: "PUBLIC",
-    archivedAt: null,
-  });
+  assert.equal(publicEventWhere.visibility, "PUBLIC");
+  assert.equal(publicEventWhere.archivedAt, null);
+  assert.ok(Array.isArray(publicEventWhere.NOT));
+  assert.match(JSON.stringify(publicEventWhere), /startsWith":"sample-/);
   assert.deepEqual(publicResultWhere, {
     archivedAt: null,
     event: {

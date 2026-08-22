@@ -91,10 +91,10 @@ export function SiteFooter() {
               Newsletter
             </h2>
             <p className="mt-2 text-sm text-white/54">
-              Newsletter capture placeholder for future race alerts and releases.
+              Race alerts and release updates will open after subscriptions are approved.
             </p>
           </div>
-          <form className="flex gap-2" aria-label="Newsletter placeholder">
+          <form className="flex gap-2" aria-label="Newsletter signup">
             <input
               type="email"
               placeholder="Email address"

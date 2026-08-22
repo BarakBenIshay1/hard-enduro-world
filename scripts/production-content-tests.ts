@@ -24,6 +24,12 @@ testPublicEntityFilters();
 testPublicMediaFilterRequiresDisplayApproval();
 testRaceStatusDoesNotKeepExpiredEventsLive();
 testHomepageDoesNotHardcodeSampleEvent();
+testPublicFiltersRejectSeededDemoEntities();
+testEventDetailDoesNotShipHiddenSeedSchedule();
+testUnknownRoutesUseNotFoundInsteadOfPlaceholderPages();
+testMiddlewareBlocksSeededEventSlugsOnly();
+testPublicEventRepositorySanitizesSeedDescriptions();
+testFooterDoesNotExposePlaceholderCopy();
 testPublicMediaQueriesUseRightsAwareFilter();
 testPhase2SchemaEnumsCompile();
 testPhase2SchemaModelsAndRelations();
@@ -122,8 +128,12 @@ function testEventPublicationBlocksWithoutSourcesAndRights() {
 }
 
 function testPublicEntityFilters() {
-  assert.deepEqual(publicEventWhere, { visibility: "PUBLIC", archivedAt: null });
-  assert.deepEqual(publicRiderWhere, { visibility: "PUBLIC", archivedAt: null });
+  assert.equal(publicEventWhere.visibility, "PUBLIC");
+  assert.equal(publicEventWhere.archivedAt, null);
+  assert.ok(Array.isArray(publicEventWhere.NOT));
+  assert.equal(publicRiderWhere.visibility, "PUBLIC");
+  assert.equal(publicRiderWhere.archivedAt, null);
+  assert.ok(Array.isArray(publicRiderWhere.NOT));
   assert.deepEqual(publicTeamWhere, { visibility: "PUBLIC", archivedAt: null });
   assert.deepEqual(publicResultWhere.event, { is: publicEventWhere });
   assert.deepEqual(publicStageResultWhere.stage, {
@@ -165,6 +175,57 @@ function testHomepageDoesNotHardcodeSampleEvent() {
   assert.match(homePage, /getHomeNextEvent/);
   assert.match(eventsRepository, /publicEventWhere/);
   assert.match(eventsRepository, /getRaceStatus/);
+}
+
+function testPublicFiltersRejectSeededDemoEntities() {
+  const eventFilter = JSON.stringify(publicEventWhere);
+  const riderFilter = JSON.stringify(publicRiderWhere);
+
+  assert.match(eventFilter, /startsWith":"demo-/);
+  assert.match(eventFilter, /startsWith":"sample-/);
+  assert.match(riderFilter, /startsWith":"demo-/);
+  assert.match(riderFilter, /startsWith":"sample-/);
+}
+
+function testEventDetailDoesNotShipHiddenSeedSchedule() {
+  const eventDetailPage = readFileSync("app/events/[slug]/page.tsx", "utf8");
+
+  assert.doesNotMatch(eventDetailPage, /className="hidden"/);
+  assert.doesNotMatch(eventDetailPage, /Demo registration opens/);
+  assert.doesNotMatch(eventDetailPage, /Demo entry list published/);
+  assert.doesNotMatch(eventDetailPage, /Schedule placeholder/);
+}
+
+function testUnknownRoutesUseNotFoundInsteadOfPlaceholderPages() {
+  const catchAllPage = readFileSync("app/[...slug]/page.tsx", "utf8");
+
+  assert.match(catchAllPage, /notFound\(\)/);
+  assert.doesNotMatch(catchAllPage, /planned for a later release/i);
+  assert.doesNotMatch(catchAllPage, /titleFromSlug/);
+}
+
+function testMiddlewareBlocksSeededEventSlugsOnly() {
+  const middleware = readFileSync("middleware.ts", "utf8");
+
+  assert.match(middleware, /isBlockedPublicEventPath/);
+  assert.match(middleware, /startsWith\("sample-"\)/);
+  assert.match(middleware, /startsWith\("demo-"\)/);
+  assert.match(middleware, /"\/events\/:path\*"/);
+}
+
+function testPublicEventRepositorySanitizesSeedDescriptions() {
+  const eventsRepository = readFileSync("db/events.ts", "utf8");
+
+  assert.match(eventsRepository, /sanitizePublicEventDescription/);
+  assert.match(eventsRepository, /demo seed data/i);
+  assert.match(eventsRepository, /not official championship data/i);
+}
+
+function testFooterDoesNotExposePlaceholderCopy() {
+  const footer = readFileSync("components/site-footer.tsx", "utf8");
+
+  assert.doesNotMatch(footer, /Newsletter capture placeholder/i);
+  assert.doesNotMatch(footer, /Newsletter placeholder/i);
 }
 
 function testPublicMediaQueriesUseRightsAwareFilter() {

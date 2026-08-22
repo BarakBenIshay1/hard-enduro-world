@@ -234,7 +234,30 @@ export async function getEventDetail(slug: string) {
   });
 
   return {
-    ...event,
-    previousEditions,
+    ...sanitizePublicEventContent(event),
+    previousEditions: previousEditions.map(sanitizePublicEventContent),
   };
+}
+
+function sanitizePublicEventContent<T extends { description: string | null }>(event: T) {
+  return {
+    ...event,
+    description: sanitizePublicEventDescription(event.description),
+  };
+}
+
+function sanitizePublicEventDescription(description: string | null) {
+  if (!description) {
+    return null;
+  }
+
+  if (
+    /demo seed data|metadata placeholder|placeholder only|not official championship data/i.test(
+      description,
+    )
+  ) {
+    return null;
+  }
+
+  return description;
 }

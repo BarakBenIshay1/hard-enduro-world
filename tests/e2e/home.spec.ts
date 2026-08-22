@@ -6,18 +6,28 @@ test("loads the real-data homepage", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: /global home of hard enduro/i }),
   ).toBeVisible();
-  await expect(page.getByRole("link", { name: "Explore Championship" })).toBeVisible();
-  await expect(page.getByText("Next Event")).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Explore Championship" }).first(),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: /Current Event|Next Event/ }),
+  ).toBeVisible();
   await expect(page.getByText("Latest News")).toBeVisible();
 });
 
-test("loads the seeded event detail with stage timing", async ({ page }) => {
-  await page.goto("/events/sample-hard-enduro-gp-2026");
+test("does not render the old sample event route as production content", async ({
+  page,
+}) => {
+  const response = await page.goto("/events/sample-hard-enduro-gp-2026");
 
-  await expect(
-    page.getByRole("heading", { name: "Sample Hard Enduro GP" }),
-  ).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Prologue" })).toBeVisible();
-  await expect(page.getByText("Manuel Lettenbichler")).toBeVisible();
-  await expect(page.getByText("05:12.000")).toBeVisible();
+  expect(response?.status()).toBe(404);
+  await expect(page.getByText("Route not found")).toBeVisible();
+  await expect(page.getByText("Sample Hard Enduro GP")).toHaveCount(0);
+});
+
+test("loads a real event detail with official result context", async ({ page }) => {
+  await page.goto("/events/erzbergrodeo-2026");
+
+  await expect(page.getByText("Red Bull Erzbergrodeo 2026").first()).toBeVisible();
+  await expect(page.getByText("Manuel Lettenbichler").first()).toBeVisible();
 });

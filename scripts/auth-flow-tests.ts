@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import type { User } from "@supabase/supabase-js";
 import { config as middlewareConfig } from "@/middleware";
 import { getPublicAdminShortcut } from "@/lib/admin/public-menu";
@@ -185,7 +186,11 @@ function testPermissions() {
 }
 
 function testMiddlewareScope() {
-  assert.deepEqual(middlewareConfig.matcher, ["/admin/:path*"]);
+  assert.deepEqual(middlewareConfig.matcher, ["/admin/:path*", "/events/:path*"]);
+
+  const middlewareSource = readFileSync("middleware.ts", "utf8");
+  assert.match(middlewareSource, /isBlockedPublicEventPath/);
+  assert.match(middlewareSource, /pathname\.startsWith\("\/admin"\)/);
 }
 
 function testPrismaSingleton() {

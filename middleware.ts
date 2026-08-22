@@ -6,6 +6,14 @@ import { hasSupabaseAuthCookie } from "@/lib/supabase/cookies";
 export function middleware(request: NextRequest) {
   const requestedPath = `${request.nextUrl.pathname}${request.nextUrl.search}`;
 
+  if (isBlockedPublicEventPath(request.nextUrl.pathname)) {
+    return new NextResponse("Route not found", { status: 404 });
+  }
+
+  if (!request.nextUrl.pathname.startsWith("/admin")) {
+    return NextResponse.next();
+  }
+
   if (!hasSupabaseAuthCookie(request.cookies.getAll())) {
     if (isAdminMediaUploadRequest(request.method, request.nextUrl.pathname)) {
       return NextResponse.json(
@@ -28,5 +36,17 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/admin/:path*", "/events/:path*"],
 };
+
+function isBlockedPublicEventPath(pathname: string) {
+  const match = pathname.match(/^\/events\/([^/]+)$/);
+  const slug = match?.[1]?.toLowerCase();
+
+  return Boolean(
+    slug &&
+    (slug.startsWith("demo-") ||
+      slug.startsWith("sample-") ||
+      slug.includes("placeholder")),
+  );
+}

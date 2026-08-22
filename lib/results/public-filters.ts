@@ -3,11 +3,21 @@ import type { Prisma } from "@prisma/client";
 export const publicEventWhere = {
   visibility: "PUBLIC",
   archivedAt: null,
+  NOT: [
+    { slug: { startsWith: "demo-" } },
+    { slug: { startsWith: "sample-" } },
+    { slug: { contains: "placeholder" } },
+  ],
 } satisfies Prisma.EventWhereInput;
 
 export const publicRiderWhere = {
   visibility: "PUBLIC",
   archivedAt: null,
+  NOT: [
+    { slug: { startsWith: "demo-" } },
+    { slug: { startsWith: "sample-" } },
+    { slug: { contains: "placeholder" } },
+  ],
 } satisfies Prisma.RiderWhereInput;
 
 export const publicTeamWhere = {
