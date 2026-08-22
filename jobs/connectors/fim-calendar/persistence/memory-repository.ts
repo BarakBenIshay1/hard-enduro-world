@@ -60,13 +60,11 @@ export function createMemoryFimCalendarPersistenceRepository({
       season,
       sourceEventId,
       currentEventId,
-      suggestedAction,
     }) {
       return reviewStore.filter(
         (item) =>
           item.connectorKey === connectorKey &&
           item.season === season &&
-          item.suggestedAction === suggestedAction &&
           item.reviewStatus === "PENDING" &&
           ((sourceEventId && item.sourceEventId === sourceEventId) ||
             (currentEventId && item.currentEventId === currentEventId)),

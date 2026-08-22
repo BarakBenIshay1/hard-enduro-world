@@ -138,6 +138,85 @@ async function main() {
     assert.equal(rows[0]?.matchingStrategy, "sponsorless-name-season");
   });
 
+  await test("country aliases do not create no-op country proposals", () => {
+    const rows = compare(
+      [
+        {
+          ...baseEvent,
+          id: "event-sea-to-sky",
+          slug: "sea-to-sky-2026",
+          name: "Sea to Sky 2026",
+          country: "Turkey",
+          countryCode: "TR",
+          location: "Kemer",
+          startDate: "2026-10-08T00:00:00.000Z",
+          endDate: "2026-10-10T00:00:00.000Z",
+          status: "SCHEDULED",
+          officialUrl:
+            "https://www.fim-moto.com/en/calendars/view/fim-hard-enduro-world-championship-tuerkiye-sea2sky-26594",
+        },
+      ],
+      [
+        {
+          eventName: "Sea2Sky",
+          seasonYear: 2026,
+          country: "Türkiye",
+          countryCode: "TUR",
+          location: "Kemer",
+          startDate: "2026-10-08",
+          endDate: "2026-10-10",
+          status: "scheduled",
+          officialUrl:
+            "https://www.fim-moto.com/en/calendars/view/fim-hard-enduro-world-championship-tuerkiye-sea2sky-26594",
+        },
+      ],
+    );
+
+    assert.equal(rows[0]?.changeType, "existing-event-unchanged");
+    assert.equal(rows[0]?.matchingStrategy, "explicit-alias");
+  });
+
+  await test("official venue-only differences create a review proposal", () => {
+    const rows = compare(
+      [
+        {
+          ...baseEvent,
+          id: "event-hixpania",
+          slug: "hixpania-hard-enduro-2026",
+          name: "Hixpania Hard Enduro 2026",
+          country: "Spain",
+          countryCode: "ES",
+          location: "Aguilar de Campoo",
+          venue: "Campoo lake and medieval old town",
+          startDate: "2026-10-23T00:00:00.000Z",
+          endDate: "2026-10-25T00:00:00.000Z",
+          status: "SCHEDULED",
+          officialUrl:
+            "https://www.fim-moto.com/en/calendars/view/fim-hard-enduro-world-championship-spain-espagne-hixpania-26591",
+        },
+      ],
+      [
+        {
+          eventName: "Hixpania",
+          seasonYear: 2026,
+          country: "Spain",
+          countryCode: "ESP",
+          location: "Aguilar de Campoo",
+          venue: "Aguilar de Campoo",
+          startDate: "2026-10-23",
+          endDate: "2026-10-25",
+          status: "scheduled",
+          officialUrl:
+            "https://www.fim-moto.com/en/calendars/view/fim-hard-enduro-world-championship-spain-espagne-hixpania-26591",
+        },
+      ],
+    );
+
+    assert.equal(rows[0]?.changeType, "location-changed");
+    assert.deepEqual(rows[0]?.currentValue?.venue, "Campoo lake and medieval old town");
+    assert.deepEqual(rows[0]?.proposedValue?.venue, "Aguilar de Campoo");
+  });
+
   await test("partial-season input suppresses unrelated missing-source warnings", () => {
     const rows = compare(
       [
@@ -438,6 +517,95 @@ async function main() {
 
     assert.equal(second.snapshotCreated, true);
     assert.equal(repository.snapshots.length, 2);
+  });
+
+  await test("changed matching interpretation creates a new snapshot and supersedes obsolete pending proposals", async () => {
+    const repository = createMemoryFimCalendarPersistenceRepository();
+    const normalized = [normalizedCandidate("Abestone", "94053")];
+
+    await persistFimCalendarReviewRun({
+      repository,
+      input: createPersistenceInput(
+        createReportWithRows([newEventRow("Abestone", "94053")]),
+        normalized,
+      ),
+    });
+    const second = await persistFimCalendarReviewRun({
+      repository,
+      input: createPersistenceInput(
+        createReportWithRows([updateEventRow("Abestone", "94053", "event-abestone")]),
+        normalized,
+      ),
+    });
+
+    assert.equal(second.snapshotCreated, true);
+    assert.equal(second.reviewItemsSuperseded.length, 1);
+    assert.equal(second.reviewItemsCreated.length, 1);
+    assert.equal(repository.snapshots.length, 2);
+    assert.equal(repository.reviewItems[0]?.reviewStatus, "SUPERSEDED");
+    assert.equal(repository.reviewItems[1]?.suggestedAction, "UPDATE_EVENT");
+  });
+
+  await test("same-snapshot field proposals for one event are retained together", async () => {
+    const repository = createMemoryFimCalendarPersistenceRepository();
+    const officialUrl = updateEventRow("Abestone", "94053", "event-abestone");
+    const dates = updateEventRow("Abestone", "94053", "event-abestone");
+    dates.changeType = "date-changed";
+
+    const result = await persistFimCalendarReviewRun({
+      repository,
+      input: createPersistenceInput(createReportWithRows([officialUrl, dates]), [
+        normalizedCandidate("Abestone", "94053"),
+      ]),
+    });
+
+    assert.equal(result.reviewItemsCreated.length, 2);
+    assert.equal(result.reviewItemsSuperseded.length, 0);
+    assert.equal(
+      repository.reviewItems.filter((item) => item.reviewStatus === "PENDING").length,
+      2,
+    );
+  });
+
+  await test("obsolete pending proposal is superseded when latest source state is unchanged", async () => {
+    const repository = createMemoryFimCalendarPersistenceRepository();
+    const countryChange = updateEventRow("Sea2Sky", "94052", "event-sea-to-sky");
+    countryChange.changeType = "country-changed";
+    countryChange.currentValue = {
+      ...countryChange.currentValue,
+      country: "Turkey",
+      countryCode: "TR",
+    };
+    countryChange.proposedValue = {
+      ...countryChange.proposedValue,
+      country: "Türkiye",
+      countryCode: "TUR",
+    };
+
+    await persistFimCalendarReviewRun({
+      repository,
+      input: createPersistenceInput(createReportWithRows([countryChange]), [
+        normalizedCandidate("Sea2Sky", "94052"),
+      ]),
+    });
+
+    const unchanged = {
+      ...countryChange,
+      changeType: "existing-event-unchanged" as const,
+    };
+    const second = await persistFimCalendarReviewRun({
+      repository,
+      input: createPersistenceInput(createReportWithRows([unchanged]), [
+        { ...normalizedCandidate("Sea2Sky", "94052"), country: "Türkiye" },
+      ]),
+    });
+
+    assert.equal(second.reviewItemsSuperseded.length, 1);
+    assert.equal(repository.reviewItems[0]?.reviewStatus, "SUPERSEDED");
+    assert.equal(
+      repository.reviewItems.filter((item) => item.reviewStatus === "PENDING").length,
+      0,
+    );
   });
 
   await test("same pending proposed change is reused across new snapshot", async () => {
@@ -862,6 +1030,26 @@ function newEventRow(
     matchingStrategy: "unmatched",
     matchingConfidence: 0,
     ambiguousReason: null,
+  };
+}
+
+function updateEventRow(
+  eventName: string,
+  sourceEventId: string,
+  currentEventId: string,
+): FimCalendarDryRunReport["rows"][number] {
+  return {
+    ...newEventRow(eventName, sourceEventId),
+    currentValue: {
+      id: currentEventId,
+      slug: `${eventName.toLowerCase()}-hard-enduro-2026`,
+      eventName,
+      seasonYear: 2026,
+      location: "Old Venue",
+    },
+    changeType: "official-url-changed",
+    matchingStrategy: "explicit-alias",
+    matchingConfidence: 0.96,
   };
 }
 

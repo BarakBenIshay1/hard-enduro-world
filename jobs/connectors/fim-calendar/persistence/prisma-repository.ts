@@ -69,13 +69,11 @@ export function createPrismaFimCalendarPersistenceRepository(
       season,
       sourceEventId,
       currentEventId,
-      suggestedAction,
     }) {
       const items = await client.connectorReviewItem.findMany({
         where: {
           connectorKey,
           season,
-          suggestedAction,
           reviewStatus: "PENDING",
           OR: [
             ...(sourceEventId ? [{ sourceEventId }] : []),

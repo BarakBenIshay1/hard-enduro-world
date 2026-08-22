@@ -295,10 +295,14 @@ function detectFieldChanges(
   ) {
     changes.push("time-changed");
   }
-  if (normalizeNullable(event.country) !== normalizeNullable(candidate.country)) {
+  if (!canonicalCountriesEqual(event, candidate)) {
     changes.push("country-changed");
   }
-  if (normalizeNullable(event.location) !== normalizeNullable(candidate.location)) {
+  if (
+    normalizeNullable(event.location) !== normalizeNullable(candidate.location) ||
+    (candidate.venue !== null &&
+      normalizeNullable(event.venue) !== normalizeNullable(candidate.venue))
+  ) {
     changes.push("location-changed");
   }
   if (
@@ -479,14 +483,47 @@ function hasCountryLocationDateMatch(
   event: FimCalendarCurrentEvent,
   candidate: NormalizedFimCalendarEventCandidate,
 ) {
-  const countryMatches =
-    normalizeNullable(event.countryCode) === normalizeNullable(candidate.countryCode) ||
-    normalizeNullable(event.country) === normalizeNullable(candidate.country);
+  const countryMatches = canonicalCountriesEqual(event, candidate);
   const locationMatches =
     normalizeNullable(event.location) === normalizeNullable(candidate.location) ||
     normalizeNullable(event.venue) === normalizeNullable(candidate.venue);
 
   return countryMatches && locationMatches && dateRangesOverlap(event, candidate);
+}
+
+function canonicalCountriesEqual(
+  event: Pick<FimCalendarCurrentEvent, "country" | "countryCode">,
+  candidate: Pick<NormalizedFimCalendarEventCandidate, "country" | "countryCode">,
+) {
+  const eventTokens = countryTokens(event.country, event.countryCode);
+  const candidateTokens = countryTokens(candidate.country, candidate.countryCode);
+
+  return eventTokens.some((token) => candidateTokens.includes(token));
+}
+
+function countryTokens(country: string | null, countryCode: string | null) {
+  const tokens = [country, countryCode]
+    .map(normalizeCountryToken)
+    .filter((token): token is string => Boolean(token));
+
+  return [...new Set(tokens)];
+}
+
+function normalizeCountryToken(value: string | null) {
+  const normalized = normalizeNullable(value);
+  if (!normalized) return null;
+
+  const aliases: Record<string, string> = {
+    esp: "es",
+    ita: "it",
+    prt: "pt",
+    swe: "se",
+    tur: "tr",
+    türkiye: "turkey",
+    usa: "us",
+  };
+
+  return aliases[normalized] ?? normalized;
 }
 
 function dateRangesOverlap(

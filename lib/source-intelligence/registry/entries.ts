@@ -168,6 +168,7 @@ export const productionSourceRegistry: ProductionSourceRegistryEntry[] = [
     updateTypes: ["calendar", "results", "standings", "documents"],
     refreshFrequency: "daily",
     connectorName: "fim-calendar",
+    connectorVersion: "fim-calendar-v4",
     tags: ["championship", "fim", "primary"],
   }),
   createSource({

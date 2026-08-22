@@ -42,7 +42,27 @@ export async function persistFimCalendarReviewRun({
       notes: candidate.notes,
     }))
     .sort(compareNormalizedEvents);
-  const payloadChecksum = createStableChecksum(normalizedPayload);
+  const matchingPayload = input.report.rows
+    .map((row) => ({
+      eventName: row.eventName,
+      currentEventId:
+        typeof row.currentValue?.id === "string" ? row.currentValue.id : null,
+      sourceEventId:
+        typeof row.proposedValue?.sourceEventId === "string"
+          ? row.proposedValue.sourceEventId
+          : null,
+      changeType: row.changeType,
+      matchingStrategy: row.matchingStrategy,
+      matchingConfidence: row.matchingConfidence,
+      proposedValue: row.proposedValue,
+      currentValue: row.currentValue,
+    }))
+    .sort(compareMatchingRows);
+  const payloadChecksum = createStableChecksum({
+    connectorVersion: input.connectorVersion ?? null,
+    normalizedPayload,
+    matchingPayload,
+  });
   const season = input.report.summary.seasonYear;
   const sourceKey = input.report.summary.sourceId;
   const actionableRows = input.report.rows
@@ -80,6 +100,7 @@ export async function persistFimCalendarReviewRun({
       buildSnapshotInput({
         input,
         normalizedPayload,
+        matchingPayload,
         payloadChecksum,
         sourceKey,
       }),
@@ -87,6 +108,10 @@ export async function persistFimCalendarReviewRun({
     const created: PersistableReviewItem[] = [];
     const reused: PersistableReviewItem[] = [];
     const superseded: PersistableReviewItem[] = [];
+    const activeDeduplicationKeys = new Set(
+      actionableRows.map((actionable) => actionable.input.deduplicationKey),
+    );
+    const supersededIds = new Set<string>();
 
     for (const actionable of actionableRows) {
       const pendingSameChange =
@@ -114,6 +139,9 @@ export async function persistFimCalendarReviewRun({
         });
 
       for (const item of pendingForSameEvent) {
+        if (item.snapshotId === snapshot.id) continue;
+        if (supersededIds.has(item.id)) continue;
+        supersededIds.add(item.id);
         superseded.push(await transactionRepository.supersedeReviewItem(item.id));
       }
 
@@ -123,6 +151,30 @@ export async function persistFimCalendarReviewRun({
           input: actionable.input,
         }),
       );
+    }
+
+    for (const row of input.report.rows) {
+      if (row.changeType === "not-evaluated-partial-input") continue;
+
+      const sourceEventId = stringValue(row.proposedValue?.sourceEventId);
+      const currentEventId = stringValue(row.currentValue?.id);
+      if (!sourceEventId && !currentEventId) continue;
+
+      const pendingForSameEvent =
+        await transactionRepository.findPendingReviewItemsForEvent({
+          connectorKey,
+          season,
+          sourceEventId,
+          currentEventId,
+        });
+
+      for (const item of pendingForSameEvent) {
+        if (item.snapshotId === snapshot.id) continue;
+        if (activeDeduplicationKeys.has(item.deduplicationKey)) continue;
+        if (supersededIds.has(item.id)) continue;
+        supersededIds.add(item.id);
+        superseded.push(await transactionRepository.supersedeReviewItem(item.id));
+      }
     }
 
     return {
@@ -214,11 +266,13 @@ export function toActionableReviewRow(
 function buildSnapshotInput({
   input,
   normalizedPayload,
+  matchingPayload,
   payloadChecksum,
   sourceKey,
 }: {
   input: FimCalendarPersistenceInput;
   normalizedPayload: unknown;
+  matchingPayload: unknown;
   payloadChecksum: string;
   sourceKey: string;
 }): FimCalendarSnapshotInput {
@@ -246,10 +300,33 @@ function buildSnapshotInput({
     gitCommitSha: input.gitCommitSha ?? null,
     connectorVersion: input.connectorVersion ?? null,
     normalizedPayload,
-    matchingPayload: input.report.rows,
+    matchingPayload,
     diagnostics,
     payloadChecksum,
   };
+}
+
+function compareMatchingRows(left: unknown, right: unknown) {
+  const leftRow = left as {
+    sourceEventId?: string | null;
+    currentEventId?: string | null;
+    eventName?: string;
+    changeType?: string;
+  };
+  const rightRow = right as {
+    sourceEventId?: string | null;
+    currentEventId?: string | null;
+    eventName?: string;
+    changeType?: string;
+  };
+  return (
+    [
+      (leftRow.sourceEventId ?? "").localeCompare(rightRow.sourceEventId ?? ""),
+      (leftRow.currentEventId ?? "").localeCompare(rightRow.currentEventId ?? ""),
+      (leftRow.eventName ?? "").localeCompare(rightRow.eventName ?? ""),
+      (leftRow.changeType ?? "").localeCompare(rightRow.changeType ?? ""),
+    ].find((value) => value !== 0) ?? 0
+  );
 }
 
 function toSuggestedAction(
