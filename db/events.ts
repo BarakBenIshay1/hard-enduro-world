@@ -1,7 +1,9 @@
 import { notFound } from "next/navigation";
+import { getRaceStatus, getRaceStatusPriority } from "@/components/events/race-status";
 import { prisma } from "@/lib/prisma";
 import {
   publicEventWhere,
+  publicMediaItemWhere,
   publicResultWhere,
   publicStageResultWhere,
 } from "@/lib/results/public-filters";
@@ -45,6 +47,47 @@ export async function getHomeSummary() {
     stageResultCount,
     latestEvents,
   };
+}
+
+export async function getHomeNextEvent(now: Date = new Date()) {
+  const events = await prisma.event.findMany({
+    where: publicEventWhere,
+    orderBy: [{ startDate: "asc" }],
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      startDate: true,
+      endDate: true,
+      status: true,
+      liveStatus: true,
+      country: {
+        select: {
+          name: true,
+        },
+      },
+    },
+  });
+
+  return (
+    events
+      .map((event) => ({
+        event,
+        raceStatus: getRaceStatus(event, now),
+      }))
+      .filter(({ raceStatus }) => raceStatus.phase !== "race-completed")
+      .sort((a, b) => {
+        const priority =
+          getRaceStatusPriority(a.raceStatus.phase) -
+          getRaceStatusPriority(b.raceStatus.phase);
+
+        if (priority !== 0) {
+          return priority;
+        }
+
+        return a.event.startDate.getTime() - b.event.startDate.getTime();
+      })[0] ?? null
+  );
 }
 
 export async function getEventsList() {
@@ -145,6 +188,7 @@ export async function getEventDetail(slug: string) {
         },
       },
       mediaItems: {
+        where: publicMediaItemWhere,
         orderBy: { uploadedAt: "desc" },
       },
     },

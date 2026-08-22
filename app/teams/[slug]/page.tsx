@@ -163,7 +163,7 @@ export default async function TeamProfilePage({ params }: TeamProfilePageProps) 
             </div>
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/64 to-transparent p-6 text-white">
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-white/[0.52]">
-                Team identity placeholder
+                Team profile
               </p>
               <h2 className="mt-2 text-3xl font-black">{team.name}</h2>
             </div>
@@ -174,7 +174,7 @@ export default async function TeamProfilePage({ params }: TeamProfilePageProps) 
           <SectionTitle
             eyebrow="History"
             title="Organization profile"
-            description={`${team.name} is represented with seeded/demo records and a page structure ready for official biographies, historic partnerships, and automated result imports in a later release.`}
+            description={`${team.name} has a structured team profile ready for official biographies, historic partnerships, and approved result imports.`}
           />
           <div className="mt-8 grid gap-3 sm:grid-cols-2">
             <InfoCard label="Country" value={team.country?.name ?? "TBC"} icon={Flag} />
@@ -541,7 +541,7 @@ function MiniMetric({ label, value }: { label: string; value: number }) {
 }
 
 function getFoundationYear(slug: string) {
-  const demoFoundationYears: Record<string, number> = {
+  const knownFoundationYears: Record<string, number> = {
     "red-bull-ktm-factory-racing": 2003,
     "factory-sherco-racing": 1998,
     "husqvarna-factory-racing": 2013,
@@ -551,7 +551,7 @@ function getFoundationYear(slug: string) {
     "independent-hard-enduro": 2026,
   };
 
-  return demoFoundationYears[slug] ?? 2026;
+  return knownFoundationYears[slug] ?? 2026;
 }
 
 function unique(values: string[]) {
@@ -658,12 +658,12 @@ function buildTeamTimeline({
     {
       year: 2026,
       title: "Manufacturer relationship",
-      description: `${teamName} is currently represented with ${manufacturer} affiliation data in the demo dataset.`,
+      description: `${teamName} is currently represented with ${manufacturer} affiliation data.`,
     },
     {
       year: 2026,
       title: "Competitive record",
-      description: `${championships} championship marker${championships === 1 ? "" : "s"} and ${wins} event win${wins === 1 ? "" : "s"} are derived from seeded career records.`,
+      description: `${championships} championship marker${championships === 1 ? "" : "s"} and ${wins} event win${wins === 1 ? "" : "s"} are available in current team records.`,
     },
     {
       year: 2026,

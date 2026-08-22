@@ -160,7 +160,7 @@ export default async function ManufacturerProfilePage({
             </div>
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/64 to-transparent p-6 text-white">
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-white/[0.52]">
-                Manufacturer identity placeholder
+                Manufacturer profile
               </p>
               <h2 className="mt-2 text-3xl font-black">{manufacturer.name}</h2>
             </div>
@@ -173,7 +173,7 @@ export default async function ManufacturerProfilePage({
             title="Factory profile"
             description={
               manufacturer.description ??
-              `${manufacturer.name} is represented with seeded/demo records and a page structure ready for official factory biographies, motorcycle histories, and automated championship statistics.`
+              `${manufacturer.name} has a structured manufacturer profile ready for official factory biographies, motorcycle histories, and approved championship statistics.`
             }
           />
           <div className="mt-8 grid gap-3 sm:grid-cols-2">
@@ -499,7 +499,7 @@ function SummaryCard({
 }
 
 function getFoundationYear(slug: string) {
-  const demoFoundationYears: Record<string, number> = {
+  const knownFoundationYears: Record<string, number> = {
     ktm: 1934,
     husqvarna: 1903,
     gasgas: 1985,
@@ -511,7 +511,7 @@ function getFoundationYear(slug: string) {
     fantic: 1968,
   };
 
-  return demoFoundationYears[slug] ?? 2026;
+  return knownFoundationYears[slug] ?? 2026;
 }
 
 function uniqueById<T extends { id: string }>(items: T[]) {
@@ -625,13 +625,13 @@ function buildManufacturerTimeline({
       title: "Motorcycle program",
       description:
         motorcycles.length > 0
-          ? `${motorcycles.join(", ")} form the current seeded motorcycle preview for this manufacturer.`
-          : "Motorcycle history is ready for Step 10 expansion.",
+          ? `${motorcycles.join(", ")} are currently connected to this manufacturer profile.`
+          : "Motorcycle history will appear after approved source evidence is available.",
     },
     {
       year: 2026,
       title: "Championship record",
-      description: `${championships} championship marker${championships === 1 ? "" : "s"} and ${wins} win${wins === 1 ? "" : "s"} are derived from seeded career records.`,
+      description: `${championships} championship marker${championships === 1 ? "" : "s"} and ${wins} win${wins === 1 ? "" : "s"} are available in current manufacturer records.`,
     },
     {
       year: 2026,

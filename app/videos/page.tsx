@@ -61,14 +61,12 @@ export default async function VideosPage() {
       },
     },
   }));
-  const videos = approvedVideos.length > 0 ? approvedVideos : placeholderVideos;
-
   return (
     <main className="min-h-screen bg-surface text-foreground">
       <VideoHub
         sources={videoSources}
         events={events.map((event) => ({ id: event.id, name: event.name }))}
-        videos={videos}
+        videos={approvedVideos}
       />
     </main>
   );
@@ -118,53 +116,6 @@ const videoSources: VideoSource[] = [
     featured: true,
   },
 ];
-
-const placeholderVideos: VideoFeedItem[] = [
-  createPlaceholderVideo(
-    "placeholder-red-bull",
-    "Red Bull Motorsports",
-    "Official Brand",
-  ),
-  createPlaceholderVideo(
-    "placeholder-erzberg",
-    "Red Bull Erzbergrodeo",
-    "Official Event",
-  ),
-  createPlaceholderVideo("placeholder-romaniacs", "Red Bull Romaniacs", "Official Event"),
-  createPlaceholderVideo(
-    "placeholder-sea-to-sky",
-    "Sea to Sky Official",
-    "Official Event",
-  ),
-  createPlaceholderVideo("placeholder-manuel", "Manuel Lettenbichler", "Official Rider"),
-  createPlaceholderVideo("placeholder-media-mike", "Media Mike TV", "Trusted Creator"),
-];
-
-function createPlaceholderVideo(
-  id: string,
-  sourceName: string,
-  sourceType: VideoSource["type"],
-): VideoFeedItem {
-  return {
-    id,
-    title: null,
-    sourceName,
-    sourceType,
-    contentType: null,
-    eventName: null,
-    publishedAt: null,
-    duration: null,
-    verified: false,
-    url: null,
-    placeholder: true,
-    relations: {
-      source: {
-        id: sourceName.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-        name: sourceName,
-      },
-    },
-  };
-}
 
 function classifySourceType(provider: string | null): VideoSource["type"] {
   const normalized = provider?.toLowerCase() ?? "";

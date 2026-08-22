@@ -175,9 +175,7 @@ export default async function MotorcycleProfilePage({
             <div className="absolute inset-0 bg-gradient-to-t from-black via-black/38 to-transparent" />
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/64 to-transparent p-6 text-white">
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-white/[0.52]">
-                {motorcycle.heroImage
-                  ? "Motorcycle hero image"
-                  : "Motorcycle image placeholder"}
+                {motorcycle.heroImage ? "Motorcycle hero image" : "Motorcycle profile"}
               </p>
               <h2 className="mt-2 text-3xl font-black">{name}</h2>
             </div>
@@ -190,7 +188,7 @@ export default async function MotorcycleProfilePage({
             title="Built for extreme terrain data."
             description={
               motorcycle.description ??
-              "This seeded/demo motorcycle profile is ready for official specifications, setup notes, rider usage, and performance analytics in a later release."
+              "Official specifications, setup notes, rider usage, and performance analytics will appear here after approved source evidence is available."
             }
           />
           <div className="mt-8 grid gap-3 sm:grid-cols-2">
@@ -333,7 +331,7 @@ export default async function MotorcycleProfilePage({
           <section>
             <SectionTitle
               eyebrow="Comparison"
-              title="Motorcycle comparison placeholder"
+              title="Motorcycle comparison reserved"
               description="Future comparisons will support model-vs-model analysis without adding that engine in Step 10."
             />
             <Card className="mt-8 bg-white/[0.045] p-6 text-white">

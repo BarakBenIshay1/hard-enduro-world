@@ -42,3 +42,8 @@ export const publicStageResultWhere = {
     },
   },
 } satisfies Prisma.StageResultWhereInput;
+
+export const publicMediaItemWhere = {
+  archivedAt: null,
+  publicDisplayAllowed: true,
+} satisfies Prisma.MediaItemWhereInput;

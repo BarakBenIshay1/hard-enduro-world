@@ -23,6 +23,8 @@ import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
 import { SectionTitle } from "@/components/ui/section-title";
+import { getHomeNextEvent } from "@/db/events";
+import { formatDateRange } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Hard Enduro World Championship",
@@ -31,14 +33,6 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/",
   },
-};
-
-const nextEvent = {
-  name: "Sample Hard Enduro GP",
-  country: "Austria",
-  dateLabel: "June 1-3, 2026",
-  targetDate: "2026-06-01T08:00:00.000Z",
-  href: "/events/sample-hard-enduro-gp-2026",
 };
 
 const standings = [
@@ -122,7 +116,23 @@ function VisualPlaceholder({ label, className }: { label: string; className?: st
   );
 }
 
-export default function HomePage() {
+export default async function HomePage() {
+  const nextEventResult = await getHomeNextEvent();
+  const nextEvent = nextEventResult
+    ? {
+        name: nextEventResult.event.name,
+        country: nextEventResult.event.country?.name ?? "Country TBC",
+        dateLabel: formatDateRange(
+          nextEventResult.event.startDate,
+          nextEventResult.event.endDate,
+        ),
+        targetDate: nextEventResult.event.startDate.toISOString(),
+        href: `/events/${nextEventResult.event.slug}`,
+        label:
+          nextEventResult.raceStatus.phase === "live-now" ? "Current Event" : "Next Event",
+      }
+    : null;
+
   return (
     <main className="bg-surface text-foreground">
       <section className="relative flex min-h-screen items-end overflow-hidden bg-black text-white">
@@ -145,8 +155,8 @@ export default function HomePage() {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <ButtonLink href="/championship">Explore Championship</ButtonLink>
-              <ButtonLink href={nextEvent.href} variant="secondary">
-                Next Event
+              <ButtonLink href={nextEvent?.href ?? "/events"} variant="secondary">
+                {nextEvent?.label ?? "Browse Events"}
               </ButtonLink>
             </div>
           </Reveal>
@@ -162,23 +172,34 @@ export default function HomePage() {
       <section className="border-y border-border bg-black text-white">
         <Container className="grid gap-8 py-10 lg:grid-cols-[1fr_520px] lg:items-center">
           <Reveal>
-            <Badge>Next Event</Badge>
-            <h2 className="mt-4 text-3xl font-semibold sm:text-5xl">{nextEvent.name}</h2>
+            <Badge>{nextEvent?.label ?? "Events"}</Badge>
+            <h2 className="mt-4 text-3xl font-semibold sm:text-5xl">
+              {nextEvent?.name ?? "No live or upcoming public event"}
+            </h2>
             <div className="mt-5 flex flex-wrap gap-4 text-sm text-white/[0.64]">
               <span className="inline-flex items-center gap-2">
                 <Flag className="h-4 w-4 text-accent" />
-                {nextEvent.country}
+                {nextEvent?.country ?? "Public calendar"}
               </span>
               <span className="inline-flex items-center gap-2">
                 <Clock className="h-4 w-4 text-accent" />
-                {nextEvent.dateLabel}
+                {nextEvent?.dateLabel ?? "No date available"}
               </span>
             </div>
           </Reveal>
           <Reveal delay={0.08}>
-            <Countdown targetDate={nextEvent.targetDate} />
-            <ButtonLink href={nextEvent.href} className="mt-5 w-full">
-              Open Event
+            {nextEvent ? (
+              <Countdown targetDate={nextEvent.targetDate} />
+            ) : (
+              <Card className="bg-white/[0.045] p-6 text-white">
+                <p className="text-sm leading-6 text-white/[0.68]">
+                  The public calendar is available, but no live or upcoming public event
+                  is currently eligible for a featured event card.
+                </p>
+              </Card>
+            )}
+            <ButtonLink href={nextEvent?.href ?? "/events"} className="mt-5 w-full">
+              {nextEvent ? "Open Event" : "Browse Events"}
             </ButtonLink>
           </Reveal>
         </Container>
@@ -191,20 +212,24 @@ export default function HomePage() {
         <Reveal delay={0.08}>
           <SectionTitle
             eyebrow="Featured Event"
-            title="Iron Mountain opens the season with pressure from the first flag."
-            description="A seeded preview of the event experience: location, winner context, stage timing, and a route into the first public event detail page."
+            title={
+              nextEvent
+                ? `${nextEvent.name} is the current public event focus.`
+                : "Browse the public championship calendar."
+            }
+            description="Event detail pages use reviewed database records. Missing official timing, source, and media fields remain empty until verified evidence is approved."
           />
           <div className="mt-6 grid gap-3 text-sm text-foreground/[0.68]">
             <span className="inline-flex items-center gap-2">
               <MapPin className="h-4 w-4 text-accent" />
-              Eisenerz, Austria
+              {nextEvent?.country ?? "Location pending verified event data"}
             </span>
             <span className="inline-flex items-center gap-2">
               <Trophy className="h-4 w-4 text-accent" />
-              Previous winner: Manuel Lettenbichler
+              Official results appear only after review and apply
             </span>
           </div>
-          <ButtonLink href={nextEvent.href} className="mt-8">
+          <ButtonLink href={nextEvent?.href ?? "/events"} className="mt-8">
             Explore Event
           </ButtonLink>
         </Reveal>

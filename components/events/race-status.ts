@@ -23,20 +23,20 @@ export function getRaceStatus(
     .filter(Boolean)
     .map((value) => String(value).toUpperCase());
 
-  if (explicitStatus.some((status) => liveValues.has(status))) {
-    return { phase: "live-now", label: "Live Now" };
-  }
-
-  if (explicitStatus.some((status) => completedValues.has(status))) {
-    return { phase: "race-completed", label: "Race Completed" };
-  }
-
   const startTime = event.startDate.getTime();
   const endTime = (event.endDate ?? event.startDate).getTime();
   const currentTime = now.getTime();
 
   if (currentTime > endTime) {
     return { phase: "race-completed", label: "Race Completed" };
+  }
+
+  if (explicitStatus.some((status) => completedValues.has(status))) {
+    return { phase: "race-completed", label: "Race Completed" };
+  }
+
+  if (explicitStatus.some((status) => liveValues.has(status))) {
+    return { phase: "live-now", label: "Live Now" };
   }
 
   if (currentTime >= startTime && currentTime <= endTime) {

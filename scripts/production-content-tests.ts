@@ -10,15 +10,21 @@ import {
 import { getEventContentReadiness } from "@/lib/content/readiness";
 import {
   publicEventWhere,
+  publicMediaItemWhere,
   publicResultWhere,
   publicRiderWhere,
   publicStageResultWhere,
   publicTeamWhere,
 } from "@/lib/results/public-filters";
+import { getRaceStatus } from "@/components/events/race-status";
 
 testEventContentReadinessDimensions();
 testEventPublicationBlocksWithoutSourcesAndRights();
 testPublicEntityFilters();
+testPublicMediaFilterRequiresDisplayApproval();
+testRaceStatusDoesNotKeepExpiredEventsLive();
+testHomepageDoesNotHardcodeSampleEvent();
+testPublicMediaQueriesUseRightsAwareFilter();
 testPhase2SchemaEnumsCompile();
 testPhase2SchemaModelsAndRelations();
 testPhase2MigrationIsAdditive();
@@ -127,6 +133,47 @@ function testPublicEntityFilters() {
       },
     },
   });
+}
+
+function testPublicMediaFilterRequiresDisplayApproval() {
+  assert.deepEqual(publicMediaItemWhere, {
+    archivedAt: null,
+    publicDisplayAllowed: true,
+  });
+}
+
+function testRaceStatusDoesNotKeepExpiredEventsLive() {
+  const status = getRaceStatus(
+    {
+      liveStatus: "LIVE",
+      status: "LIVE",
+      startDate: new Date("2026-06-20T00:00:00.000Z"),
+      endDate: new Date("2026-06-21T23:59:59.000Z"),
+    },
+    new Date("2026-08-22T12:00:00.000Z"),
+  );
+
+  assert.equal(status.phase, "race-completed");
+}
+
+function testHomepageDoesNotHardcodeSampleEvent() {
+  const homePage = readFileSync("app/page.tsx", "utf8");
+  const eventsRepository = readFileSync("db/events.ts", "utf8");
+
+  assert.doesNotMatch(homePage, /sample-hard-enduro-gp-2026/i);
+  assert.doesNotMatch(homePage, /Sample Hard Enduro GP/i);
+  assert.match(homePage, /getHomeNextEvent/);
+  assert.match(eventsRepository, /publicEventWhere/);
+  assert.match(eventsRepository, /getRaceStatus/);
+}
+
+function testPublicMediaQueriesUseRightsAwareFilter() {
+  const eventsRepository = readFileSync("db/events.ts", "utf8");
+  const videosRepository = readFileSync("db/videos.ts", "utf8");
+
+  assert.match(eventsRepository, /publicMediaItemWhere/);
+  assert.match(videosRepository, /publicMediaItemWhere/);
+  assert.match(videosRepository, /type:\s*"YOUTUBE"/);
 }
 
 function testPhase2SchemaEnumsCompile() {
