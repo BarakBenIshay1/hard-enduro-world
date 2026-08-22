@@ -36,7 +36,7 @@ export default async function EventsPage() {
       startTimestamp: event.startDate.getTime(),
       status: raceStatus.label,
       statusPhase: raceStatus.phase,
-      elevation: "1,466 m profile",
+      elevation: null,
       previousWinner: winner ? `${winner.firstName} ${winner.lastName}` : "Pending",
       stageCount: event.stages.length,
       riderCount: event._count.results,

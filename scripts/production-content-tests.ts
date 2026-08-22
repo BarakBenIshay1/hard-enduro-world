@@ -189,11 +189,21 @@ function testPublicFiltersRejectSeededDemoEntities() {
 
 function testEventDetailDoesNotShipHiddenSeedSchedule() {
   const eventDetailPage = readFileSync("app/events/[slug]/page.tsx", "utf8");
+  const eventHelpers = readFileSync("components/events/helpers.ts", "utf8");
+  const eventResultsPanel = readFileSync("components/events/ResultsPanel.tsx", "utf8");
+  const eventsPage = readFileSync("app/events/page.tsx", "utf8");
 
   assert.doesNotMatch(eventDetailPage, /className="hidden"/);
   assert.doesNotMatch(eventDetailPage, /Demo registration opens/);
   assert.doesNotMatch(eventDetailPage, /Demo entry list published/);
   assert.doesNotMatch(eventDetailPage, /Schedule placeholder/);
+  assert.doesNotMatch(eventDetailPage, /buildEventDashboardPlaceholderFact/);
+  assert.doesNotMatch(eventHelpers, /buildEventDashboardPlaceholderFact/);
+  assert.doesNotMatch(eventResultsPanel, /isVerified\s*\?\s*event\.results/);
+  assert.doesNotMatch(eventResultsPanel, /isVerified\s*\?\s*event\.stages/);
+  assert.doesNotMatch(eventsPage, /1,466 m profile/);
+  assert.doesNotMatch(eventHelpers, /getDifficultyLabel/);
+  assert.doesNotMatch(eventHelpers, /difficulty:/);
 }
 
 function testUnknownRoutesUseNotFoundInsteadOfPlaceholderPages() {

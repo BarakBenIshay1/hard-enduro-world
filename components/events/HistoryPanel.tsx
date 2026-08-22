@@ -17,7 +17,7 @@ export function HistoryPanel({
   finalWinner,
 }: {
   event: EventDetail;
-  verifiedFact: VerifiedEventFact;
+  verifiedFact: VerifiedEventFact | null;
   fastestStage: EventDetail["stages"][number]["stageResults"][number] | undefined;
   manufacturerRows: SummaryRow[];
   previousWinner: string;
@@ -72,7 +72,7 @@ export function HistoryPanel({
             <CompactMetricRow
               label="Largest field"
               value={
-                verifiedFact.verifiedFinisherCount
+                verifiedFact?.verifiedFinisherCount
                   ? `${verifiedFact.verifiedFinisherCount} verified finishers`
                   : "TBC"
               }

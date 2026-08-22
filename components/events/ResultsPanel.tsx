@@ -14,20 +14,16 @@ import type { EventDetail, EventResult, EventStageCard } from "./types";
 export function ResultsPanel({
   event,
   verifiedFact,
-  isVerified,
   stageCards,
   racePhase,
 }: {
   event: EventDetail;
-  verifiedFact: VerifiedEventFact;
-  isVerified: boolean;
+  verifiedFact: VerifiedEventFact | null;
   stageCards: EventStageCard[];
   racePhase: RacePhase;
 }) {
-  const stagesWithTiming = isVerified
-    ? event.stages.filter((stage) => stage.stageResults.length > 0)
-    : [];
-  const classifiedRows = isVerified ? event.results : [];
+  const stagesWithTiming = event.stages.filter((stage) => stage.stageResults.length > 0);
+  const classifiedRows = event.results;
   const topClassificationRows = classifiedRows
     .filter((result) => result.overallPosition !== null)
     .sort((a, b) => (a.overallPosition ?? 999) - (b.overallPosition ?? 999))
@@ -39,7 +35,7 @@ export function ResultsPanel({
         <SectionTitle
           eyebrow="Results"
           title={`${event.name} classification`}
-          description="Verified podium and first-pass overall rows. Stage timing stays hidden until official rows are verified."
+          description="Persisted public overall and stage rows from reviewed production data."
         />
         <ButtonLink href="/results" variant="secondary">
           Open Results Module
@@ -81,23 +77,35 @@ export function ResultsPanel({
         <div className="grid gap-3 md:grid-cols-3">
           <MetricCard
             label="DNF"
-            value={verifiedFact.participants?.dnf.value}
+            value={
+              verifiedFact?.participants?.dnf.value ?? countStatus(classifiedRows, "DNF")
+            }
             fallback="TBC"
           />
           <MetricCard
             label="DNS"
-            value={verifiedFact.participants?.dns.value}
+            value={
+              verifiedFact?.participants?.dns.value ?? countStatus(classifiedRows, "DNS")
+            }
             fallback="TBC"
           />
           <MetricCard
             label="DSQ"
-            value={verifiedFact.participants?.dsq.value}
+            value={
+              verifiedFact?.participants?.dsq.value ?? countStatus(classifiedRows, "DSQ")
+            }
             fallback="TBC"
           />
         </div>
       </div>
     </section>
   );
+}
+
+function countStatus(results: EventResult[], status: EventResult["status"]) {
+  return results.length > 0
+    ? results.filter((result) => result.status === status).length
+    : null;
 }
 
 function TopClassificationTable({ results }: { results: EventResult[] }) {
@@ -111,7 +119,7 @@ function TopClassificationTable({ results }: { results: EventResult[] }) {
           <h3 className="mt-1 text-xl font-black">Top 10 Classification</h3>
         </div>
         <span className="text-xs font-semibold uppercase tracking-[0.14em] text-white/[0.52]">
-          Verified rows only
+          Applied public rows
         </span>
       </div>
 
@@ -168,7 +176,7 @@ function TopClassificationTable({ results }: { results: EventResult[] }) {
           </div>
           {results.length < 10 ? (
             <div className="border-t border-white/10 p-4">
-              <CompactMessage text="Only verified classification rows are shown. Remaining official finishers pending source verification." />
+              <CompactMessage text="Only applied public classification rows are shown. Remaining official finishers pending source verification." />
             </div>
           ) : null}
         </>

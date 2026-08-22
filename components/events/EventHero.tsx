@@ -12,23 +12,16 @@ import type { EventDetail, EventResult } from "./types";
 export function EventHero({
   event,
   verifiedFact,
-  isVerified,
   raceStatus,
-  terrain,
   elevation,
 }: {
   event: EventDetail;
   verifiedFact: VerifiedEventFact | null;
-  isVerified: boolean;
   raceStatus: RaceStatusView;
-  terrain: string;
   elevation: string;
 }) {
   const podium = event.results
-    .filter(
-      (result) =>
-        isVerified && result.overallPosition !== null && result.overallPosition <= 3,
-    )
+    .filter((result) => result.overallPosition !== null && result.overallPosition <= 3)
     .sort((a, b) => (a.overallPosition ?? 999) - (b.overallPosition ?? 999));
 
   return (
@@ -55,8 +48,7 @@ export function EventHero({
             {event.name}
           </h1>
           <p className="mt-6 max-w-3xl text-base leading-7 text-white/[0.72] md:text-lg">
-            {verifiedFact?.eventDescription?.value ??
-              buildOverview(event, terrain, elevation)}
+            {verifiedFact?.eventDescription?.value ?? buildOverview(event)}
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm font-semibold text-white/[0.72]">
             <HeroFact
@@ -69,7 +61,9 @@ export function EventHero({
               icon={CalendarDays}
               value={formatHeroDateRange(event.startDate, event.endDate)}
             />
-            <HeroFact icon={Mountain} value={formatElevation(elevation)} />
+            {elevation ? (
+              <HeroFact icon={Mountain} value={formatElevation(elevation)} />
+            ) : null}
           </div>
         </div>
 

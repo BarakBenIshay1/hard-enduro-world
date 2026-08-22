@@ -323,14 +323,21 @@ const allowedStandingChangedFields = new Set([
 ]);
 
 const countryCodeAliases: Record<string, string> = {
+  AUT: "AT",
+  CAN: "CA",
+  DEU: "DE",
   FRA: "FR",
-  PRT: "PT",
-  USA: "US",
-  TUR: "TR",
-  LSO: "LS",
+  GBR: "GB",
+  ISR: "IL",
   ITA: "IT",
+  LSO: "LS",
+  PRT: "PT",
+  ROU: "RO",
+  SRB: "RS",
   ESP: "ES",
   SWE: "SE",
+  TUR: "TR",
+  USA: "US",
 };
 
 export async function applyConnectorReviewItem(

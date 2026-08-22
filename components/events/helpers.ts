@@ -12,88 +12,6 @@ import type {
 
 export const UNKNOWN_VERIFIED_VALUE = "Verified data coming soon";
 
-export function buildEventDashboardPlaceholderFact(
-  event: EventDetail,
-): VerifiedEventFact {
-  const pending = (notes: string) => ({
-    value: null,
-    sourceIds: [],
-    notes,
-  });
-
-  return {
-    eventSlug: event.slug,
-    displayName: event.name,
-    previousWinner: null,
-    verifiedWinner: null,
-    verifiedFinisherCount: null,
-    factsNote: "Verified event facts have not been attached yet.",
-    sourceIds: [],
-    eventDescription: {
-      value: event.description,
-      sourceIds: [],
-      notes:
-        "Existing event description shown as page context; official verification pending.",
-    },
-    historySummary: pending("Event history pending official verification."),
-    terrainDescription: pending("Terrain details pending official verification."),
-    elevation: pending("Elevation pending official verification."),
-    distance: pending("Distance pending official verification."),
-    checkpointCount: pending("Checkpoint count pending official verification."),
-    eventFormat: pending("Event format pending official verification."),
-    prologueExplanation: pending("Prologue details pending official verification."),
-    mainRaceExplanation: pending("Main race details pending official verification."),
-    finishRate: pending("Finish rate pending verified starters and finishers."),
-    weather: pending("Weather pending official or provider verification."),
-    officialOrganizer: pending("Official organizer pending verification."),
-    participants: {
-      registeredRiders: pending("Registered riders pending official entry list."),
-      confirmedStarters: pending("Confirmed starters pending official start list."),
-      verifiedFinishers: pending("Finishers pending official classification."),
-      dnf: pending("DNF count pending official classification."),
-      dns: pending("DNS count pending official classification."),
-      dsq: pending("DSQ count pending official classification."),
-    },
-    manufacturerContext: {
-      factoryParticipation: pending("Factory participation pending official source."),
-      participatingManufacturers: pending(
-        "Participating manufacturers pending official entry list.",
-      ),
-      factoryRiders: pending("Factory riders pending official verification."),
-      privateRiders: pending("Private riders pending official verification."),
-    },
-    teamContext: {
-      factoryTeams: pending("Factory teams pending official verification."),
-      independentTeams: pending("Independent teams pending official verification."),
-      supportTeams: pending("Support teams pending official verification."),
-    },
-    motorcycleContext: {
-      motorcycleModels: pending("Motorcycle models pending official verification."),
-      engineSize: pending("Engine sizes pending official verification."),
-      manufacturer: pending("Motorcycle manufacturers pending official verification."),
-    },
-    raceStatistics: {
-      starters: pending("Starters pending official verification."),
-      finishers: pending("Finishers pending official verification."),
-      finishRate: pending("Finish rate pending official verification."),
-      longestStage: pending("Longest stage pending official verification."),
-      totalDistance: pending("Total distance pending official verification."),
-      elevationGain: pending("Elevation gain pending official verification."),
-      checkpointCount: pending("Checkpoint count pending official verification."),
-    },
-    eventTimeline: [
-      {
-        label: "Schedule",
-        date: null,
-        status: "TBC",
-        description: null,
-        sourceIds: [],
-        notes: "Official schedule pending verification.",
-      },
-    ],
-  };
-}
-
 export function mapTimingResults(
   results: EventStage["stageResults"],
 ): StageTimingResult[] {
@@ -144,7 +62,6 @@ export function buildStageCard(stage: EventStage, terrain: string, elevation: st
     winner: winner ? winnerName(winner.rider) : "Pending",
     bestTime: bestTime?.totalTimeText ?? "Pending",
     dnfCount: String(dnfCount),
-    difficulty: getDifficultyLabel(stage.stageOrder),
     resultCount: stage.stageResults.length,
   };
 }
@@ -403,8 +320,18 @@ export function winnerName(
   return rider ? `${rider.firstName} ${rider.lastName}` : "Pending";
 }
 
-export function buildOverview(event: EventDetail, terrain: string, elevation: string) {
-  return `${event.country?.name ?? "The host country"} hosts ${event.name}, a championship event profile covering ${terrain || "hard enduro terrain"} with ${elevation || "event elevation"} and published timing context.`;
+export function buildOverview(event: EventDetail) {
+  if (event.description) {
+    return event.description;
+  }
+
+  const location = [event.city ?? event.venue, event.country?.name]
+    .filter(Boolean)
+    .join(", ");
+
+  return location
+    ? `${event.name} takes place in ${location}. Official overview text has not been published in this database yet.`
+    : "Official overview text has not been published in this database yet.";
 }
 
 export function extractDescriptionField(description: string | null, label: string) {
@@ -419,11 +346,6 @@ export function extractDescriptionField(description: string | null, label: strin
 export function parseOptionalInt(value: string) {
   const parsed = Number.parseInt(value, 10);
   return Number.isFinite(parsed) ? parsed : null;
-}
-
-export function getDifficultyLabel(seed: number | null | undefined) {
-  const labels = ["Severe", "Extreme", "Technical", "Endurance", "Elite"];
-  return labels[(seed ?? 0) % labels.length];
 }
 
 export function getTotalDistance(stages: EventStage[]) {

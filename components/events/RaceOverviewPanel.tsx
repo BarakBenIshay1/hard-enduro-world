@@ -10,7 +10,7 @@ export function RaceOverviewPanel({
   terrain,
   elevation,
 }: {
-  verifiedFact: VerifiedEventFact;
+  verifiedFact: VerifiedEventFact | null;
   podiumLabel: string | null;
   terrain: string;
   elevation: string;
@@ -25,7 +25,7 @@ export function RaceOverviewPanel({
       <div className="mt-6 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
         <MetricCard
           label="Winner"
-          value={verifiedFact.verifiedWinner}
+          value={verifiedFact?.verifiedWinner}
           fallback={UNKNOWN_VERIFIED_VALUE}
         />
         <MetricCard
@@ -35,42 +35,42 @@ export function RaceOverviewPanel({
         />
         <MetricCard
           label="Finishers"
-          value={verifiedFact.raceStatistics?.finishers.value}
+          value={verifiedFact?.raceStatistics?.finishers.value}
           fallback={UNKNOWN_VERIFIED_VALUE}
         />
         <MetricCard
           label="Finish rate"
-          value={verifiedFact.raceStatistics?.finishRate.value}
+          value={verifiedFact?.raceStatistics?.finishRate.value}
           fallback="TBC"
         />
         <MetricCard
           label="Terrain"
-          value={verifiedFact.terrainDescription?.value ?? terrain}
+          value={verifiedFact?.terrainDescription?.value ?? terrain}
           fallback="TBC"
         />
         <MetricCard
           label="Elevation"
-          value={verifiedFact.elevation?.value ?? elevation}
+          value={verifiedFact?.elevation?.value ?? elevation}
           fallback="TBC"
         />
         <MetricCard
           label="Distance"
-          value={verifiedFact.raceStatistics?.totalDistance.value}
+          value={verifiedFact?.raceStatistics?.totalDistance.value}
           fallback="TBC"
         />
         <MetricCard
           label="Checkpoints"
-          value={verifiedFact.raceStatistics?.checkpointCount.value}
+          value={verifiedFact?.raceStatistics?.checkpointCount.value}
           fallback="TBC"
         />
       </div>
       <Card className="mt-4 p-5">
         <div className="grid gap-4 lg:grid-cols-3">
-          <CompactTextBlock title="About" text={verifiedFact.eventDescription?.value} />
-          <CompactTextBlock title="Race format" text={verifiedFact.eventFormat?.value} />
+          <CompactTextBlock title="About" text={verifiedFact?.eventDescription?.value} />
+          <CompactTextBlock title="Race format" text={verifiedFact?.eventFormat?.value} />
           <CompactTextBlock
             title="Course"
-            text={verifiedFact.terrainDescription?.value}
+            text={verifiedFact?.terrainDescription?.value}
           />
         </div>
       </Card>

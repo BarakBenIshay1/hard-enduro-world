@@ -10,7 +10,6 @@ import type { EventDetail, EventResult } from "./types";
 export function EventDashboard({
   event,
   verifiedFact,
-  isVerified,
   raceStatus,
   terrain,
   elevation,
@@ -19,8 +18,7 @@ export function EventDashboard({
   fastestStage,
 }: {
   event: EventDetail;
-  verifiedFact: VerifiedEventFact;
-  isVerified: boolean;
+  verifiedFact: VerifiedEventFact | null;
   raceStatus: RaceStatusView;
   terrain: string;
   elevation: string;
@@ -31,13 +29,12 @@ export function EventDashboard({
   const stageCards = event.stages.map((stage) =>
     buildStageCard(stage, terrain, elevation),
   );
-  const manufacturerRows = isVerified ? buildManufacturerRows(event.results) : [];
+  const manufacturerRows = buildManufacturerRows(event.results);
 
   const resultsPanel = (
     <ResultsPanel
       event={event}
       verifiedFact={verifiedFact}
-      isVerified={isVerified}
       stageCards={stageCards}
       racePhase={raceStatus.phase}
     />
@@ -45,7 +42,7 @@ export function EventDashboard({
   const overviewPanel = (
     <RaceOverviewPanel
       verifiedFact={verifiedFact}
-      podiumLabel={isVerified ? getPodiumLabel(event.results) : null}
+      podiumLabel={getPodiumLabel(event.results)}
       terrain={terrain}
       elevation={elevation}
     />

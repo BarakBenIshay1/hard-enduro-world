@@ -903,6 +903,25 @@ async function main() {
     assert.equal(result.ok, true);
     assert.equal(result.ok ? result.eventStatus : "", "COMPLETED");
   });
+
+  await test("event apply supports FIM three-letter country code aliases", () => {
+    const applicationService = readFileSync(
+      "lib/admin/connector-review-application.ts",
+      "utf8",
+    );
+
+    for (const [fimCode, isoCode] of [
+      ["CAN", "CA"],
+      ["ISR", "IL"],
+      ["SRB", "RS"],
+      ["GBR", "GB"],
+      ["DEU", "DE"],
+      ["ROU", "RO"],
+      ["AUT", "AT"],
+    ]) {
+      assert.match(applicationService, new RegExp(`${fimCode}: "${isoCode}"`));
+    }
+  });
 }
 
 main().catch((error) => {

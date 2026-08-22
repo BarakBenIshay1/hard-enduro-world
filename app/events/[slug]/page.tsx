@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { EventDashboard } from "@/components/events/EventDashboard";
 import { EventHero } from "@/components/events/EventHero";
-import { buildEventDashboardPlaceholderFact } from "@/components/events/helpers";
 import { getRaceDashboardTabs, getRaceStatus } from "@/components/events/race-status";
 import { Container } from "@/components/ui/container";
 import { siteConfig } from "@/config/site";
@@ -48,7 +47,6 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
   const { slug } = await params;
   const event = await getEventDetail(slug);
   const verifiedFact = getVerifiedEventFact(event.slug);
-  const dashboardFact = verifiedFact ?? buildEventDashboardPlaceholderFact(event);
   const raceStatus = getRaceStatus(event);
   const terrain = extractDescriptionField(event.description, "Terrain");
   const elevation = extractDescriptionField(event.description, "Elevation");
@@ -67,10 +65,8 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
     <main className="min-h-screen bg-surface text-foreground">
       <EventHero
         event={event}
-        verifiedFact={dashboardFact}
-        isVerified={Boolean(verifiedFact)}
+        verifiedFact={verifiedFact}
         raceStatus={raceStatus}
-        terrain={terrain}
         elevation={elevation}
       />
 
@@ -96,8 +92,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
 
       <EventDashboard
         event={event}
-        verifiedFact={dashboardFact}
-        isVerified={Boolean(verifiedFact)}
+        verifiedFact={verifiedFact}
         raceStatus={raceStatus}
         terrain={terrain}
         elevation={elevation}

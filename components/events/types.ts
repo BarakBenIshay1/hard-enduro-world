@@ -28,7 +28,6 @@ export type EventStageCard = {
   winner: string;
   bestTime: string;
   dnfCount: string;
-  difficulty: string;
   resultCount: number;
 };
 

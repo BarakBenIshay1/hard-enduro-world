@@ -24,7 +24,7 @@ export type EventCardData = {
   startTimestamp: number;
   status: RaceStatusView["label"];
   statusPhase: RacePhase;
-  elevation: string;
+  elevation: string | null;
   previousWinner: string;
   stageCount: number;
   riderCount: number;
@@ -136,10 +136,12 @@ function EventCard({ event }: { event: EventCardData }) {
             <Flag className="h-4 w-4 text-accent" />
             {event.country}
           </span>
-          <span className="inline-flex items-center gap-2">
-            <Mountain className="h-4 w-4 text-accent" />
-            {event.elevation}
-          </span>
+          {event.elevation ? (
+            <span className="inline-flex items-center gap-2">
+              <Mountain className="h-4 w-4 text-accent" />
+              {event.elevation}
+            </span>
+          ) : null}
           <span className="inline-flex items-center gap-2">
             <Trophy className="h-4 w-4 text-accent" />
             Previous winner: {event.previousWinner}
