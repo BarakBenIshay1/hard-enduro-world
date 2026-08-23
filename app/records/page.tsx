@@ -41,7 +41,7 @@ export default async function RecordsPage() {
         compact
         eyebrow="Records"
         title="Historic markers, generated from the database."
-        description="Explore premium record cards and ranking tables derived from the seeded championship data, ready for future automated recalculation."
+        description="Explore record cards and ranking tables derived from reviewed public results and standings data."
       >
         <div className="flex flex-wrap gap-3">
           <ButtonLink href="/statistics">Open Statistics</ButtonLink>
@@ -56,7 +56,7 @@ export default async function RecordsPage() {
           <SectionTitle
             eyebrow="Record Cards"
             title="Championship record board"
-            description="Current leaders are calculated from seeded standings, career seasons, and final result rows."
+            description="Current leaders are calculated from available public standings, career seasons, and final result rows."
           />
         </div>
         <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
@@ -88,7 +88,7 @@ export default async function RecordsPage() {
       <Container className="grid gap-6 py-12 lg:grid-cols-2">
         <ChartPlaceholder
           title="Manufacturer record distribution"
-          description="Visual placeholder for future records charts."
+          description="Charts will appear as verified record data grows."
           bars={tables.manufacturerWins.map((row) => ({
             label: row.label,
             value: row.value,
@@ -96,7 +96,7 @@ export default async function RecordsPage() {
         />
         <ChartPlaceholder
           title="Motorcycle record distribution"
-          description="Visual placeholder for future motorcycle success charts."
+          description="Charts will appear as verified motorcycle record data grows."
           bars={tables.motorcycleWins.map((row) => ({
             label: row.label,
             value: row.value,
@@ -108,7 +108,7 @@ export default async function RecordsPage() {
         <Container className="py-12">
           <SectionTitle
             eyebrow="Future Record Types"
-            title="Placeholders for records that need richer history"
+            title="Records that need richer history"
             description="These record types are reserved until birth dates, complete event chronology, and multi-season streak data are imported."
           />
           <div className="mt-8 grid gap-5 md:grid-cols-3">
@@ -117,7 +117,7 @@ export default async function RecordsPage() {
                 key={placeholder}
                 icon={placeholder.includes("streak") ? Trophy : Clock}
                 title={placeholder}
-                description="Placeholder only. This record will be calculated when deeper official history is available."
+                description="This record will be calculated when deeper official history is available."
               />
             ))}
           </div>

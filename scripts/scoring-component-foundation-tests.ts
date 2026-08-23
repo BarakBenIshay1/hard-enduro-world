@@ -135,6 +135,9 @@ function testComponentReviewPipelineArchitecture() {
   }
 
   assert.match(service, /parseComponentPointsTables/);
+  assert.match(service, /parseComponentEventFormats/);
+  assert.match(service, /tableKeysForEvent/);
+  assert.match(service, /if \(resultId \|\| row\.currentComponent\?\.id\)/);
   assert.match(service, /regulationComponentPointsConnectorKey/);
   assert.match(service, /inputAuthorityType/);
   assert.match(service, /inputResultSourceSnapshotId/);

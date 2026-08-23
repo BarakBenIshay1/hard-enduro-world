@@ -32,10 +32,10 @@ function normalizeFimCalendarItem(
     seasonYear,
     eventName,
     slugCandidate: `${createSlug(eventName)}-${seasonYear}`,
-    country: item.country?.trim() || null,
-    countryCode: item.countryCode?.trim().toUpperCase() || null,
-    location: item.location?.trim() || null,
-    venue: item.venue?.trim() || null,
+    country: normalizeNullableText(item.country),
+    countryCode: normalizeCountryCode(item.countryCode),
+    location: normalizeNullableText(item.location),
+    venue: normalizeNullableText(item.venue),
     startDate,
     endDate,
     raceStatusCandidate: mapRaceStatus(item.status, startDate, endDate),
@@ -49,6 +49,43 @@ function normalizeFimCalendarItem(
       item.notes ??
       "FIM calendar dry-run candidate. Calendar metadata only; no results, timing, standings, or sporting facts are produced.",
   };
+}
+
+function normalizeNullableText(value: string | null | undefined) {
+  const trimmed = value?.trim();
+  if (!trimmed) return null;
+
+  const normalized = trimmed.toLowerCase();
+  if (normalized === "tba" || normalized === "tbd" || normalized === "to be announced") {
+    return null;
+  }
+
+  return trimmed;
+}
+
+function normalizeCountryCode(value: string | null | undefined) {
+  const code = value?.trim().toUpperCase();
+  if (!code) return null;
+
+  const aliases: Record<string, string> = {
+    AUT: "AT",
+    CAN: "CA",
+    DEU: "DE",
+    ESP: "ES",
+    FRA: "FR",
+    GBR: "GB",
+    ISR: "IL",
+    ITA: "IT",
+    LSO: "LS",
+    PRT: "PT",
+    ROU: "RO",
+    SRB: "RS",
+    SWE: "SE",
+    TUR: "TR",
+    USA: "US",
+  };
+
+  return aliases[code] ?? code;
 }
 
 function normalizeDate(value: string | null | undefined) {

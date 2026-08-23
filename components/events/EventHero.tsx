@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
-import { buildOverview, winnerName } from "./helpers";
+import { buildOverview, VERIFIED_DATA_UNAVAILABLE, winnerName } from "./helpers";
 import { RaceStatusBadge } from "./RaceStatusBadge";
 import type { RaceStatusView } from "./race-status";
 import type { EventDetail, EventResult } from "./types";
@@ -33,7 +33,7 @@ export function EventHero({
           <div className="flex flex-wrap gap-2">
             <RaceStatusBadge raceStatus={raceStatus} />
             <Badge className="border-white/20 bg-white/10 text-white">
-              Round {event.roundNumber ?? "TBC"}
+              {event.roundNumber ? `Round ${event.roundNumber}` : "Round not verified"}
             </Badge>
             <Badge className="border-white/20 bg-white/10 text-white">
               {event.season.year}
@@ -46,12 +46,7 @@ export function EventHero({
             {buildOverview(event)}
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm font-semibold text-white/[0.72]">
-            <HeroFact
-              icon={MapPin}
-              value={`${event.country?.name ?? "Country TBC"} • ${
-                event.city ?? event.venue ?? "Location TBC"
-              }`}
-            />
+            <HeroFact icon={MapPin} value={formatLocation(event)} />
             <HeroFact
               icon={CalendarDays}
               value={formatHeroDateRange(event.startDate, event.endDate)}
@@ -116,12 +111,7 @@ function HeroPhaseCard({
           label="Date"
           value={formatHeroDateRange(event.startDate, event.endDate)}
         />
-        <HeroPhaseFact
-          label="Location"
-          value={`${event.country?.name ?? "Country TBC"} • ${
-            event.city ?? event.venue ?? "Location TBC"
-          }`}
-        />
+        <HeroPhaseFact label="Location" value={formatLocation(event)} />
       </div>
       <p className="mt-4 text-sm leading-6 text-white/[0.62]">
         {live
@@ -200,7 +190,9 @@ function PodiumRider({
 }) {
   const medal = position === 1 ? "🥇" : position === 2 ? "🥈" : "🥉";
   const manufacturer =
-    result?.manufacturer?.name ?? result?.motorcycle?.manufacturer.name ?? "TBC";
+    result?.manufacturer?.name ??
+    result?.motorcycle?.manufacturer.name ??
+    VERIFIED_DATA_UNAVAILABLE;
 
   return (
     <div className="rounded-md border border-white/10 bg-black/26 p-4 text-center">
@@ -208,14 +200,14 @@ function PodiumRider({
         {medal} Position {position}
       </p>
       <div className="mx-auto mt-4 flex h-20 w-20 items-center justify-center rounded-full border border-white/14 bg-[radial-gradient(circle_at_35%_25%,hsl(24_85%_45%/0.55),hsl(0_0%_13%)_58%,hsl(0_0%_4%))] text-2xl font-black text-white shadow-xl shadow-black/30">
-        {result ? getInitials(result.rider) : "TBC"}
+        {result ? getInitials(result.rider) : "-"}
       </div>
       <h3 className="mt-4 min-h-[44px] text-base font-black leading-tight">
-        {result ? winnerName(result.rider) : "Coming Soon"}
+        {result ? winnerName(result.rider) : VERIFIED_DATA_UNAVAILABLE}
       </h3>
       <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
         <span className="rounded-sm border border-white/10 bg-white/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-white/[0.64]">
-          {result?.rider.country?.isoCode ?? "TBC"}
+          {result?.rider.country?.isoCode ?? "-"}
         </span>
         <span className="rounded-sm border border-accent/30 bg-accent/12 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-accent">
           {manufacturer}
@@ -232,6 +224,14 @@ function HeroFact({ icon: Icon, value }: { icon: typeof MapPin; value: string })
       {value}
     </span>
   );
+}
+
+function formatLocation(event: EventDetail) {
+  const place = event.city ?? event.venue ?? null;
+  if (event.country?.name && place) return `${event.country.name} • ${place}`;
+  if (event.country?.name) return event.country.name;
+  if (place) return place;
+  return "Location not verified";
 }
 
 function formatHeroDateRange(startDate: Date, endDate?: Date | null) {

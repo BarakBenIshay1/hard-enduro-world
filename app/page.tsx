@@ -1,17 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import {
-  ArrowRight,
   CalendarDays,
-  CirclePlay,
   Clock,
-  Crown,
   Flag,
   Globe2,
   MapPin,
   Medal,
   Mountain,
-  Newspaper,
   Trophy,
   Users,
   Zap,
@@ -23,7 +18,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
 import { SectionTitle } from "@/components/ui/section-title";
-import { getHomeNextEvent } from "@/db/events";
+import { getHomeNextEvent, getHomeSummary } from "@/db/events";
 import { formatDateRange } from "@/lib/format";
 
 export const metadata: Metadata = {
@@ -34,73 +29,6 @@ export const metadata: Metadata = {
     canonical: "/",
   },
 };
-
-const standings = [
-  {
-    position: 1,
-    rider: "Manuel Lettenbichler",
-    team: "Red Bull KTM Factory Racing",
-    manufacturer: "KTM",
-    points: 20,
-  },
-  {
-    position: 2,
-    rider: "Mario Roman",
-    team: "Factory Sherco Racing",
-    manufacturer: "Sherco",
-    points: 17,
-  },
-  {
-    position: 3,
-    rider: "Billy Bolt",
-    team: "Husqvarna Factory Racing",
-    manufacturer: "Husqvarna",
-    points: 15,
-  },
-  {
-    position: 4,
-    rider: "Trystan Hart",
-    team: "FMF KTM Factory Racing",
-    manufacturer: "KTM",
-    points: 13,
-  },
-];
-
-const news = [
-  {
-    title: "The new era of Hard Enduro data begins",
-    summary:
-      "A championship archive designed for race timing, stories, machines, and long-term history.",
-  },
-  {
-    title: "Inside the prologue: where events are decided early",
-    summary:
-      "The opening stage sets rhythm, pressure, and the first measurable gap between contenders.",
-  },
-  {
-    title: "Why motorcycle history matters in extreme terrain",
-    summary:
-      "The platform will connect riders, manufacturers, and machines across seasons and events.",
-  },
-];
-
-const videos = [
-  "Prologue rhythm: speed before survival",
-  "Inside the paddock before race week",
-  "The mountain decides the final day",
-];
-
-const galleryTiles = ["lg:row-span-2", "", "", "md:col-span-2 lg:col-span-1", "", ""];
-
-const stats = [
-  { label: "Total Riders", value: "1", icon: Users },
-  { label: "Total Events", value: "1", icon: CalendarDays },
-  { label: "Championships", value: "1", icon: Crown },
-  { label: "Manufacturers", value: "1", icon: Mountain },
-  { label: "Countries", value: "1", icon: Globe2 },
-];
-
-const sponsors = ["KTM", "HEWC", "MOTO", "RACE", "MEDIA", "DATA"];
 
 function VisualPlaceholder({ label, className }: { label: string; className?: string }) {
   return (
@@ -117,11 +45,14 @@ function VisualPlaceholder({ label, className }: { label: string; className?: st
 }
 
 export default async function HomePage() {
-  const nextEventResult = await getHomeNextEvent();
+  const [nextEventResult, summary] = await Promise.all([
+    getHomeNextEvent(),
+    getHomeSummary(),
+  ]);
   const nextEvent = nextEventResult
     ? {
         name: nextEventResult.event.name,
-        country: nextEventResult.event.country?.name ?? "Country TBC",
+        country: nextEventResult.event.country?.name ?? "Country not verified",
         dateLabel: formatDateRange(
           nextEventResult.event.startDate,
           nextEventResult.event.endDate,
@@ -134,6 +65,13 @@ export default async function HomePage() {
             : "Next Event",
       }
     : null;
+  const stats = [
+    { label: "Public Events", value: String(summary.eventCount), icon: CalendarDays },
+    { label: "Riders", value: String(summary.riderCount), icon: Users },
+    { label: "Motorcycles", value: String(summary.motorcycleCount), icon: Mountain },
+    { label: "Stage Results", value: String(summary.stageResultCount), icon: Trophy },
+    { label: "Seasons", value: String(summary.seasonCount), icon: Globe2 },
+  ];
 
   return (
     <main className="bg-surface text-foreground">
@@ -241,45 +179,21 @@ export default async function HomePage() {
         <Container className="py-16">
           <div className="mb-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <SectionTitle
-              eyebrow="Championship Preview"
-              title="The first standings view, shaped for speed and clarity."
+              eyebrow="Standings"
+              title="Controlled standings will appear after official results are applied and published."
+              description="No public standings table is shown until the reviewed calculation and publication workflow has produced an active version."
             />
             <ButtonLink href="/standings" variant="secondary">
-              View Full Standings
+              View Standings
             </ButtonLink>
           </div>
           <Reveal>
-            <Card className="overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[760px] text-left text-sm">
-                  <thead className="bg-black text-white">
-                    <tr>
-                      {["Pos", "Rider", "Team", "Manufacturer", "Points"].map(
-                        (heading) => (
-                          <th key={heading} className="px-5 py-4 font-semibold">
-                            {heading}
-                          </th>
-                        ),
-                      )}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {standings.map((row) => (
-                      <tr key={row.rider} className="border-t border-border">
-                        <td className="px-5 py-4 text-lg font-black text-accent">
-                          {row.position}
-                        </td>
-                        <td className="px-5 py-4 font-semibold">{row.rider}</td>
-                        <td className="px-5 py-4 text-foreground/[0.68]">{row.team}</td>
-                        <td className="px-5 py-4">{row.manufacturer}</td>
-                        <td className="px-5 py-4 font-mono font-semibold">
-                          {row.points}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+            <Card className="p-6">
+              <p className="text-sm leading-6 text-foreground/[0.68]">
+                The standings publication boundary is active. The public table remains
+                empty until reviewed Results, component points, rollups, and standings are
+                explicitly applied and published.
+              </p>
             </Card>
           </Reveal>
         </Container>
@@ -287,19 +201,19 @@ export default async function HomePage() {
 
       <Container className="grid gap-12 py-16 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
         <Reveal>
-          <VisualPlaceholder label="Featured Rider" className="aspect-[4/5]" />
+          <VisualPlaceholder label="Rider Archive" className="aspect-[4/5]" />
         </Reveal>
         <Reveal delay={0.08}>
           <SectionTitle
-            eyebrow="Featured Rider"
-            title="Manuel Lettenbichler"
-            description="A rider spotlight preview for the future profile system, connecting biography, results, motorcycles, and long-term career history."
+            eyebrow="Riders"
+            title={`${summary.riderCount} rider profiles are available.`}
+            description="Profiles display persisted production data. Missing official biographies or media remain empty until verified evidence and rights are approved."
           />
           <div className="mt-8 grid gap-3 sm:grid-cols-3">
             {[
-              ["Wins", "1"],
-              ["Championships", "1"],
-              ["Podiums", "1"],
+              ["Profiles", String(summary.riderCount)],
+              ["Public Events", String(summary.eventCount)],
+              ["Applied Stage Results", String(summary.stageResultCount)],
             ].map(([label, value]) => (
               <Card key={label} className="p-5">
                 <p className="text-sm text-foreground/[0.58]">{label}</p>
@@ -307,70 +221,44 @@ export default async function HomePage() {
               </Card>
             ))}
           </div>
-          <ButtonLink href="/riders/manuel-lettenbichler" className="mt-8">
-            Explore Profile
+          <ButtonLink href="/riders" className="mt-8">
+            Explore Riders
           </ButtonLink>
         </Reveal>
       </Container>
 
       <section className="border-y border-border bg-black text-white">
         <Container className="py-16">
-          <SectionTitle eyebrow="Latest News" title="Stories from the edge of control." />
-          <div className="mt-8 grid gap-4 lg:grid-cols-3">
-            {news.map((item, index) => (
-              <Reveal key={item.title} delay={index * 0.05}>
-                <Card className="h-full overflow-hidden bg-white/[0.045] text-white">
-                  <VisualPlaceholder
-                    label="News"
-                    className="aspect-[16/10] rounded-none"
-                  />
-                  <div className="p-5">
-                    <Newspaper className="h-5 w-5 text-accent" />
-                    <h3 className="mt-4 text-xl font-semibold">{item.title}</h3>
-                    <p className="mt-3 text-sm leading-6 text-white/[0.58]">
-                      {item.summary}
-                    </p>
-                    <Link
-                      href="/news"
-                      className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-accent"
-                    >
-                      Read more <ArrowRight className="h-4 w-4" />
-                    </Link>
-                  </div>
-                </Card>
-              </Reveal>
-            ))}
-          </div>
+          <SectionTitle
+            eyebrow="Editorial"
+            title="News articles will appear after verified publishing is enabled."
+            description="No fabricated articles are displayed on the production homepage."
+          />
+          <Card className="mt-8 bg-white/[0.045] p-6 text-white">
+            <p className="text-sm leading-6 text-white/[0.62]">
+              The editorial archive is empty until source-backed articles are approved.
+            </p>
+          </Card>
         </Container>
       </section>
 
       <Container className="py-16">
         <div className="mb-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <SectionTitle eyebrow="Latest Videos" title="Race-week energy in motion." />
+          <SectionTitle
+            eyebrow="Videos"
+            title="Official videos are rights-gated."
+            description="The public video surface only displays approved media records."
+          />
           <ButtonLink href="/videos" variant="secondary">
             View Videos
           </ButtonLink>
         </div>
-        <div className="grid gap-4 lg:grid-cols-3">
-          {videos.map((title, index) => (
-            <Reveal key={title} delay={index * 0.05}>
-              <Card className="overflow-hidden">
-                <div className="relative">
-                  <VisualPlaceholder
-                    label="Video"
-                    className="aspect-video rounded-none"
-                  />
-                  <div className="absolute inset-0 grid place-items-center">
-                    <div className="grid h-14 w-14 place-items-center rounded-full bg-accent text-white shadow-[0_18px_44px_hsl(var(--accent)/0.35)]">
-                      <CirclePlay className="h-7 w-7" />
-                    </div>
-                  </div>
-                </div>
-                <h3 className="p-5 text-lg font-semibold">{title}</h3>
-              </Card>
-            </Reveal>
-          ))}
-        </div>
+        <Card className="p-6">
+          <p className="text-sm leading-6 text-foreground/[0.68]">
+            No public videos are available until approved MediaItem records pass rights
+            checks.
+          </p>
+        </Card>
       </Container>
 
       <section className="border-y border-border bg-surface-muted">
@@ -378,22 +266,18 @@ export default async function HomePage() {
           <div className="mb-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <SectionTitle
               eyebrow="Gallery"
-              title="A visual archive built for the sport."
+              title="The gallery opens when approved media is available."
+              description="Rights-unapproved media remains hidden from public pages."
             />
             <ButtonLink href="/gallery" variant="secondary">
               Full Gallery
             </ButtonLink>
           </div>
-          <div className="grid auto-rows-[180px] gap-4 md:grid-cols-2 lg:grid-cols-4">
-            {galleryTiles.map((className, index) => (
-              <Reveal key={index} delay={index * 0.03} className={className}>
-                <VisualPlaceholder
-                  label={`Gallery ${index + 1}`}
-                  className="h-full min-h-[180px]"
-                />
-              </Reveal>
-            ))}
-          </div>
+          <Card className="p-6">
+            <p className="text-sm leading-6 text-foreground/[0.68]">
+              No public gallery items are available yet.
+            </p>
+          </Card>
         </Container>
       </section>
 
@@ -437,28 +321,10 @@ export default async function HomePage() {
               <div className="absolute left-[52%] top-[44%] h-3 w-3 rounded-full bg-gold shadow-[0_0_34px_hsl(var(--gold))]" />
               <div className="absolute left-[70%] top-[28%] h-3 w-3 rounded-full bg-redline shadow-[0_0_34px_hsl(var(--redline))]" />
               <p className="absolute bottom-6 left-6 text-xs font-semibold uppercase tracking-[0.22em] text-white/50">
-                Map placeholder
+                Map module
               </p>
             </div>
           </Reveal>
-        </Container>
-      </section>
-
-      <section className="border-y border-border bg-surface-muted">
-        <Container className="py-12">
-          <p className="mb-6 text-center text-xs font-semibold uppercase tracking-[0.22em] text-foreground/[0.46]">
-            Sponsors placeholder
-          </p>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            {sponsors.map((sponsor) => (
-              <div
-                key={sponsor}
-                className="rounded-md border border-border bg-card px-4 py-6 text-center text-sm font-black uppercase tracking-[0.2em] text-foreground/[0.52]"
-              >
-                {sponsor}
-              </div>
-            ))}
-          </div>
         </Container>
       </section>
 
@@ -471,8 +337,8 @@ export default async function HomePage() {
                 Race alerts, records, and stories from the hard line.
               </h2>
               <p className="mt-4 max-w-2xl text-sm leading-6 text-white/[0.58]">
-                Subscription capture placeholder for future updates, race-week alerts, and
-                new archive releases.
+                Sign-up handling will be enabled after the approved email workflow is
+                connected.
               </p>
             </div>
             <form

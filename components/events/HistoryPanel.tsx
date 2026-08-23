@@ -4,7 +4,7 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SectionTitle } from "@/components/ui/section-title";
 import { CompactMetricRow } from "./dashboard-ui";
-import { winnerName } from "./helpers";
+import { VERIFIED_DATA_UNAVAILABLE, winnerName } from "./helpers";
 import type { EventDetail, EventResult, SummaryRow } from "./types";
 
 export function HistoryPanel({
@@ -42,7 +42,7 @@ export function HistoryPanel({
                     <div>
                       <h3 className="font-black">{edition.name}</h3>
                       <p className="mt-1 text-sm text-foreground/[0.58]">
-                        {edition.country?.name ?? "Country TBC"}
+                        {edition.country?.name ?? VERIFIED_DATA_UNAVAILABLE}
                       </p>
                     </div>
                     <p className="text-sm font-semibold">{winnerName(winner)}</p>
@@ -64,15 +64,19 @@ export function HistoryPanel({
           <div className="mt-5 grid gap-2">
             <CompactMetricRow
               label="Fastest stage"
-              value={fastestStage?.totalTimeText ?? "TBC"}
+              value={fastestStage?.totalTimeText ?? VERIFIED_DATA_UNAVAILABLE}
             />
             <CompactMetricRow
               label="Public result rows"
-              value={event.results.length > 0 ? String(event.results.length) : "TBC"}
+              value={
+                event.results.length > 0
+                  ? String(event.results.length)
+                  : VERIFIED_DATA_UNAVAILABLE
+              }
             />
             <CompactMetricRow
               label="Best manufacturer"
-              value={manufacturerRows[0]?.name ?? "TBC"}
+              value={manufacturerRows[0]?.name ?? VERIFIED_DATA_UNAVAILABLE}
             />
             <CompactMetricRow
               label="Previous winner"

@@ -1,7 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { SectionTitle } from "@/components/ui/section-title";
 import { CompactTextBlock, MetricCard } from "./dashboard-ui";
-import { UNKNOWN_VERIFIED_VALUE } from "./helpers";
+import { UNKNOWN_VERIFIED_VALUE, VERIFIED_DATA_UNAVAILABLE } from "./helpers";
 import type { EventDetail } from "./types";
 
 export function RaceOverviewPanel({
@@ -38,11 +38,19 @@ export function RaceOverviewPanel({
           value={finisherCount?.toString()}
           fallback={UNKNOWN_VERIFIED_VALUE}
         />
-        <MetricCard label="Finish rate" value={null} fallback="TBC" />
-        <MetricCard label="Terrain" value={null} fallback="TBC" />
-        <MetricCard label="Elevation" value={null} fallback="TBC" />
-        <MetricCard label="Distance" value={null} fallback="TBC" />
-        <MetricCard label="Checkpoints" value={null} fallback="TBC" />
+        <MetricCard
+          label="Finish rate"
+          value={null}
+          fallback={VERIFIED_DATA_UNAVAILABLE}
+        />
+        <MetricCard label="Terrain" value={null} fallback={VERIFIED_DATA_UNAVAILABLE} />
+        <MetricCard label="Elevation" value={null} fallback={VERIFIED_DATA_UNAVAILABLE} />
+        <MetricCard label="Distance" value={null} fallback={VERIFIED_DATA_UNAVAILABLE} />
+        <MetricCard
+          label="Checkpoints"
+          value={null}
+          fallback={VERIFIED_DATA_UNAVAILABLE}
+        />
       </div>
       <Card className="mt-4 p-5">
         <div className="grid gap-4 lg:grid-cols-3">

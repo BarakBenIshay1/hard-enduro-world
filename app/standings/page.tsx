@@ -66,7 +66,7 @@ export default async function StandingsPage() {
         compact
         eyebrow="Standings"
         title="The championship table, built for depth."
-        description="Filter the seeded championship standings across rider, country, team, manufacturer, motorcycle, and performance metrics."
+        description="Filter published championship standings across rider, country, team, manufacturer, motorcycle, and performance metrics."
       />
 
       <Container className="py-12">

@@ -9,42 +9,50 @@ import {
 } from "@/lib/results/public-filters";
 
 export async function getHomeSummary() {
-  const [eventCount, riderCount, motorcycleCount, stageResultCount, latestEvents] =
-    await prisma.$transaction([
-      prisma.event.count({ where: publicEventWhere }),
-      prisma.rider.count(),
-      prisma.motorcycle.count(),
-      prisma.stageResult.count({ where: publicStageResultWhere }),
-      prisma.event.findMany({
-        where: publicEventWhere,
-        orderBy: [{ startDate: "asc" }],
-        take: 3,
-        include: {
-          country: true,
-          season: true,
-          stages: {
-            orderBy: { stageOrder: "asc" },
-            take: 1,
-            include: {
-              stageResults: {
-                where: publicStageResultWhere,
-                orderBy: [{ overallPosition: "asc" }],
-                take: 1,
-                include: {
-                  rider: true,
-                },
+  const [
+    eventCount,
+    riderCount,
+    motorcycleCount,
+    stageResultCount,
+    seasonCount,
+    latestEvents,
+  ] = await prisma.$transaction([
+    prisma.event.count({ where: publicEventWhere }),
+    prisma.rider.count(),
+    prisma.motorcycle.count(),
+    prisma.stageResult.count({ where: publicStageResultWhere }),
+    prisma.season.count(),
+    prisma.event.findMany({
+      where: publicEventWhere,
+      orderBy: [{ startDate: "asc" }],
+      take: 3,
+      include: {
+        country: true,
+        season: true,
+        stages: {
+          orderBy: { stageOrder: "asc" },
+          take: 1,
+          include: {
+            stageResults: {
+              where: publicStageResultWhere,
+              orderBy: [{ overallPosition: "asc" }],
+              take: 1,
+              include: {
+                rider: true,
               },
             },
           },
         },
-      }),
-    ]);
+      },
+    }),
+  ]);
 
   return {
     eventCount,
     riderCount,
     motorcycleCount,
     stageResultCount,
+    seasonCount,
     latestEvents,
   };
 }

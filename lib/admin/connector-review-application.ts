@@ -96,6 +96,7 @@ const allowedProposalFields = new Set([
   "endDatePrecision",
   "officialUrl",
   "sourceUrl",
+  "sourceId",
   "sourceDataSourceId",
   "raceStatusCandidate",
 ]);
@@ -2737,21 +2738,22 @@ async function createEventSourceLinkIfNeeded({
   proposed: Record<string, unknown>;
   reviewItemId: string;
 }) {
-  const dataSourceId = getString(proposed, "sourceDataSourceId");
   const sourceUrl = validateUrl(
     getString(proposed, "sourceUrl") ?? getString(proposed, "officialUrl"),
   );
 
-  if (!dataSourceId || !sourceUrl) return;
+  if (!sourceUrl) return;
 
-  const dataSource = await client.dataSource.findUnique({
-    where: { id: dataSourceId },
+  const dataSource = await resolveSourceLinkDataSource({
+    client,
+    proposed,
+    sourceUrl,
   });
   if (!dataSource) throw new Error("SourceLink DataSource was not found.");
 
   const existing = await client.sourceLink.findFirst({
     where: {
-      dataSourceId,
+      dataSourceId: dataSource.id,
       entityType: "EVENT",
       entityId: eventId,
       url: sourceUrl,
@@ -2761,13 +2763,44 @@ async function createEventSourceLinkIfNeeded({
 
   await client.sourceLink.create({
     data: {
-      dataSourceId,
+      dataSourceId: dataSource.id,
       entityType: "EVENT",
       entityId: eventId,
       url: sourceUrl,
       note: `Applied from review item ${reviewItemId}`,
     },
   });
+}
+
+async function resolveSourceLinkDataSource({
+  client,
+  proposed,
+  sourceUrl,
+}: {
+  client: PrismaExecutor;
+  proposed: Record<string, unknown>;
+  sourceUrl: string;
+}) {
+  const explicitDataSourceId =
+    getString(proposed, "sourceDataSourceId") ?? getString(proposed, "sourceId");
+  if (explicitDataSourceId) {
+    const explicit = await client.dataSource.findUnique({
+      where: { id: explicitDataSourceId },
+    });
+    if (explicit) return explicit;
+  }
+
+  const sourceOrigin = new URL(sourceUrl).origin;
+  const candidates = await client.dataSource.findMany({
+    where: {
+      reliability: "OFFICIAL",
+      baseUrl: { startsWith: sourceOrigin },
+    },
+    orderBy: { createdAt: "asc" },
+    take: 2,
+  });
+
+  return candidates.length === 1 ? candidates[0] : null;
 }
 
 function toEventField(field: string) {

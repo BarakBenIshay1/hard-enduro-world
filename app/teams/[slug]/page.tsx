@@ -219,7 +219,7 @@ export default async function TeamProfilePage({ params }: TeamProfilePageProps) 
         <SectionTitle
           eyebrow="Riders"
           title="Current roster"
-          description="Team members are linked directly to rider profiles and inherit motorcycle, manufacturer, and performance records from the seeded database."
+          description="Team members are linked directly to rider profiles and inherit motorcycle, manufacturer, and performance records from available public data."
         />
         <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {riders.map((rider) => {

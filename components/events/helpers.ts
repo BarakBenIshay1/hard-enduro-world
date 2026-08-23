@@ -11,6 +11,7 @@ import type {
 } from "./types";
 
 export const UNKNOWN_VERIFIED_VALUE = "Verified data coming soon";
+export const VERIFIED_DATA_UNAVAILABLE = "Verified data not available";
 
 export function mapTimingResults(
   results: EventStage["stageResults"],
@@ -56,11 +57,11 @@ export function buildStageCard(stage: EventStage) {
     order: stage.stageOrder,
     type: stage.stageType,
     name: stage.name,
-    distance: stage.distanceKm ? `${stage.distanceKm.toString()} km` : "Distance TBC",
-    terrain: "TBC",
-    elevation: "Elevation TBC",
-    winner: winner ? winnerName(winner.rider) : "Pending",
-    bestTime: bestTime?.totalTimeText ?? "Pending",
+    distance: stage.distanceKm ? `${stage.distanceKm.toString()} km` : null,
+    terrain: null,
+    elevation: null,
+    winner: winner ? winnerName(winner.rider) : null,
+    bestTime: bestTime?.totalTimeText ?? null,
     dnfCount: String(dnfCount),
     resultCount: stage.stageResults.length,
   };

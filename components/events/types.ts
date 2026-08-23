@@ -22,11 +22,11 @@ export type EventStageCard = {
   order: number;
   type: string;
   name: string;
-  distance: string;
-  terrain: string;
-  elevation: string;
-  winner: string;
-  bestTime: string;
+  distance: string | null;
+  terrain: string | null;
+  elevation: string | null;
+  winner: string | null;
+  bestTime: string | null;
   dnfCount: string;
   resultCount: number;
 };

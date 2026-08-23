@@ -67,7 +67,7 @@ export async function getRecordsPageData() {
     (standing) => ({
       label: `${standing.rider.firstName} ${standing.rider.lastName}`,
       href: `/riders/${standing.rider.slug}`,
-      detail: standing.rider.country?.name ?? "Country TBC",
+      detail: standing.rider.country?.name ?? "Country not verified",
     }),
     (standing) => standing.wins,
   );
@@ -77,7 +77,7 @@ export async function getRecordsPageData() {
     (standing) => ({
       label: `${standing.rider.firstName} ${standing.rider.lastName}`,
       href: `/riders/${standing.rider.slug}`,
-      detail: standing.rider.country?.name ?? "Country TBC",
+      detail: standing.rider.country?.name ?? "Country not verified",
     }),
     (standing) => standing.podiums,
   );
@@ -87,7 +87,7 @@ export async function getRecordsPageData() {
     (standing) => ({
       label: `${standing.rider.firstName} ${standing.rider.lastName}`,
       href: `/riders/${standing.rider.slug}`,
-      detail: standing.rider.country?.name ?? "Country TBC",
+      detail: standing.rider.country?.name ?? "Country not verified",
     }),
     (standing) => standing.starts,
   );
@@ -97,7 +97,7 @@ export async function getRecordsPageData() {
     (standing) => ({
       label: `${standing.rider.firstName} ${standing.rider.lastName}`,
       href: `/riders/${standing.rider.slug}`,
-      detail: standing.rider.country?.name ?? "Country TBC",
+      detail: standing.rider.country?.name ?? "Country not verified",
     }),
     (standing) => standing.dnfs,
   );
@@ -107,7 +107,7 @@ export async function getRecordsPageData() {
     (career) => ({
       label: `${career.rider.firstName} ${career.rider.lastName}`,
       href: `/riders/${career.rider.slug}`,
-      detail: career.rider.country?.name ?? "Country TBC",
+      detail: career.rider.country?.name ?? "Country not verified",
     }),
     () => 1,
   );
@@ -143,33 +143,33 @@ export async function getRecordsPageData() {
   );
 
   const recordCards: RecordCardData[] = [
-    toRecordCard("Most wins", riderWins[0], "Highest seeded championship win count."),
+    toRecordCard("Most wins", riderWins[0], "Highest available championship win count."),
     toRecordCard(
       "Most podiums",
       riderPodiums[0],
-      "Highest seeded championship podium count.",
+      "Highest available championship podium count.",
     ),
     toRecordCard(
       "Most championships",
       riderChampionships[0],
-      "Most seeded championship markers.",
+      "Most available championship markers.",
     ),
-    toRecordCard("Most starts", riderStarts[0], "Most seeded championship starts."),
-    toRecordCard("Most DNFs", riderDnfs[0], "Highest seeded DNF count."),
+    toRecordCard("Most starts", riderStarts[0], "Most available championship starts."),
+    toRecordCard("Most DNFs", riderDnfs[0], "Highest available DNF count."),
     toRecordCard(
       "Most successful manufacturer",
       manufacturerWins[0],
-      "Most seeded event victories by manufacturer.",
+      "Most available event victories by manufacturer.",
     ),
     toRecordCard(
       "Most successful motorcycle",
       motorcycleWins[0],
-      "Most seeded event victories by motorcycle.",
+      "Most available event victories by motorcycle.",
     ),
     toRecordCard(
       "Most successful country",
       countryWins[0],
-      "Most seeded event victories by rider country.",
+      "Most available event victories by rider country.",
     ),
   ];
 

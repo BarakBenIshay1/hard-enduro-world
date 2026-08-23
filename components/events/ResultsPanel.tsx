@@ -6,7 +6,7 @@ import { SectionTitle } from "@/components/ui/section-title";
 import { formatOptional } from "@/lib/format";
 import { CourseMapsBlock } from "./CourseMapsBlock";
 import { CompactMessage, MetricCard } from "./dashboard-ui";
-import { mapTimingResults, winnerName } from "./helpers";
+import { mapTimingResults, VERIFIED_DATA_UNAVAILABLE, winnerName } from "./helpers";
 import type { RacePhase } from "./race-status";
 import type { EventDetail, EventResult, EventStageCard } from "./types";
 
@@ -75,17 +75,17 @@ export function ResultsPanel({
           <MetricCard
             label="DNF"
             value={countStatus(classifiedRows, "DNF")}
-            fallback="TBC"
+            fallback={VERIFIED_DATA_UNAVAILABLE}
           />
           <MetricCard
             label="DNS"
             value={countStatus(classifiedRows, "DNS")}
-            fallback="TBC"
+            fallback={VERIFIED_DATA_UNAVAILABLE}
           />
           <MetricCard
             label="DSQ"
             value={countStatus(classifiedRows, "DSQ")}
-            fallback="TBC"
+            fallback={VERIFIED_DATA_UNAVAILABLE}
           />
         </div>
       </div>
@@ -149,11 +149,11 @@ function TopClassificationTable({ results }: { results: EventResult[] }) {
                     <td className="px-4 py-4">
                       {result.rider.country?.isoCode ??
                         result.rider.country?.name ??
-                        "TBC"}
+                        VERIFIED_DATA_UNAVAILABLE}
                     </td>
                     <td className="px-4 py-4">{getManufacturerLabel(result)}</td>
                     <td className="px-4 py-4 font-mono">
-                      {result.totalTimeText ?? "TBC"}
+                      {result.totalTimeText ?? VERIFIED_DATA_UNAVAILABLE}
                     </td>
                     <td className="px-4 py-4">
                       <span className="rounded-sm border border-white/12 bg-white/10 px-2 py-1 text-xs font-semibold capitalize">
@@ -184,6 +184,6 @@ function getManufacturerLabel(result: EventResult | null) {
   return (
     result?.manufacturer?.name ??
     result?.motorcycle?.manufacturer.name ??
-    "Manufacturer TBC"
+    VERIFIED_DATA_UNAVAILABLE
   );
 }

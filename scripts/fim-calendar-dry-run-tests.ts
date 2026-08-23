@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import type { Prisma } from "@prisma/client";
 import { compareFimCalendarCandidates } from "@/jobs/connectors/fim-calendar/compare";
 import { normalizeFimCalendarItems } from "@/jobs/connectors/fim-calendar/normalize";
 import { getFimCalendarConfig } from "@/jobs/connectors/fim-calendar/config";
@@ -110,7 +111,7 @@ async function main() {
     );
 
     assert.equal(rows[0]?.changeType, "existing-event-unchanged");
-    assert.equal(rows[0]?.matchingStrategy, "exact-normalized-slug");
+    assert.equal(rows[0]?.matchingStrategy, "explicit-alias");
   });
 
   await test("sponsor-name normalization and season-year removal", () => {
@@ -174,6 +175,92 @@ async function main() {
 
     assert.equal(rows[0]?.changeType, "existing-event-unchanged");
     assert.equal(rows[0]?.matchingStrategy, "explicit-alias");
+  });
+
+  await test("normalization keeps official unknown location empty and maps FIM country codes", () => {
+    const candidates = normalizeFimCalendarItems(
+      [
+        {
+          sourceEventId: "fim-tba",
+          eventName: "Sea2Sky",
+          seasonYear: 2026,
+          country: "Türkiye",
+          countryCode: "TUR",
+          location: "TBA",
+          venue: "To be announced",
+          startDate: "2026-10-08",
+          endDate: "2026-10-10",
+          status: "Coming Soon",
+          officialUrl:
+            "https://www.fim-moto.com/en/calendars/view/fim-hard-enduro-world-championship-tuerkiye-sea2sky",
+        },
+      ],
+      config,
+    );
+
+    assert.equal(candidates[0]?.countryCode, "TR");
+    assert.equal(candidates[0]?.location, null);
+    assert.equal(candidates[0]?.venue, null);
+  });
+
+  await test("recurring aliases match historical event names without creating duplicates", () => {
+    const rows = compare(
+      [
+        {
+          ...baseEvent,
+          id: "event-sea-to-sky-2025",
+          slug: "sea-to-sky-2025",
+          name: "Sea to Sky 2025",
+          seasonYear: 2025,
+          country: "Turkey",
+          countryCode: "TR",
+          location: "Kemer",
+          venue: "Kemer",
+          startDate: "2025-10-09T00:00:00.000Z",
+          endDate: "2025-10-11T00:00:00.000Z",
+          officialUrl: null,
+        },
+        {
+          ...baseEvent,
+          id: "event-hixpania-2025",
+          slug: "hixpania-hard-enduro-2025",
+          name: "Hixpania Hard Enduro 2025",
+          seasonYear: 2025,
+          country: "Spain",
+          countryCode: "ES",
+          location: "Aguilar de Campoo",
+          venue: "Aguilar de Campoo",
+          startDate: "2025-09-20T00:00:00.000Z",
+          endDate: "2025-09-20T00:00:00.000Z",
+          officialUrl: null,
+        },
+      ],
+      [
+        {
+          eventName: "Sea2Sky",
+          seasonYear: 2025,
+          country: "Türkiye",
+          countryCode: "TUR",
+          startDate: "2025-10-09",
+          endDate: "2025-10-11",
+          officialUrl: "https://www.fim-moto.com/en/calendars/view/sea2sky",
+        },
+        {
+          eventName: "Hixpania",
+          seasonYear: 2025,
+          country: "Spain",
+          countryCode: "ESP",
+          startDate: "2025-09-20",
+          endDate: "2025-09-20",
+          officialUrl: "https://www.fim-moto.com/en/calendars/view/hixpania",
+        },
+      ],
+    );
+
+    assert.equal(rows[0]?.matchingStrategy, "explicit-alias");
+    assert.notEqual(rows[0]?.changeType, "new-event-found");
+    assert.equal(rows[1]?.matchingStrategy, "explicit-alias");
+    assert.notEqual(rows[1]?.changeType, "new-event-found");
   });
 
   await test("official venue-only differences create a review proposal", () => {
@@ -629,6 +716,24 @@ async function main() {
     assert.equal(repository.reviewItems.length, 1);
   });
 
+  await test("persisted FIM review proposals retain source id for Event SourceLink apply", async () => {
+    const repository = createMemoryFimCalendarPersistenceRepository();
+    const row = updateEventRow("Alestrem", "94054", "event-alestrem");
+
+    await persistFimCalendarReviewRun({
+      repository,
+      input: createPersistenceInput(createReportWithRows([row]), [
+        normalizedCandidate("Alestrem", "94054"),
+      ]),
+    });
+
+    const proposedValues = repository.reviewItems[0]?.proposedValues as
+      | Prisma.JsonObject
+      | undefined;
+
+    assert.equal(proposedValues?.sourceId, "fim-hard-enduro-world-championship");
+  });
+
   await test("materially different pending proposal supersedes previous pending item", async () => {
     const repository = createMemoryFimCalendarPersistenceRepository();
 
@@ -901,6 +1006,7 @@ async function main() {
           latitude: 42.79,
           longitude: -4.26,
           sourceUrl: "https://fim-hardenduro.com/calendar",
+          sourceId: "fim-hard-enduro-world-championship",
           sourceDataSourceId: "source-official-championship",
         }),
       }).ok,
@@ -1059,6 +1165,7 @@ function newEventRow(
     eventName,
     currentValue: null,
     proposedValue: {
+      sourceId: "fim-hard-enduro-world-championship",
       sourceEventId,
       eventName,
       seasonYear: 2026,

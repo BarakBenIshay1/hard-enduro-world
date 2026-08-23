@@ -41,7 +41,9 @@ export async function generateMetadata({
   const season = await getSeasonHistory(Number(year));
   const canonical = `/history/${season.year}`;
   const champion = season.standings[0]?.rider;
-  const championName = champion ? `${champion.firstName} ${champion.lastName}` : "TBC";
+  const championName = champion
+    ? `${champion.firstName} ${champion.lastName}`
+    : "Champion not verified";
   const description = `${season.year} Hard Enduro World Championship season archive with champion ${championName}, standings, events, winners, timeline, and records.`;
 
   return {
@@ -128,7 +130,7 @@ export default async function SeasonHistoryPage({ params }: SeasonHistoryPagePro
           <SectionTitle
             eyebrow="Season Summary"
             title="The championship frame"
-            description={`${season.name} is represented from seeded standings, event, result, rider, manufacturer, and motorcycle data.`}
+            description={`${season.name} is represented from available standings, event, result, rider, manufacturer, and motorcycle data.`}
           />
           <div className="mt-8 grid gap-3 sm:grid-cols-2">
             <MetricCard label="Champion" value={championName} icon={Trophy} />
@@ -136,7 +138,7 @@ export default async function SeasonHistoryPage({ params }: SeasonHistoryPagePro
             <MetricCard
               label="Manufacturer Champion"
               value={manufacturerChampion}
-              detail="Placeholder-style derived preview"
+              detail="Derived from available standings data"
               icon={Bike}
             />
             <MetricCard label="Season Status" value={season.status} icon={Flag} />
@@ -232,14 +234,16 @@ export default async function SeasonHistoryPage({ params }: SeasonHistoryPagePro
                           </Link>
                         </td>
                         <td className="px-5 py-4 text-white/[0.64]">
-                          {standing.rider.country?.name ?? "TBC"}
+                          {standing.rider.country?.name ?? "Country not verified"}
                         </td>
                         <td className="px-5 py-4 text-white/[0.64]">
                           {standing.rider.teamMemberships[0]?.team.name ??
                             career?.team?.name ??
                             "Independent"}
                         </td>
-                        <td className="px-5 py-4">{manufacturer?.name ?? "TBC"}</td>
+                        <td className="px-5 py-4">
+                          {manufacturer?.name ?? "Manufacturer not verified"}
+                        </td>
                         <td className="px-5 py-4 font-mono">{standing.points}</td>
                         <td className="px-5 py-4">{standing.wins}</td>
                         <td className="px-5 py-4">{standing.podiums}</td>
@@ -270,13 +274,13 @@ export default async function SeasonHistoryPage({ params }: SeasonHistoryPagePro
                         Round
                       </p>
                       <p className="mt-1 text-2xl font-black">
-                        {event.roundNumber ?? "TBC"}
+                        {event.roundNumber ?? "Not verified"}
                       </p>
                     </div>
                     <div>
                       <h3 className="font-semibold">{event.name}</h3>
                       <p className="mt-1 text-sm text-foreground/[0.58]">
-                        {event.country?.name ?? "Location TBC"} •{" "}
+                        {event.country?.name ?? "Location not verified"} •{" "}
                         {formatDateRange(event.startDate, event.endDate)}
                       </p>
                     </div>
@@ -304,7 +308,8 @@ export default async function SeasonHistoryPage({ params }: SeasonHistoryPagePro
                   {winner ? `${winner.firstName} ${winner.lastName}` : "Winner pending"}
                 </h3>
                 <p className="mt-2 text-sm text-foreground/[0.62]">
-                  {manufacturer?.name ?? "Manufacturer TBC"} {motorcycle?.model ?? ""}
+                  {manufacturer?.name ?? "Manufacturer not verified"}{" "}
+                  {motorcycle?.model ?? ""}
                 </p>
               </Card>
             ))}
@@ -333,7 +338,7 @@ export default async function SeasonHistoryPage({ params }: SeasonHistoryPagePro
                       <h3 className="text-lg font-semibold">{event.name}</h3>
                       <p className="mt-2 text-sm leading-6 text-foreground/[0.64]">
                         {formatDateRange(event.startDate, event.endDate)} •{" "}
-                        {event.country?.name ?? "Location TBC"}
+                        {event.country?.name ?? "Location not verified"}
                       </p>
                     </div>
                   </div>
@@ -346,7 +351,8 @@ export default async function SeasonHistoryPage({ params }: SeasonHistoryPagePro
                 <div>
                   <h3 className="text-lg font-semibold">{championName}</h3>
                   <p className="mt-2 text-sm leading-6 text-foreground/[0.64]">
-                    Champion crowned from the final seeded standings for {season.year}.
+                    Champion will be shown after final standings are officially published
+                    for {season.year}.
                   </p>
                 </div>
               </div>
@@ -413,22 +419,22 @@ export default async function SeasonHistoryPage({ params }: SeasonHistoryPagePro
           <EmptyState
             icon={BookOpen}
             title="Notable Moments"
-            description="Season storytelling placeholder for a future approved module."
+            description="Verified season storytelling is not available yet."
           />
           <EmptyState
             icon={GalleryHorizontal}
             title="Gallery"
-            description="Season gallery placeholder reserved for future media work."
+            description="Approved season media is not available yet."
           />
           <EmptyState
             icon={CirclePlay}
             title="Videos"
-            description="Season videos placeholder reserved for future media work."
+            description="Approved season video records are not available yet."
           />
           <EmptyState
             icon={FileText}
             title="Sources"
-            description="Official document/source placeholder for future imports."
+            description="Official season documents are not available yet."
           />
         </Container>
       </section>

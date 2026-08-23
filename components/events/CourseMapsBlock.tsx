@@ -51,7 +51,9 @@ export function CourseMapsBlock({ stages, racePhase }: CourseMapsBlockProps) {
     { label: "Distance", value: selectedStage.distance },
     { label: "Terrain", value: selectedStage.terrain },
     { label: "Elevation", value: selectedStage.elevation },
-  ].filter((item) => hasVerifiedValue(item.value));
+  ].filter((item): item is { label: string; value: string } =>
+    hasVerifiedValue(item.value),
+  );
 
   return (
     <Card id="course-maps" className="scroll-mt-32 overflow-hidden p-5">
@@ -234,7 +236,11 @@ function getStageProgressStates(stages: EventStageCard[], racePhase: RacePhase) 
   return states;
 }
 
-function hasVerifiedValue(value: string) {
+function hasVerifiedValue(value: string | null) {
+  if (!value) {
+    return false;
+  }
+
   const normalized = value.trim().toLowerCase();
   return (
     normalized !== "" &&

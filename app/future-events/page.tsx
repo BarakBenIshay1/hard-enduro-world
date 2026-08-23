@@ -117,10 +117,7 @@ function LiveEventCard({ item }: { item: EventWithStatus }) {
               {event.name}
             </h2>
             <div className="mt-5 grid gap-3 text-sm text-white/[0.72] sm:grid-cols-2">
-              <EventMeta icon={MapPin}>
-                {event.country?.name ?? "Country TBC"} •{" "}
-                {event.city ?? event.venue ?? "Location TBC"}
-              </EventMeta>
+              <EventMeta icon={MapPin}>{formatEventLocation(event)}</EventMeta>
               <EventMeta icon={CalendarDays}>
                 {formatDateRange(event.startDate, event.endDate)}
               </EventMeta>
@@ -168,10 +165,7 @@ function NextRaceCard({ item }: { item: EventWithStatus }) {
             </p>
           </div>
           <div className="grid gap-3 text-sm text-foreground/[0.68] sm:grid-cols-2">
-            <EventMeta icon={MapPin}>
-              {event.country?.name ?? "Country TBC"} •{" "}
-              {event.city ?? event.venue ?? "Location TBC"}
-            </EventMeta>
+            <EventMeta icon={MapPin}>{formatEventLocation(event)}</EventMeta>
             <EventMeta icon={CalendarDays}>
               {formatDateRange(event.startDate, event.endDate)}
             </EventMeta>
@@ -206,12 +200,12 @@ function RaceImagePlaceholder({
           {live ? "Live event image" : "Next race image"}
         </p>
         <p className="mt-1 font-black uppercase tracking-[0.16em]">
-          {event.country?.isoCode ?? "TBC"}
+          {event.country?.isoCode ?? "-"}
         </p>
       </div>
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/70 to-transparent p-6 text-white">
         <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">
-          Official media placeholder
+          Official media
         </p>
         <h3 className="mt-2 text-3xl font-black leading-tight">
           {event.name.replace(/\s+\d{4}$/, "")}
@@ -222,12 +216,6 @@ function RaceImagePlaceholder({
 }
 
 function OfficialMediaPanel({ eventName }: { eventName: string }) {
-  const sources = [
-    "Red Bull Motorsports",
-    "Event official channel",
-    "Championship official media",
-  ];
-
   return (
     <section>
       <SectionTitle
@@ -235,22 +223,12 @@ function OfficialMediaPanel({ eventName }: { eventName: string }) {
         title="Current-event media"
         description="Latest official videos will appear here after the review-first YouTube workflow is connected."
       />
-      <div className="mt-8 grid gap-4 md:grid-cols-3">
-        {sources.map((source) => (
-          <Card key={source} className="p-5">
-            <div className="flex items-center justify-between gap-4">
-              <Youtube className="h-5 w-5 text-accent" aria-hidden="true" />
-              <span className="rounded-sm border border-border bg-surface-muted px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-foreground/[0.54]">
-                Source-aware
-              </span>
-            </div>
-            <h3 className="mt-5 text-lg font-black">{source}</h3>
-            <p className="mt-2 text-sm leading-6 text-foreground/[0.62]">
-              {eventName} official video placeholder. No API call or external fetch is
-              performed.
-            </p>
-          </Card>
-        ))}
+      <div className="mt-8">
+        <EmptyState
+          icon={Youtube}
+          title="No approved event videos yet"
+          description={`${eventName} videos will appear here after media records are reviewed and public display rights are approved.`}
+        />
       </div>
     </section>
   );
@@ -287,11 +265,19 @@ function EventMeta({
 
 function formatEventTime(date: Date) {
   if (date.getHours() === 0 && date.getMinutes() === 0) {
-    return "Time TBC";
+    return "Time not verified";
   }
 
   return new Intl.DateTimeFormat("en", {
     hour: "numeric",
     minute: "2-digit",
   }).format(date);
+}
+
+function formatEventLocation(event: EventListItem) {
+  const place = event.city ?? event.venue ?? null;
+  if (event.country?.name && place) return `${event.country.name} • ${place}`;
+  if (event.country?.name) return event.country.name;
+  if (place) return place;
+  return "Location not verified";
 }

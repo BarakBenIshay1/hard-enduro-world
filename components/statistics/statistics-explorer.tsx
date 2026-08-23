@@ -205,7 +205,7 @@ export function StatisticsExplorer({
         />
         <StatLeaderboard
           title="Points leaders"
-          description="Current seeded standings points leaders."
+          description="Current published standings points leaders."
           rows={filteredPointsLeaders.map((leader) => ({
             id: leader.id,
             label: leader.riderName,

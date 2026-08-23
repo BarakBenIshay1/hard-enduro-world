@@ -61,10 +61,12 @@ export default async function VideosPage() {
       },
     },
   }));
+  const approvedSources = buildApprovedVideoSources(approvedVideos);
+
   return (
     <main className="min-h-screen bg-surface text-foreground">
       <VideoHub
-        sources={videoSources}
+        sources={approvedSources}
         events={events.map((event) => ({ id: event.id, name: event.name }))}
         videos={approvedVideos}
       />
@@ -72,50 +74,23 @@ export default async function VideosPage() {
   );
 }
 
-const videoSources: VideoSource[] = [
-  {
-    id: "manuel-lettenbichler",
-    name: "Manuel Lettenbichler",
-    type: "Official Rider",
-    featured: true,
-  },
-  {
-    id: "media-mike-tv",
-    name: "Media Mike TV",
-    type: "Trusted Creator",
-    featured: true,
-  },
-  {
-    id: "billy-bolt",
-    name: "Billy Bolt",
-    type: "Official Rider",
-    featured: true,
-  },
-  {
-    id: "red-bull-motorsports",
-    name: "Red Bull Motorsports",
-    type: "Official Brand",
-    featured: true,
-  },
-  {
-    id: "red-bull-erzbergrodeo",
-    name: "Red Bull Erzbergrodeo",
-    type: "Official Event",
-    featured: true,
-  },
-  {
-    id: "red-bull-romaniacs",
-    name: "Red Bull Romaniacs",
-    type: "Official Event",
-    featured: true,
-  },
-  {
-    id: "sea-to-sky-official",
-    name: "Sea to Sky Official",
-    type: "Official Event",
-    featured: true,
-  },
-];
+function buildApprovedVideoSources(videos: VideoFeedItem[]): VideoSource[] {
+  const sources = new Map<string, VideoSource>();
+
+  for (const video of videos) {
+    const id = video.sourceName.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    if (sources.has(id)) continue;
+
+    sources.set(id, {
+      id,
+      name: video.sourceName,
+      type: video.sourceType,
+      featured: false,
+    });
+  }
+
+  return Array.from(sources.values()).sort((a, b) => a.name.localeCompare(b.name));
+}
 
 function classifySourceType(provider: string | null): VideoSource["type"] {
   const normalized = provider?.toLowerCase() ?? "";

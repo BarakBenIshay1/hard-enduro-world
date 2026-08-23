@@ -25,7 +25,7 @@ export type EventCardData = {
   status: RaceStatusView["label"];
   statusPhase: RacePhase;
   elevation: string | null;
-  previousWinner: string;
+  winner: string | null;
   stageCount: number;
   riderCount: number;
   finisherCount: number;
@@ -144,7 +144,7 @@ function EventCard({ event }: { event: EventCardData }) {
           ) : null}
           <span className="inline-flex items-center gap-2">
             <Trophy className="h-4 w-4 text-accent" />
-            Previous winner: {event.previousWinner}
+            {event.winner ? `Winner: ${event.winner}` : "Winner pending"}
           </span>
           <span className="inline-flex items-center gap-2">
             <CalendarDays className="h-4 w-4 text-accent" />

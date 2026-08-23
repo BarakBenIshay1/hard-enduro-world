@@ -459,6 +459,7 @@ function candidateToRecord(candidate: NormalizedFimCalendarEventCandidate) {
     startDatePrecision: candidate.startDatePrecision,
     endDatePrecision: candidate.endDatePrecision,
     officialUrl: candidate.officialUrl,
+    sourceId: candidate.sourceId,
   };
 }
 

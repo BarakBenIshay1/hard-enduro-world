@@ -1,10 +1,12 @@
 import { Prisma, type ResultPointComponent, type StageType } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import {
+  parseComponentEventFormats,
   parseComponentPointsTables,
   pointsForPosition,
   regulationChecksum,
   validateOfficialRegulation,
+  type ComponentEventFormat,
   type ComponentPointsTable,
 } from "@/lib/regulations/championship-regulations";
 
@@ -91,176 +93,182 @@ export async function createRegulationComponentPointsReviewRun({
   const payloadChecksum = regulationChecksum(normalizedPayload);
   const runTimestamp = new Date();
 
-  return prisma.$transaction(async (tx) => {
-    let snapshot = await tx.connectorSnapshot.findUnique({
-      where: {
-        connectorKey_season_payloadChecksum: {
-          connectorKey: regulationComponentPointsConnectorKey,
-          season: regulation.season.year,
-          payloadChecksum,
-        },
-      },
-    });
-    let snapshotStatus: "created" | "reused" = "reused";
-    if (!snapshot) {
-      snapshot = await tx.connectorSnapshot.create({
-        data: {
-          connectorKey: regulationComponentPointsConnectorKey,
-          sourceKey: regulation.sourceUrl,
-          season: regulation.season.year,
-          runTimestamp,
-          coverageMode: "full-season",
-          inputSourceType: "official-regulation",
-          requestedSourceUrl: regulation.sourceUrl,
-          finalResponseUrl: regulation.sourceUrl,
-          parserSelected: regulationComponentPointsConnectorVersion,
-          rawRecordCount: rows.length,
-          usableEventCount: regulation.season.events.length,
-          rejectedRecordCount: rows.filter((row) =>
-            [
-              "RESULT_POINT_COMPONENT_INVALID",
-              "RESULT_POINT_COMPONENT_UNRESOLVED",
-            ].includes(row.action),
-          ).length,
-          rejectionReasons: rows.flatMap((row) =>
-            getValidationErrors(row.proposedValues).map((issue) => String(issue.code)),
-          ),
-          fetchDurationMs: 0,
-          executionDurationMs: 0,
-          fallbackUsed: false,
-          environment: process.env.NODE_ENV ?? "development",
-          connectorVersion: regulationComponentPointsConnectorVersion,
-          normalizedPayload: normalizedPayload as Prisma.InputJsonValue,
-          matchingPayload: {
-            regulationId: regulation.id,
-            candidates: rows.map((row) => ({
-              key: row.key,
-              action: row.action,
-              resultId: stringOrNull(row.proposedValues.resultId),
-              stageResultId: stringOrNull(row.proposedValues.stageResultId),
-              componentType: stringOrNull(row.proposedValues.componentType),
-              points:
-                typeof row.proposedValues.points === "number"
-                  ? row.proposedValues.points
-                  : null,
-            })),
-          } as Prisma.InputJsonValue,
-          diagnostics: {
-            regulationSourceSnapshotId: regulation.sourceSnapshotId,
-            componentTables: tables.map((table) => ({
-              key: table.key,
-              componentType: table.componentType,
-              inputMode: table.inputMode,
-            })),
-          } as Prisma.InputJsonValue,
-          payloadChecksum,
-        },
-      });
-      snapshotStatus = "created";
-    }
-
-    let created = 0;
-    let reused = 0;
-    let superseded = 0;
-    for (const row of rows) {
-      if (row.action === "RESULT_POINT_COMPONENT_CONFLICT") {
-        if (row.currentComponent?.id) {
-          const restoredWarnings = await tx.connectorReviewItem.updateMany({
-            where: {
-              connectorKey: regulationComponentPointsConnectorKey,
-              currentResultPointComponentId: row.currentComponent.id,
-              suggestedAction: "RESULT_POINT_COMPONENT_MISSING_SOURCE",
-              reviewStatus: "PENDING",
-            },
-            data: { reviewStatus: "SUPERSEDED" },
-          });
-          superseded += restoredWarnings.count;
-        }
-        continue;
-      }
-      const deduplicationKey = `component-points:${regulationChecksum({
-        action: row.action,
-        current: row.currentValues,
-        proposed: row.proposedValues,
-        changedFields: row.changedFields,
-      })}`;
-      const existing = await tx.connectorReviewItem.findFirst({
-        where: { deduplicationKey, reviewStatus: "PENDING" },
-        select: { id: true },
-      });
-      if (existing) {
-        reused += 1;
-        continue;
-      }
-
-      const createdItem = await tx.connectorReviewItem.create({
-        data: {
-          snapshotId: snapshot.id,
-          connectorKey: regulationComponentPointsConnectorKey,
-          season: regulation.season.year,
-          currentResultId: stringOrNull(row.proposedValues.resultId),
-          currentStageResultId: stringOrNull(row.proposedValues.stageResultId),
-          currentResultPointComponentId: row.currentComponent?.id ?? null,
-          eventName: row.eventName,
-          suggestedAction: row.action,
-          reviewStatus: "PENDING",
-          confidence: {
-            score:
-              row.action === "NEW_RESULT_POINT_COMPONENT" ||
-              row.action === "UPDATE_RESULT_POINT_COMPONENT"
-                ? 1
-                : 0,
-            source: "official-regulation",
-          },
-          matchingStrategy:
-            stringOrNull(row.proposedValues.matchingMethod) ?? "component",
-          currentValues: row.currentValues as Prisma.InputJsonValue,
-          proposedValues: row.proposedValues as Prisma.InputJsonValue,
-          changedFields: row.changedFields,
-          recommendation: row.recommendation,
-          deduplicationKey,
-        },
-      });
-
-      const obsolete = await tx.connectorReviewItem.findMany({
+  return prisma.$transaction(
+    async (tx) => {
+      let snapshot = await tx.connectorSnapshot.findUnique({
         where: {
-          connectorKey: regulationComponentPointsConnectorKey,
-          currentResultId: stringOrNull(row.proposedValues.resultId),
-          currentResultPointComponentId: row.currentComponent?.id ?? undefined,
-          reviewStatus: "PENDING",
-          id: { not: createdItem.id },
+          connectorKey_season_payloadChecksum: {
+            connectorKey: regulationComponentPointsConnectorKey,
+            season: regulation.season.year,
+            payloadChecksum,
+          },
         },
-        select: { id: true, deduplicationKey: true },
       });
-      const obsoleteIds = obsolete
-        .filter((item) => item.deduplicationKey !== deduplicationKey)
-        .map((item) => item.id);
-      if (obsoleteIds.length) {
-        await tx.connectorReviewItem.updateMany({
-          where: { id: { in: obsoleteIds }, reviewStatus: "PENDING" },
+      let snapshotStatus: "created" | "reused" = "reused";
+      if (!snapshot) {
+        snapshot = await tx.connectorSnapshot.create({
           data: {
-            reviewStatus: "SUPERSEDED",
-            supersededByReviewItemId: createdItem.id,
+            connectorKey: regulationComponentPointsConnectorKey,
+            sourceKey: regulation.sourceUrl,
+            season: regulation.season.year,
+            runTimestamp,
+            coverageMode: "full-season",
+            inputSourceType: "official-regulation",
+            requestedSourceUrl: regulation.sourceUrl,
+            finalResponseUrl: regulation.sourceUrl,
+            parserSelected: regulationComponentPointsConnectorVersion,
+            rawRecordCount: rows.length,
+            usableEventCount: regulation.season.events.length,
+            rejectedRecordCount: rows.filter((row) =>
+              [
+                "RESULT_POINT_COMPONENT_INVALID",
+                "RESULT_POINT_COMPONENT_UNRESOLVED",
+              ].includes(row.action),
+            ).length,
+            rejectionReasons: rows.flatMap((row) =>
+              getValidationErrors(row.proposedValues).map((issue) => String(issue.code)),
+            ),
+            fetchDurationMs: 0,
+            executionDurationMs: 0,
+            fallbackUsed: false,
+            environment: process.env.NODE_ENV ?? "development",
+            connectorVersion: regulationComponentPointsConnectorVersion,
+            normalizedPayload: normalizedPayload as Prisma.InputJsonValue,
+            matchingPayload: {
+              regulationId: regulation.id,
+              candidates: rows.map((row) => ({
+                key: row.key,
+                action: row.action,
+                resultId: stringOrNull(row.proposedValues.resultId),
+                stageResultId: stringOrNull(row.proposedValues.stageResultId),
+                componentType: stringOrNull(row.proposedValues.componentType),
+                points:
+                  typeof row.proposedValues.points === "number"
+                    ? row.proposedValues.points
+                    : null,
+              })),
+            } as Prisma.InputJsonValue,
+            diagnostics: {
+              regulationSourceSnapshotId: regulation.sourceSnapshotId,
+              componentTables: tables.map((table) => ({
+                key: table.key,
+                componentType: table.componentType,
+                inputMode: table.inputMode,
+              })),
+            } as Prisma.InputJsonValue,
+            payloadChecksum,
           },
         });
-        superseded += obsoleteIds.length;
+        snapshotStatus = "created";
       }
-      created += 1;
-    }
 
-    return {
-      snapshotId: snapshot.id,
-      snapshotStatus,
-      payloadChecksum,
-      regulationId: regulation.id,
-      seasonYear: regulation.season.year,
-      rows: rows.length,
-      created,
-      reused,
-      superseded,
-      validationIssues,
-    };
-  });
+      let created = 0;
+      let reused = 0;
+      let superseded = 0;
+      for (const row of rows) {
+        if (row.action === "RESULT_POINT_COMPONENT_CONFLICT") {
+          if (row.currentComponent?.id) {
+            const restoredWarnings = await tx.connectorReviewItem.updateMany({
+              where: {
+                connectorKey: regulationComponentPointsConnectorKey,
+                currentResultPointComponentId: row.currentComponent.id,
+                suggestedAction: "RESULT_POINT_COMPONENT_MISSING_SOURCE",
+                reviewStatus: "PENDING",
+              },
+              data: { reviewStatus: "SUPERSEDED" },
+            });
+            superseded += restoredWarnings.count;
+          }
+          continue;
+        }
+        const deduplicationKey = `component-points:${regulationChecksum({
+          action: row.action,
+          current: row.currentValues,
+          proposed: row.proposedValues,
+          changedFields: row.changedFields,
+        })}`;
+        const existing = await tx.connectorReviewItem.findFirst({
+          where: { deduplicationKey, reviewStatus: "PENDING" },
+          select: { id: true },
+        });
+        if (existing) {
+          reused += 1;
+          continue;
+        }
+
+        const createdItem = await tx.connectorReviewItem.create({
+          data: {
+            snapshotId: snapshot.id,
+            connectorKey: regulationComponentPointsConnectorKey,
+            season: regulation.season.year,
+            currentResultId: stringOrNull(row.proposedValues.resultId),
+            currentStageResultId: stringOrNull(row.proposedValues.stageResultId),
+            currentResultPointComponentId: row.currentComponent?.id ?? null,
+            eventName: row.eventName,
+            suggestedAction: row.action,
+            reviewStatus: "PENDING",
+            confidence: {
+              score:
+                row.action === "NEW_RESULT_POINT_COMPONENT" ||
+                row.action === "UPDATE_RESULT_POINT_COMPONENT"
+                  ? 1
+                  : 0,
+              source: "official-regulation",
+            },
+            matchingStrategy:
+              stringOrNull(row.proposedValues.matchingMethod) ?? "component",
+            currentValues: row.currentValues as Prisma.InputJsonValue,
+            proposedValues: row.proposedValues as Prisma.InputJsonValue,
+            changedFields: row.changedFields,
+            recommendation: row.recommendation,
+            deduplicationKey,
+          },
+        });
+
+        const resultId = stringOrNull(row.proposedValues.resultId);
+        if (resultId || row.currentComponent?.id) {
+          const obsolete = await tx.connectorReviewItem.findMany({
+            where: {
+              connectorKey: regulationComponentPointsConnectorKey,
+              currentResultId: resultId ?? undefined,
+              currentResultPointComponentId: row.currentComponent?.id ?? undefined,
+              reviewStatus: "PENDING",
+              id: { not: createdItem.id },
+            },
+            select: { id: true, deduplicationKey: true },
+          });
+          const obsoleteIds = obsolete
+            .filter((item) => item.deduplicationKey !== deduplicationKey)
+            .map((item) => item.id);
+          if (obsoleteIds.length) {
+            await tx.connectorReviewItem.updateMany({
+              where: { id: { in: obsoleteIds }, reviewStatus: "PENDING" },
+              data: {
+                reviewStatus: "SUPERSEDED",
+                supersededByReviewItemId: createdItem.id,
+              },
+            });
+            superseded += obsoleteIds.length;
+          }
+        }
+        created += 1;
+      }
+
+      return {
+        snapshotId: snapshot.id,
+        snapshotStatus,
+        payloadChecksum,
+        regulationId: regulation.id,
+        seasonYear: regulation.season.year,
+        rows: rows.length,
+        created,
+        reused,
+        superseded,
+        validationIssues,
+      };
+    },
+    { maxWait: 10_000, timeout: 60_000 },
+  );
 }
 
 function buildComponentCandidates({
@@ -275,8 +283,16 @@ function buildComponentCandidates({
   versions: Map<string, ManualLineage[]>;
 }) {
   const candidates: Candidate[] = [];
+  const eventFormats = parseComponentEventFormats(regulation.pointsMapping);
   for (const event of regulation.season.events) {
+    const applicableTableKeys = tableKeysForEvent(event, eventFormats);
+    if (eventFormats.length > 0 && applicableTableKeys.size === 0) continue;
+
     for (const table of tables) {
+      if (applicableTableKeys.size > 0 && !applicableTableKeys.has(table.key)) {
+        continue;
+      }
+
       if (table.inputMode === "RESULT") {
         for (const result of event.results) {
           if (!classMatches(result.className, regulation.className)) continue;
@@ -347,6 +363,23 @@ function buildComponentCandidates({
     }
   }
   return candidates;
+}
+
+function tableKeysForEvent(
+  event: RegulationWithInputs["season"]["events"][number],
+  eventFormats: ComponentEventFormat[],
+) {
+  const matchingFormats = eventFormats.filter(
+    (format) =>
+      format.eventIds.includes(event.id) || format.eventSlugs.includes(event.slug),
+  );
+  return new Set(
+    matchingFormats.flatMap((format) => [
+      ...format.requiredTables,
+      ...format.optionalTables,
+      ...format.oneOf.flatMap((group) => group),
+    ]),
+  );
 }
 
 async function buildMissingSourceWarnings({

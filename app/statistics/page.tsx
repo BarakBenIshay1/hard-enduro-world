@@ -54,7 +54,7 @@ export default async function StatisticsPage() {
           <SectionTitle
             eyebrow="Global Overview"
             title="Database-wide championship metrics"
-            description="High-level counts from the current seeded dataset, ready to evolve into materialized statistics."
+            description="High-level counts from current public championship data, ready to evolve into materialized statistics."
           />
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
