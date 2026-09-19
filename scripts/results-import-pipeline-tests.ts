@@ -7,6 +7,10 @@ import {
   normalizeOverallResultRows,
   parseOverallResultsCsv,
 } from "@/jobs/connectors/results/official-erzbergrodeo-overall";
+import {
+  normalizeOfficialTimingRows,
+  type OfficialTimingTarget,
+} from "@/jobs/connectors/results/official-raceresult-overall";
 import { matchOverallResultProposals } from "@/jobs/connectors/results/overall-matching";
 import { createReviewDeduplicationKey } from "@/jobs/connectors/results/overall-persistence";
 import {
@@ -39,6 +43,80 @@ async function main() {
     assert.equal(normalized[1]?.gapToLeaderText, null);
     assert.equal(normalized[1]?.motorcycle, null);
     assert.equal(normalized[1]?.position, 2);
+  });
+
+  await test("official timing normalization keeps only championship entries", () => {
+    const target = officialTimingTarget();
+    const rows = normalizeOfficialTimingRows(
+      {
+        DataFields: [
+          "BIB",
+          "DisplayName",
+          "RANK",
+          "ShowFIMPrize",
+          "NATION.FLAG",
+          "Bike",
+          "Club",
+          "Category",
+          "TIME1000.TEXT",
+          "GapTimeTop",
+        ],
+        data: {
+          group: [
+            [
+              "1",
+              "ROMAN, Mario",
+              "1",
+              "yes",
+              "/flags/ES.svg",
+              "SHERCO",
+              "Sherco Factory Racing",
+              "Gold",
+              "01:23:45",
+              "",
+            ],
+            [
+              "2",
+              "LOCAL, Rider",
+              "2",
+              "",
+              "/flags/PT.svg",
+              "KTM",
+              "Local Team",
+              "Gold",
+              "",
+              "+00:30",
+            ],
+          ],
+        },
+      },
+      target,
+      "https://my.raceresult.com/395269/main",
+    );
+
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0]?.riderName, "Mario ROMAN");
+    assert.equal(rows[0]?.manufacturer, "Sherco");
+    assert.equal(rows[0]?.className, "HEWC");
+    assert.equal(rows[0]?.totalTimeText, "01:23:45");
+    assert.equal(rows[0]?.gapToLeaderText, null);
+    assert.equal("points" in rows[0]!, false);
+  });
+
+  await test("official timing normalization preserves unknown status and missing time", () => {
+    const [row] = normalizeOfficialTimingRows(
+      {
+        DataFields: ["BIB", "DisplayName", "RANK", "ShowFIMPrize", "Bike"],
+        data: [["7", "GOMEZ, Alfredo", "3", "yes", "HQV"]],
+      },
+      officialTimingTarget(),
+      "https://my.raceresult.com/395269/main",
+    );
+
+    assert.equal(row?.riderName, "Alfredo GOMEZ");
+    assert.equal(row?.status, "UNKNOWN");
+    assert.equal(row?.totalTimeText, null);
+    assert.equal(row?.manufacturer, "Husqvarna");
   });
 
   await test("event and rider matching resolves deterministic slug matches", async () => {
@@ -184,6 +262,19 @@ async function main() {
   });
 
   console.log("Results import pipeline tests passed.");
+}
+
+function officialTimingTarget(): OfficialTimingTarget {
+  return {
+    eventId: "395269",
+    tab: "main",
+    listName: "official-test-list",
+    eventSlug: "xl-lagares-2026",
+    eventName: "XL Lagares 2026",
+    className: "HEWC",
+    riderNameOrder: "last-first",
+    requireFimEntry: true,
+  };
 }
 
 function readFixture() {

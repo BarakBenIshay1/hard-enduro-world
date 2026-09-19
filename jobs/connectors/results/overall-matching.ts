@@ -204,6 +204,18 @@ export async function resolveRider(
     if (rider) return matched("Rider", proposal.riderSlug, rider.id, "slug");
   }
   if (proposal.riderName) {
+    const normalizedSlug = proposal.riderName
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+    const riderByNormalizedSlug = normalizedSlug
+      ? await client.rider.findUnique({ where: { slug: normalizedSlug } })
+      : null;
+    if (riderByNormalizedSlug) {
+      return matched("Rider", proposal.riderName, riderByNormalizedSlug.id, "slug");
+    }
     const [firstName, ...lastNameParts] = proposal.riderName.split(/\s+/);
     const lastName = lastNameParts.join(" ");
     const rider = await client.rider.findFirst({
