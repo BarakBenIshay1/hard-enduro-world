@@ -1,8 +1,13 @@
-export type RacePhase = "coming-soon" | "live-now" | "race-completed";
+export type RacePhase =
+  | "coming-soon"
+  | "live-now"
+  | "race-completed"
+  | "cancelled"
+  | "suspended";
 
 export type RaceStatusView = {
   phase: RacePhase;
-  label: "Coming Soon" | "Live Now" | "Race Completed";
+  label: "Coming Soon" | "Live Now" | "Race Completed" | "Cancelled" | "Suspended";
 };
 
 type RaceStatusInput = {
@@ -27,6 +32,14 @@ export function getRaceStatus(
   const endTime = (event.endDate ?? event.startDate).getTime();
   const currentTime = now.getTime();
 
+  if (explicitStatus.includes("CANCELLED")) {
+    return { phase: "cancelled", label: "Cancelled" };
+  }
+
+  if (explicitStatus.includes("SUSPENDED")) {
+    return { phase: "suspended", label: "Suspended" };
+  }
+
   if (currentTime > endTime) {
     return { phase: "race-completed", label: "Race Completed" };
   }
@@ -35,7 +48,10 @@ export function getRaceStatus(
     return { phase: "race-completed", label: "Race Completed" };
   }
 
-  if (explicitStatus.some((status) => liveValues.has(status))) {
+  if (
+    currentTime >= startTime &&
+    explicitStatus.some((status) => liveValues.has(status))
+  ) {
     return { phase: "live-now", label: "Live Now" };
   }
 

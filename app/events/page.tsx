@@ -20,9 +20,6 @@ export default async function EventsPage() {
   const eventCards: EventCardData[] = events.map((event) => {
     const winner = event.results[0]?.rider;
     const raceStatus = getRaceStatus(event);
-    const finisherCount = event.results.filter(
-      (result) => result.status === "FINISHED",
-    ).length;
 
     return {
       id: event.id,
@@ -40,7 +37,7 @@ export default async function EventsPage() {
       winner: winner ? `${winner.firstName} ${winner.lastName}` : null,
       stageCount: event.stages.length,
       riderCount: event._count.results,
-      finisherCount,
+      finisherCount: event.finisherCount,
     };
   });
 
@@ -50,7 +47,7 @@ export default async function EventsPage() {
         compact
         eyebrow="Events"
         title="The championship calendar, built like a race control room."
-        description="Browse the 2026 Hard Enduro World Championship calendar, then explore previous seasons through the championship archive."
+        description="Browse the Hard Enduro World Championship calendar, then explore previous seasons through the championship archive."
         visual={<IndexHeroVisual kind="events" />}
       />
 

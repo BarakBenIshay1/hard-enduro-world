@@ -217,7 +217,7 @@ function getStageProgressStates(stages: EventStageCard[], racePhase: RacePhase) 
     return states;
   }
 
-  if (racePhase === "coming-soon") {
+  if (racePhase !== "live-now") {
     stages.forEach((stage) => states.set(stage.id, "upcoming"));
     return states;
   }

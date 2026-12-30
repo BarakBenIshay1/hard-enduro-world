@@ -26,6 +26,8 @@ export function RaceStatusBadge({ raceStatus, className }: RaceStatusBadgeProps)
           "animate-pulse border-red-400/70 bg-red-500/25 text-red-50 shadow-[0_0_28px_hsl(0_84%_60%/0.44)]",
         raceStatus.phase === "race-completed" &&
           "border-emerald-400/60 bg-emerald-500/15 text-emerald-100 shadow-[0_0_22px_hsl(151_76%_45%/0.24)]",
+        (raceStatus.phase === "cancelled" || raceStatus.phase === "suspended") &&
+          "border-amber-400/60 bg-amber-500/15 text-amber-100",
         className,
       )}
     >

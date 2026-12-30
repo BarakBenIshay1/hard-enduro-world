@@ -1,7 +1,8 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Globe2, LockKeyhole, Menu, Search, ShieldCheck, X } from "lucide-react";
+import { LockKeyhole, Menu, Search, ShieldCheck, X } from "lucide-react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -85,21 +86,13 @@ export function SiteHeader({
         </nav>
 
         <div className="hidden shrink-0 items-center gap-2 2xl:flex">
-          <button
-            type="button"
+          <Link
+            href="/search"
             aria-label="Search"
             className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-border bg-surface/70 text-current transition hover:border-accent hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <Search className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            aria-label="Language selector"
-            className="inline-flex h-10 items-center gap-2 rounded-md border border-border bg-surface/70 px-3 text-sm font-semibold text-current transition hover:border-accent hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          >
-            <Globe2 className="h-4 w-4" />
-            EN
-          </button>
+          </Link>
           <ThemeToggle />
           <AdminShortcutMenu adminShortcut={adminShortcut} />
           <ButtonLink href="/future-events" className="h-10">
@@ -107,7 +100,14 @@ export function SiteHeader({
           </ButtonLink>
         </div>
 
-        <div className="hidden shrink-0 items-center lg:flex 2xl:hidden">
+        <div className="hidden shrink-0 items-center gap-2 lg:flex 2xl:hidden">
+          <Link
+            href="/search"
+            aria-label="Search"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-border bg-surface/70 hover:text-accent"
+          >
+            <Search className="h-4 w-4" />
+          </Link>
           <AdminShortcutMenu adminShortcut={adminShortcut} />
         </div>
 
@@ -115,6 +115,7 @@ export function SiteHeader({
           type="button"
           onClick={() => setIsMobileOpen(true)}
           aria-label="Open navigation menu"
+          aria-expanded={isMobileOpen}
           className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-border bg-surface/70 text-current lg:hidden"
         >
           <Menu className="h-5 w-5" />
@@ -153,6 +154,13 @@ export function SiteHeader({
                       closed: {},
                     }}
                   >
+                    <Link
+                      href="/search"
+                      onClick={() => setIsMobileOpen(false)}
+                      className="flex items-center gap-2 rounded-md border border-white/15 px-3 py-3 font-semibold"
+                    >
+                      <Search className="h-4 w-4" /> Search archive
+                    </Link>
                     {allNavigationItems.map((item) => (
                       <motion.div
                         key={item.href}

@@ -1,0 +1,18 @@
+name: Production availability
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "15 7 * * *"
+permissions:
+  contents: read
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Verify public database health
+        run: |
+          curl --fail --silent --show-error --max-time 30 --retry 1 https://hard-enduro-world.vercel.app/api/health
+      - name: Verify homepage
+        run: |
+          curl --fail --silent --show-error --max-time 30 https://hard-enduro-world.vercel.app/ | grep -Fq 'The global home of Hard Enduro.'

@@ -5,10 +5,12 @@ import { siteConfig } from "@/config/site";
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes = [
     { href: "/", priority: 1 },
-    ...allNavigationItems.map((item) => ({
-      href: item.href,
-      priority: item.href === "/events" ? 0.8 : 0.4,
-    })),
+    ...allNavigationItems
+      .filter((item) => item.href !== "/")
+      .map((item) => ({
+        href: item.href,
+        priority: item.href === "/events" ? 0.8 : 0.4,
+      })),
   ];
 
   return staticRoutes.map((route) => ({

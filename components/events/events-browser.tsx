@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { ArrowRight, CalendarDays, Flag, Mountain, Trophy } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/cn";
 import { RaceStatusBadge } from "./RaceStatusBadge";
@@ -36,7 +37,10 @@ type EventsBrowserProps = {
 };
 
 export function EventsBrowser({ events }: EventsBrowserProps) {
-  const defaultYear = events.some((event) => event.year === 2026) ? "2026" : "all";
+  const currentYear = new Date().getFullYear();
+  const defaultYear = events.some((event) => event.year === currentYear)
+    ? String(currentYear)
+    : "all";
   const [year, setYear] = useState(defaultYear);
   const [country, setCountry] = useState("all");
   const [season, setSeason] = useState("all");
@@ -94,6 +98,12 @@ export function EventsBrowser({ events }: EventsBrowserProps) {
         </div>
       </Card>
 
+      {visibleEvents.length === 0 && (
+        <EmptyState
+          title="No matching events"
+          description="Try a different year or clear the filters."
+        />
+      )}
       <div className="grid gap-5 lg:grid-cols-2">
         {visibleEvents.map((event) => (
           <EventCard key={event.id} event={event} />

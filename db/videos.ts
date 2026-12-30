@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { publicMediaItemWhere } from "@/lib/results/public-filters";
+import { publicEventWhere, publicMediaItemWhere } from "@/lib/results/public-filters";
 
 export async function getVideosPageData() {
   const [mediaItems, events] = await prisma.$transaction([
@@ -7,6 +7,7 @@ export async function getVideosPageData() {
       where: {
         ...publicMediaItemWhere,
         type: "YOUTUBE",
+        OR: [{ eventId: null }, { event: { is: publicEventWhere } }],
       },
       orderBy: {
         publishedAt: "desc",
@@ -16,6 +17,7 @@ export async function getVideosPageData() {
       },
     }),
     prisma.event.findMany({
+      where: publicEventWhere,
       orderBy: {
         startDate: "desc",
       },

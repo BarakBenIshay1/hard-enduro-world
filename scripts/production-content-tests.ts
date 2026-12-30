@@ -23,6 +23,7 @@ testEventPublicationBlocksWithoutSourcesAndRights();
 testPublicEntityFilters();
 testPublicMediaFilterRequiresDisplayApproval();
 testRaceStatusDoesNotKeepExpiredEventsLive();
+testCancelledSuspendedAndFutureEventsAreNotLive();
 testHomepageDoesNotHardcodeSampleEvent();
 testPublicFiltersRejectSeededDemoEntities();
 testEventDetailDoesNotShipHiddenSeedSchedule();
@@ -164,6 +165,23 @@ function testRaceStatusDoesNotKeepExpiredEventsLive() {
   );
 
   assert.equal(status.phase, "race-completed");
+}
+
+function testCancelledSuspendedAndFutureEventsAreNotLive() {
+  const now = new Date("2026-07-01T12:00:00Z");
+  const event = {
+    startDate: new Date("2026-07-01T00:00:00Z"),
+    endDate: new Date("2026-07-02T00:00:00Z"),
+    status: "SCHEDULED",
+    liveStatus: "LIVE",
+  };
+  assert.equal(getRaceStatus({ ...event, status: "CANCELLED" }, now).phase, "cancelled");
+  assert.equal(getRaceStatus({ ...event, status: "SUSPENDED" }, now).phase, "suspended");
+  assert.equal(
+    getRaceStatus({ ...event, startDate: new Date("2026-07-02T00:00:00Z") }, now).phase,
+    "coming-soon",
+  );
+  assert.equal(getRaceStatus(event, now).phase, "live-now");
 }
 
 function testHomepageDoesNotHardcodeSampleEvent() {

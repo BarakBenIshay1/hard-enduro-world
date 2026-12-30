@@ -32,7 +32,6 @@ export default async function FutureEventsPage() {
   const events = await getEventsList();
   const currentSeasonEvents = events
     .map((event) => ({ event, raceStatus: getRaceStatus(event) }))
-    .filter(({ event }) => event.season.year === 2026)
     .sort((a, b) => {
       const priority =
         getRaceStatusPriority(a.raceStatus.phase) -
@@ -84,7 +83,7 @@ export default async function FutureEventsPage() {
               <SectionTitle
                 eyebrow="Next Race"
                 title="Next race on the championship calendar"
-                description="No race is live right now. The next 2026 round is ready for event-page coverage and official updates."
+                description="No race is live right now. The next scheduled round is ready for event-page coverage and official updates."
               />
               <div className="mt-8">
                 <NextRaceCard item={nextRace} />
@@ -94,7 +93,7 @@ export default async function FutureEventsPage() {
           </>
         ) : (
           <EmptyState
-            title="No live or upcoming 2026 events"
+            title="No live or upcoming events"
             description="Open the Events archive to browse completed rounds and previous seasons."
           />
         )}

@@ -4,6 +4,8 @@ import { prisma } from "@/lib/prisma";
 import {
   publicEventWhere,
   publicMediaItemWhere,
+  publicMotorcycleWhere,
+  publicRiderWhere,
   publicResultWhere,
   publicStageResultWhere,
 } from "@/lib/results/public-filters";
@@ -18,8 +20,8 @@ export async function getHomeSummary() {
     latestEvents,
   ] = await prisma.$transaction([
     prisma.event.count({ where: publicEventWhere }),
-    prisma.rider.count(),
-    prisma.motorcycle.count(),
+    prisma.rider.count({ where: publicRiderWhere }),
+    prisma.motorcycle.count({ where: publicMotorcycleWhere }),
     prisma.stageResult.count({ where: publicStageResultWhere }),
     prisma.season.count(),
     prisma.event.findMany({
@@ -83,7 +85,10 @@ export async function getHomeNextEvent(now: Date = new Date()) {
         event,
         raceStatus: getRaceStatus(event, now),
       }))
-      .filter(({ raceStatus }) => raceStatus.phase !== "race-completed")
+      .filter(
+        ({ raceStatus }) =>
+          raceStatus.phase === "coming-soon" || raceStatus.phase === "live-now",
+      )
       .sort((a, b) => {
         const priority =
           getRaceStatusPriority(a.raceStatus.phase) -
@@ -99,7 +104,7 @@ export async function getHomeNextEvent(now: Date = new Date()) {
 }
 
 export async function getEventsList() {
-  return prisma.event.findMany({
+  const events = await prisma.event.findMany({
     where: publicEventWhere,
     orderBy: [{ startDate: "asc" }],
     include: {
@@ -112,7 +117,7 @@ export async function getEventsList() {
         },
       },
       results: {
-        where: publicResultWhere,
+        where: { ...publicResultWhere, overallPosition: 1, status: "FINISHED" },
         orderBy: [{ overallPosition: "asc" }],
         take: 1,
         include: {
@@ -126,6 +131,17 @@ export async function getEventsList() {
       },
     },
   });
+  const finishers = await prisma.result.groupBy({
+    by: ["eventId"],
+    orderBy: { eventId: "asc" },
+    where: { ...publicResultWhere, status: "FINISHED" },
+    _count: { _all: true },
+  });
+  const finisherCounts = new Map(finishers.map((row) => [row.eventId, row._count._all]));
+  return events.map((event) => ({
+    ...event,
+    finisherCount: finisherCounts.get(event.id) ?? 0,
+  }));
 }
 
 export async function getEventDetail(slug: string) {

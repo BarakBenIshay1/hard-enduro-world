@@ -104,7 +104,13 @@ function HeroPhaseCard({
         />
       </div>
       <h2 className="mt-4 text-2xl font-black">
-        {live ? "Live coverage coming soon" : "Race week schedule"}
+        {live
+          ? "Live coverage coming soon"
+          : raceStatus.phase === "cancelled"
+            ? "Event cancelled"
+            : raceStatus.phase === "suspended"
+              ? "Event suspended"
+              : "Race week schedule"}
       </h2>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <HeroPhaseFact
@@ -116,7 +122,9 @@ function HeroPhaseCard({
       <p className="mt-4 text-sm leading-6 text-white/[0.62]">
         {live
           ? "Official live timing is not connected yet. No live results are shown until verified."
-          : "Results will appear only after the race is complete and official data is verified."}
+          : raceStatus.phase === "cancelled" || raceStatus.phase === "suspended"
+            ? "Check the official event source for further updates."
+            : "Results will appear only after the race is complete and official data is verified."}
       </p>
     </Card>
   );

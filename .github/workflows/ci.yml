@@ -62,5 +62,18 @@ jobs:
       - name: Format check
         run: pnpm run format:check
 
+      - name: Unit and regression tests
+        run: pnpm test
+
+      - name: CMS and calendar regression tests
+        run: |
+          pnpm test:fim-calendar
+          pnpm test:admin-events
+          pnpm test:admin-riders
+          pnpm test:admin-teams
+          pnpm test:admin-manufacturers
+          pnpm test:admin-motorcycles
+          pnpm test:header
+
       - name: Build
         run: pnpm run build

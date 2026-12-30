@@ -47,4 +47,12 @@ export const megaNavigation: NavigationGroup[] = [
   },
 ];
 
-export const allNavigationItems = primaryNavigation;
+export const allNavigationItems = [
+  ...primaryNavigation,
+  { label: "Results", href: "/results" },
+  { label: "Standings", href: "/standings" },
+  { label: "Motorcycles", href: "/motorcycles" },
+  { label: "Statistics", href: "/statistics" },
+  { label: "Records", href: "/records" },
+  { label: "About", href: "/about" },
+];

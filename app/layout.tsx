@@ -3,12 +3,13 @@ import { PageTransition } from "@/components/page-transition";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ThemeProvider } from "@/components/theme-provider";
+import { siteConfig } from "@/config/site";
 import { hasLiveRaceEvent } from "@/db/navigation";
 import { getPublicAdminShortcutForRequest } from "@/lib/admin/public-shortcut";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://hardenduroworld.com"),
+  metadataBase: new URL(siteConfig.url),
   alternates: {
     canonical: "/",
   },
@@ -22,7 +23,7 @@ export const metadata: Metadata = {
     title: "Hard Enduro World",
     description: "The definitive Hard Enduro World Championship data platform.",
     type: "website",
-    url: "https://hardenduroworld.com",
+    url: siteConfig.url,
     siteName: "Hard Enduro World",
   },
   twitter: {
