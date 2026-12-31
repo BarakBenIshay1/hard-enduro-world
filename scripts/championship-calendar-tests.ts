@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { getRaceStatus, hasVerifiedStartTime } from "@/components/events/race-status";
 import { official2027Calendar } from "@/data/verified/official-2027-calendar";
 import {
   formatAnnouncedRoundDates,
@@ -24,6 +25,27 @@ import { readFileSync } from "node:fs";
 const fixture =
   '<h1>The 2027 Calendar</h1><ol><li><div><span class="font-display">1</span><span><span class="font-display uppercase">Tong Hard Enduro</span><span class="tracking-widest">United Kingdom</span><span class="font-mono">17–18 April</span></span></div></li><li><a href="https://extremelagares.com/"><span class="font-display">2</span><span class="font-display uppercase">Extreme XL Lagares</span><span class="tracking-widest">Portugal</span><span class="font-mono">30 April – 2 May</span></a></li></ol>';
 async function main() {
+  const race = {
+    startDate: new Date("2027-04-17"),
+    endDate: new Date("2027-04-18"),
+    status: "SCHEDULED",
+    liveStatus: "UPCOMING",
+  };
+  assert.equal(hasVerifiedStartTime(race.startDate), false);
+  assert.equal(hasVerifiedStartTime(new Date("2027-04-17T09:30:00Z")), true);
+  assert.equal(
+    getRaceStatus(race, new Date("2027-04-18T13:00:00Z")).label,
+    "Race Scheduled",
+  );
+  assert.equal(
+    getRaceStatus({ ...race, liveStatus: "LIVE" }, new Date("2027-04-18T13:00:00Z"))
+      .phase,
+    "live-now",
+  );
+  assert.equal(
+    getRaceStatus(race, new Date("2027-04-19T00:00:00Z")).phase,
+    "race-completed",
+  );
   const parsed = parseChampionshipCalendar(fixture);
   assert.equal(parsed.seasonYear, 2027);
   assert.equal(parsed.items[1].endDate, "2027-05-02");

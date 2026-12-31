@@ -167,3 +167,26 @@ assert.equal(seaRows[0].totalTimeText, "3:40:01.78");
 assert.equal(seaRows[0].status, "FINISHED");
 assert.throws(() => parseChampionshipHtml(sea, championshipHtmlTargets[1]), /Unexpected/);
 console.log("Championship website classification parser tests passed.");
+
+// A six-round table must remain evidence rather than an eight-round publication.
+import { getReportedResultTeam } from "@/lib/results/reported-team";
+import { parseStandingEvidence } from "@/jobs/connectors/standings/official-standings-monitor";
+const standingFixture =
+  "<h1>Final Standings</h1><p>Final 2026 standings</p><h2>FIM Hard Enduro World Championship</h2><table><thead><tr><th>Pos</th><th>#</th><th>Rider</th><th>Nation</th><th>Total</th><th>Round 1</th></tr><tr><th>P</th><th>S</th><th>M</th><th>Tot</th></tr></thead><tbody><tr><td>1</td><td>304</td><td>Rider</td><td>GER</td><td>28</td><td>3</td><td>5</td><td>20</td><td>28</td></tr></tbody></table>";
+assert.equal(parseStandingEvidence(standingFixture).season, 2026);
+assert.equal(parseStandingEvidence(standingFixture).rounds.length, 1);
+assert.equal(parseStandingEvidence(standingFixture).rows[0].total, 28);
+assert.throws(() =>
+  parseStandingEvidence(standingFixture.replace("Nation", "Nationality")),
+);
+assert.throws(() =>
+  parseStandingEvidence(standingFixture.replace("<td>28</td>", "<td>unknown</td>")),
+);
+console.log("Official standings evidence monitor tests passed.");
+
+assert.equal(getReportedResultTeam({ Team: "Race Team" }), "Race Team");
+assert.equal(
+  getReportedResultTeam({ fields: ["Bib", "Team"], values: ["1", "Race Team"] }),
+  "Race Team",
+);
+assert.equal(getReportedResultTeam({ coverage: "partial" }), null);

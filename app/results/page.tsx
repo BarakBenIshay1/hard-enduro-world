@@ -1,3 +1,4 @@
+import { getReportedResultTeam } from "@/lib/results/reported-team";
 import type { Metadata } from "next";
 import { ResultsTable, type ResultRowData } from "@/components/competition/results-table";
 import { Card } from "@/components/ui/card";
@@ -39,13 +40,9 @@ export default async function ResultsPage() {
     label: event.name,
   }));
   const overallRows: ResultRowData[] = overallResults.map((result) => {
-    const career =
-      result.rider.careerSeasons.find(
-        (item) => item.seasonId === result.event.seasonId,
-      ) ?? result.rider.careerSeasons[0];
-    const motorcycle = result.motorcycle ?? career?.motorcycle ?? null;
-    const manufacturer =
-      result.manufacturer ?? motorcycle?.manufacturer ?? career?.manufacturer;
+    // Race classification attributes must come from the result, not a rider's current career.
+    const motorcycle = result.motorcycle;
+    const manufacturer = result.manufacturer ?? motorcycle?.manufacturer;
 
     return {
       id: `overall-${result.id}`,
@@ -54,13 +51,12 @@ export default async function ResultsPage() {
       eventId: result.eventId,
       eventName: result.event.name,
       eventSlug: result.event.slug,
-      stageLabel: "Overall",
+      stageLabel: result.className ? `Overall · ${result.className}` : "Overall",
       riderName: `${result.rider.firstName} ${result.rider.lastName}`,
       riderSlug: result.rider.slug,
       country: result.rider.country?.name ?? "Unknown",
       countryCode: result.rider.country?.isoCode ?? "TBC",
-      team:
-        result.rider.teamMemberships[0]?.team.name ?? career?.team?.name ?? "Independent",
+      team: getReportedResultTeam(result.officialRawRow) ?? "Not reported",
       manufacturer: manufacturer?.name ?? "TBC",
       motorcycle: motorcycle
         ? `${motorcycle.model}${motorcycle.year ? ` ${motorcycle.year}` : ""}`
@@ -119,7 +115,7 @@ export default async function ResultsPage() {
         compact
         eyebrow="Results"
         title="Race classifications, preserved row by row."
-        description="Explore final results and stage timing rows with event, rider, machine, timing, gaps, penalties, points, and status filters."
+        description="Explore reviewed overall and stage results. Coverage can be partial; missing race-specific data is not inferred from current rider profiles."
       />
 
       <Container className="py-12">

@@ -10,6 +10,7 @@ import { RaceStatusBadge } from "@/components/events/RaceStatusBadge";
 import {
   getRaceStatus,
   getRaceStatusPriority,
+  hasVerifiedStartTime,
   type RaceStatusView,
 } from "@/components/events/race-status";
 import { ButtonLink } from "@/components/ui/button";
@@ -120,9 +121,60 @@ export default async function FutureEventsPage() {
             </ButtonLink>
           </div>
         )}
+        <ReviewedCalendar
+          items={currentSeasonEvents.filter(
+            ({ raceStatus }) => raceStatus.phase === "coming-soon",
+          )}
+        />
         <AnnouncedCalendar rounds={announcedRounds} />
       </Container>
     </main>
+  );
+}
+
+function ReviewedCalendar({ items }: { items: EventWithStatus[] }) {
+  if (!items.length) return null;
+  return (
+    <section className="grid gap-5" id="reviewed-calendar">
+      <SectionTitle
+        title="Upcoming championship calendar"
+        description="Reviewed official rounds. Dates may change; exact race start times are shown only when verified."
+      />
+      <div className="divide-y divide-border rounded-lg border border-border">
+        {items.map(({ event }) => (
+          <div
+            key={event.id}
+            className="grid gap-3 p-4 sm:grid-cols-[3rem_1fr_auto] sm:items-center"
+          >
+            <span
+              className="text-xl font-black text-accent"
+              aria-label={`Round ${event.roundNumber ?? "unconfirmed"}`}
+            >
+              {event.roundNumber ?? "—"}
+            </span>
+            <div>
+              <a className="font-bold hover:text-accent" href={`/events/${event.slug}`}>
+                {event.name}
+              </a>
+              <p className="text-sm text-foreground/65">{formatEventLocation(event)}</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 text-sm">
+              <span>{formatDateRange(event.startDate, event.endDate)}</span>
+              {event.officialUrl && (
+                <a
+                  className="text-accent underline"
+                  href={event.officialUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Official source
+                </a>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -183,8 +235,7 @@ function NextRaceCard({ item }: { item: EventWithStatus }) {
             <RaceStatusBadge raceStatus={raceStatus} />
             <h2 className="mt-5 text-4xl font-black leading-tight">{event.name}</h2>
             <p className="mt-3 text-sm leading-6 text-foreground/[0.62]">
-              Countdown-ready event card. Exact start time is shown when official timing
-              data is available.
+              Official calendar dates. Exact start time is shown only when verified.
             </p>
           </div>
           <div className="grid gap-3 text-sm text-foreground/[0.68] sm:grid-cols-2">
@@ -220,7 +271,9 @@ function RaceImagePlaceholder({
       <div className="absolute bottom-[20%] left-[40%] h-[24%] w-[22%] -skew-x-12 rounded-sm bg-accent/20 blur-[2px]" />
       <div className="absolute left-5 top-5 rounded-md border border-white/[0.14] bg-black/[0.45] px-4 py-3 text-white backdrop-blur">
         <p className="text-xs font-semibold uppercase tracking-[0.22em] text-white/50">
-          {live ? "Live event image" : "Next race image"}
+          {live
+            ? "Live event"
+            : `Round ${event.roundNumber ?? "—"} · ${event.season.year}`}
         </p>
         <p className="mt-1 font-black uppercase tracking-[0.16em]">
           {event.country?.isoCode ?? "-"}
@@ -228,7 +281,7 @@ function RaceImagePlaceholder({
       </div>
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/70 to-transparent p-6 text-white">
         <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">
-          Official media
+          Championship calendar
         </p>
         <h3 className="mt-2 text-3xl font-black leading-tight">
           {event.name.replace(/\s+\d{4}$/, "")}
@@ -287,13 +340,15 @@ function EventMeta({
 }
 
 function formatEventTime(date: Date) {
-  if (date.getHours() === 0 && date.getMinutes() === 0) {
+  if (!hasVerifiedStartTime(date)) {
     return "Time not verified";
   }
 
   return new Intl.DateTimeFormat("en", {
     hour: "numeric",
     minute: "2-digit",
+    timeZone: "UTC",
+    timeZoneName: "short",
   }).format(date);
 }
 

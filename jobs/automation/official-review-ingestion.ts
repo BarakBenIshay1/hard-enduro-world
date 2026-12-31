@@ -1,3 +1,4 @@
+import { monitorOfficialStandings } from "@/jobs/connectors/standings/official-standings-monitor";
 import { prisma } from "@/lib/prisma";
 import { getFimCalendarCurrentEvents } from "@/db/fim-calendar";
 import {
@@ -30,6 +31,7 @@ import { persistOverallResultsReviewRun } from "@/jobs/connectors/results/overal
 
 export const officialReviewTargets = [
   "fim-calendar",
+  "standings",
   ...officialTimingTargets.map((target) => "timing-" + target.eventSlug),
   ...championshipHtmlTargets.map((target) => "championship-" + target.eventSlug),
   ...getHistoricalResultInputs().map(({ config }) => "history-" + config.eventSlug),
@@ -40,6 +42,7 @@ export async function runOfficialReviewTarget(source: string) {
     throw new Error("Unknown ingestion source.");
   const startedAt = new Date();
   try {
+    if (source === "standings") return await monitorOfficialStandings(startedAt);
     if (source === "fim-calendar") return await calendar(startedAt);
     const historical = getHistoricalResultInputs().find(
       ({ config }) => source === "history-" + config.eventSlug,

@@ -83,3 +83,30 @@ export const officialStandingArchive: readonly Archive[] = [
 ];
 export const getOfficialStandingArchive = (year: number) =>
   officialStandingArchive.find((item) => item.year === year);
+
+// Verified 2026 organizer table visibly contains six round columns despite its
+// final-standings heading. Keep it separate from the eight-round race report.
+export const official2026VisibleStandings = {
+  source: "https://fim-hardenduro.com/standings",
+  checked: "2026-12-31",
+  rounds: [
+    "Alestrem",
+    "Lagares",
+    "Silver Kings",
+    "Abestone",
+    "Roof of Africa",
+    "Hixpania",
+  ],
+  rows: [
+    ["Manuel Lettenbichler", "GER", 172],
+    ["Mitch Brightmore", "GBR", 134],
+    ["Teodor Kabakchiev", "BUL", 130],
+    ["Ashton Brightmore", "GBR", 102],
+    ["James Moore", "RSA", 95],
+    ["Mario Roman", "ESP", 86],
+    ["Billy Bolt", "GBR", 83],
+    ["Wade Young", "RSA", 63],
+    ["Lorenzo Gandola", "ITA", 54],
+    ["Matthew Green", "RSA", 46],
+  ],
+} as const;

@@ -7,6 +7,13 @@ import type {
   NormalizedOverallResultProposal,
 } from "./overall-types";
 
+const verifiedRiderAliases: Record<string, string> = {
+  "Martínez Eneko": "eneko-martinez",
+  "Alfredo Gomez Cantero": "alfredo-gomez",
+  "Francesc Moret Clota": "francesc-moret",
+  "Aston Brightmore": "ashton-brightmore",
+};
+
 type PrismaTransaction = Omit<
   PrismaClient,
   "$connect" | "$disconnect" | "$on" | "$transaction" | "$use" | "$extends"
@@ -216,6 +223,11 @@ export async function resolveRider(
     if (riderByNormalizedSlug) {
       return matched("Rider", proposal.riderName, riderByNormalizedSlug.id, "slug");
     }
+    const alias = verifiedRiderAliases[proposal.riderName];
+    if (alias) {
+      const rider = await client.rider.findUnique({ where: { slug: alias } });
+      if (rider) return matched("Rider", proposal.riderName, rider.id, "slug");
+    }
     const [firstName, ...lastNameParts] = proposal.riderName.split(/\s+/);
     const lastName = lastNameParts.join(" ");
     const rider = await client.rider.findFirst({
@@ -241,8 +253,12 @@ export async function resolveManufacturer(
   if (!proposal.manufacturer) {
     return notSupplied("Manufacturer", false);
   }
+  const manufacturerName =
+    proposal.manufacturer.toUpperCase() === "STARK"
+      ? "Stark Future"
+      : proposal.manufacturer;
   const manufacturer = await client.manufacturer.findFirst({
-    where: { name: { equals: proposal.manufacturer, mode: "insensitive" } },
+    where: { name: { equals: manufacturerName, mode: "insensitive" } },
   });
   if (manufacturer) {
     return matched("Manufacturer", proposal.manufacturer, manufacturer.id, "exact-name");

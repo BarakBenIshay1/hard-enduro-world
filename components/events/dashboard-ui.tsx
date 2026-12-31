@@ -1,3 +1,4 @@
+import { getReportedResultTeam } from "@/lib/results/reported-team";
 import Link from "next/link";
 import type { ComponentType, ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -251,6 +252,7 @@ export function OverallResultsTable({ results }: { results: EventResult[] }) {
           <tr>
             {[
               "Pos",
+              "Class",
               "Rider",
               "Country",
               "Team",
@@ -280,6 +282,7 @@ export function OverallResultsTable({ results }: { results: EventResult[] }) {
                 <td className="px-4 py-4 text-lg font-black text-accent">
                   {formatOptional(result.overallPosition)}
                 </td>
+                <td className="px-4 py-4">{result.className ?? "—"}</td>
                 <td className="px-4 py-4">
                   <Link
                     href={`/riders/${result.rider.slug}`}
@@ -290,7 +293,7 @@ export function OverallResultsTable({ results }: { results: EventResult[] }) {
                 </td>
                 <td className="px-4 py-4">{result.rider.country?.isoCode ?? "TBC"}</td>
                 <td className="px-4 py-4 text-white/[0.66]">
-                  {result.rider.teamMemberships[0]?.team.name ?? "Independent"}
+                  {getReportedResultTeam(result.officialRawRow) ?? "Not reported"}
                 </td>
                 <td className="px-4 py-4">
                   {result.manufacturer?.name ??

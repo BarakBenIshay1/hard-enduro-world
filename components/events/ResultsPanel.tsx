@@ -5,7 +5,7 @@ import { Card } from "@/components/ui/card";
 import { SectionTitle } from "@/components/ui/section-title";
 import { formatOptional } from "@/lib/format";
 import { CourseMapsBlock } from "./CourseMapsBlock";
-import { CompactMessage, MetricCard } from "./dashboard-ui";
+import { CompactMessage, MetricCard, OverallResultsTable } from "./dashboard-ui";
 import { mapTimingResults, VERIFIED_DATA_UNAVAILABLE, winnerName } from "./helpers";
 import type { RacePhase } from "./race-status";
 import type { EventDetail, EventResult, EventStageCard } from "./types";
@@ -41,6 +41,19 @@ export function ResultsPanel({
 
       <div className="mt-6 grid gap-4">
         <TopClassificationTable results={topClassificationRows} />
+        {classifiedRows.length > 0 && (
+          <Card className="overflow-hidden bg-black text-white">
+            <div className="p-4">
+              <h3 className="text-xl font-black">
+                All reviewed classification rows ({classifiedRows.length})
+              </h3>
+              <p className="text-sm text-white/65">
+                Reported race and class positions; coverage may be partial.
+              </p>
+            </div>
+            <OverallResultsTable results={classifiedRows} />
+          </Card>
+        )}
         <CourseMapsBlock stages={stageCards} racePhase={racePhase} />
 
         <Card className="p-4">
@@ -107,7 +120,7 @@ function TopClassificationTable({ results }: { results: EventResult[] }) {
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
             Classification
           </p>
-          <h3 className="mt-1 text-xl font-black">Top 10 Classification</h3>
+          <h3 className="mt-1 text-xl font-black">First ten reviewed positions</h3>
         </div>
         <span className="text-xs font-semibold uppercase tracking-[0.14em] text-white/[0.52]">
           Applied public rows
@@ -120,13 +133,19 @@ function TopClassificationTable({ results }: { results: EventResult[] }) {
             <table className="w-full min-w-[760px] text-left text-sm">
               <thead className="bg-white/[0.06] text-xs uppercase tracking-[0.18em] text-white/[0.62]">
                 <tr>
-                  {["Position", "Rider", "Country", "Manufacturer", "Time", "Status"].map(
-                    (heading) => (
-                      <th key={heading} className="px-4 py-3 font-semibold">
-                        {heading}
-                      </th>
-                    ),
-                  )}
+                  {[
+                    "Position",
+                    "Class",
+                    "Rider",
+                    "Country",
+                    "Manufacturer",
+                    "Time",
+                    "Status",
+                  ].map((heading) => (
+                    <th key={heading} className="px-4 py-3 font-semibold">
+                      {heading}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody>
@@ -138,6 +157,7 @@ function TopClassificationTable({ results }: { results: EventResult[] }) {
                     <td className="px-4 py-4 text-lg font-black text-accent">
                       {formatOptional(result.overallPosition)}
                     </td>
+                    <td className="px-4 py-4">{result.className ?? "—"}</td>
                     <td className="px-4 py-4">
                       <Link
                         href={`/riders/${result.rider.slug}`}

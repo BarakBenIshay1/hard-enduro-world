@@ -85,7 +85,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
         finalWinner={finalWinner}
         fastestStage={fastestStage}
       />
-      {!event.results.length && <HistoricalResultReference slug={event.slug} />}
+      <HistoricalResultReference slug={event.slug} imported={event.results.length > 0} />
       {event.mediaItems.some(
         (item) => item.type === "IMAGE" && item.creditText && item.sourcePageUrl,
       ) && (

@@ -11,6 +11,7 @@ import {
   Users,
   Zap,
 } from "lucide-react";
+import { hasVerifiedStartTime } from "@/components/events/race-status";
 import { Countdown } from "@/components/home/countdown";
 import { Reveal } from "@/components/home/reveal";
 import { Badge } from "@/components/ui/badge";
@@ -94,7 +95,9 @@ export default async function HomePage() {
             nextEventResult.event.startDate,
             nextEventResult.event.endDate,
           ),
-          targetDate: nextEventResult.event.startDate.toISOString(),
+          targetDate: hasVerifiedStartTime(nextEventResult.event.startDate)
+            ? nextEventResult.event.startDate.toISOString()
+            : null,
           href: `/events/${nextEventResult.event.slug}`,
           label:
             nextEventResult.raceStatus.phase === "live-now"
@@ -207,7 +210,7 @@ export default async function HomePage() {
               <Card className="bg-white/[0.045] p-6 text-white">
                 <p className="text-sm leading-6 text-white/[0.68]">
                   {nextEvent
-                    ? nextEvent.targetDate === null
+                    ? nextEvent.label !== "Current Event"
                       ? "Official calendar announced. Exact race start time is not yet confirmed."
                       : "Follow the active event in the Race Live Center."
                     : archiveUnavailable
@@ -218,7 +221,7 @@ export default async function HomePage() {
             )}
             <ButtonLink href={nextEvent?.href ?? "/events"} className="mt-5 w-full">
               {nextEvent
-                ? nextEvent.targetDate === null
+                ? nextEvent.href === "/future-events"
                   ? "View Race Calendar"
                   : "Open Event"
                 : "Browse Events"}
@@ -252,7 +255,9 @@ export default async function HomePage() {
             </span>
           </div>
           <ButtonLink href={nextEvent?.href ?? "/events"} className="mt-8">
-            {nextEvent?.targetDate === null ? "View Race Calendar" : "Explore Event"}
+            {nextEvent?.href === "/future-events"
+              ? "View Race Calendar"
+              : "Explore Event"}
           </ButtonLink>
         </Reveal>
       </Container>
