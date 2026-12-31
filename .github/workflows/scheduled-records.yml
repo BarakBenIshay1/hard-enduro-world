@@ -1,13 +1,18 @@
-name: Scheduled Derived Stats Placeholder
-
+name: Derived statistics validation
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "30 2 * * *"
-
 jobs:
-  placeholder:
+  validation:
     runs-on: ubuntu-latest
     steps:
-      - name: Placeholder
-        run: echo "Derived statistics recalculation jobs will be added in a later step."
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:generate
+      - run: pnpm test:standing-publications

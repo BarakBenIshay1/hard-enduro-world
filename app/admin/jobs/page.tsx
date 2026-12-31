@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Pause, Play, RotateCcw, ScrollText } from "lucide-react";
+import Link from "next/link";
 import { AdminStatusBadge } from "@/components/admin/admin-status-badge";
 import { Card } from "@/components/ui/card";
 import { getAutomationDashboardData } from "@/db/automation";
@@ -29,8 +29,8 @@ export default async function AdminJobsPage() {
         </p>
         <h1 className="mt-2 text-3xl font-black lg:text-5xl">Automation job registry</h1>
         <p className="mt-4 max-w-3xl text-sm leading-6 text-foreground/[0.62]">
-          Future scheduled jobs are typed and registered here. Actions are disabled
-          placeholders until real runners and auth are approved.
+          Scheduled and planned job categories. Active source runs and their current
+          coverage are available on the automation dashboard.
         </p>
       </section>
 
@@ -64,12 +64,14 @@ export default async function AdminJobsPage() {
                 />
                 <MiniField label="Last result" value={lastRun?.status ?? "No run"} />
               </div>
-              <div className="mt-5 flex flex-wrap gap-2">
-                <ActionButton icon={Play} label="Run now" />
-                <ActionButton icon={Pause} label="Pause" />
-                <ActionButton icon={RotateCcw} label="Resume" />
-                <ActionButton icon={ScrollText} label="View logs" />
-              </div>
+              {job.enabled && (
+                <Link
+                  href="/admin/automation"
+                  className="mt-5 inline-block text-sm font-semibold text-accent underline"
+                >
+                  View source runs
+                </Link>
+              )}
             </Card>
           );
         })}
@@ -86,18 +88,5 @@ function MiniField({ label, value }: { label: string; value: string }) {
       </p>
       <p className="mt-2 font-semibold">{value}</p>
     </div>
-  );
-}
-
-function ActionButton({ icon: Icon, label }: { icon: typeof Play; label: string }) {
-  return (
-    <button
-      type="button"
-      disabled
-      className="inline-flex h-9 items-center gap-2 rounded-md border border-border bg-surface-muted px-3 text-xs font-semibold opacity-70"
-    >
-      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-      {label}
-    </button>
   );
 }

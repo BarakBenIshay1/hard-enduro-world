@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LicensedPhotoGrid } from "@/components/media/licensed-photo-grid";
+import { HistoricalResultReference } from "@/components/events/historical-result-reference";
 import { EventDashboard } from "@/components/events/EventDashboard";
 import { EventHero } from "@/components/events/EventHero";
 import { getRaceDashboardTabs, getRaceStatus } from "@/components/events/race-status";
@@ -83,6 +85,15 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
         finalWinner={finalWinner}
         fastestStage={fastestStage}
       />
+      {!event.results.length && <HistoricalResultReference slug={event.slug} />}
+      {event.mediaItems.some(
+        (item) => item.type === "IMAGE" && item.creditText && item.sourcePageUrl,
+      ) && (
+        <Container className="py-10">
+          <h2 className="mb-5 text-2xl font-black">Licensed race photography</h2>
+          <LicensedPhotoGrid items={event.mediaItems} />
+        </Container>
+      )}
     </main>
   );
 }

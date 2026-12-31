@@ -1,0 +1,68 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/official/fim-calendar",
+      "schedule": "10 4 * * *"
+    },
+    {
+      "path": "/api/cron/official/timing-alestrem-2026",
+      "schedule": "15 4 * * *"
+    },
+    {
+      "path": "/api/cron/official/timing-xl-lagares-2026",
+      "schedule": "20 4 * * *"
+    },
+    {
+      "path": "/api/cron/official/timing-silver-kings-2026",
+      "schedule": "25 4 * * *"
+    },
+    {
+      "path": "/api/cron/official/timing-forza-orza-2026",
+      "schedule": "30 4 * * *"
+    },
+    {
+      "path": "/api/cron/official/history-erzbergrodeo-2022",
+      "schedule": "10 5 * * *"
+    },
+    {
+      "path": "/api/cron/official/history-hixpania-hard-enduro-2022",
+      "schedule": "15 5 * * *"
+    },
+    {
+      "path": "/api/cron/official/history-red-bull-tko-2022",
+      "schedule": "20 5 * * *"
+    },
+    {
+      "path": "/api/cron/official/history-hixpania-hard-enduro-2023",
+      "schedule": "25 5 * * *"
+    },
+    {
+      "path": "/api/cron/official/history-hixpania-hard-enduro-2024",
+      "schedule": "30 5 * * *"
+    },
+    {
+      "path": "/api/cron/official/history-valleys-hard-enduro-2025",
+      "schedule": "35 5 * * *"
+    },
+    {
+      "path": "/api/cron/official/history-erzbergrodeo-2023",
+      "schedule": "5 6 * * *"
+    },
+    {
+      "path": "/api/cron/official/history-red-bull-romaniacs-2023",
+      "schedule": "10 6 * * *"
+    },
+    {
+      "path": "/api/cron/official/history-red-bull-romaniacs-2022",
+      "schedule": "15 6 * * *"
+    },
+    {
+      "path": "/api/cron/official/history-red-bull-romaniacs-2024",
+      "schedule": "20 6 * * *"
+    },
+    {
+      "path": "/api/cron/official/history-red-bull-romaniacs-2025",
+      "schedule": "25 6 * * *"
+    }
+  ]
+}

@@ -10,7 +10,7 @@ import {
   Radio,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/format";
 import type { VideoFeedItem, VideoView } from "./types";
@@ -41,7 +41,7 @@ export function VideoCard({ video, view }: VideoCardProps) {
         <div className="absolute inset-0 bg-[linear-gradient(120deg,transparent_0_18%,rgba(255,255,255,0.06)_18%_19%,transparent_19%_42%,rgba(255,255,255,0.04)_42%_43%,transparent_43%)]" />
         <div className="absolute left-5 top-5 flex h-14 w-14 items-center justify-center rounded-full border border-white/[0.16] bg-white/[0.08] text-white backdrop-blur">
           <Play className="h-6 w-6 fill-accent text-accent" aria-hidden="true" />
-          <span className="sr-only">Video thumbnail placeholder</span>
+          <span className="sr-only">External video</span>
         </div>
         {video.duration ? (
           <span className="absolute bottom-4 right-4 rounded-sm bg-black/72 px-2.5 py-1 text-xs font-semibold text-white">
@@ -50,7 +50,7 @@ export function VideoCard({ video, view }: VideoCardProps) {
         ) : null}
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/62 to-transparent p-5">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/48">
-            Thumbnail pending approval
+            Watch at the original source
           </p>
         </div>
       </div>
@@ -98,10 +98,17 @@ export function VideoCard({ video, view }: VideoCardProps) {
           )}
         </div>
 
-        <Button type="button" disabled={!video.url} className="w-full opacity-80">
-          <ExternalLink className="mr-2 h-4 w-4" aria-hidden="true" />
-          Watch
-        </Button>
+        {video.url && /^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(video.url) && (
+          <ButtonLink
+            href={video.url}
+            target="_blank"
+            rel="noreferrer"
+            className="w-full"
+          >
+            <ExternalLink className="mr-2 h-4 w-4" aria-hidden="true" />
+            Watch on YouTube
+          </ButtonLink>
+        )}
       </div>
     </article>
   );

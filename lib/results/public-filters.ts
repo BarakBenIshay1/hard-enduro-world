@@ -37,6 +37,7 @@ export const publicMotorcycleWhere = {
 
 export const publicResultWhere = {
   archivedAt: null,
+  rider: { is: publicRiderWhere },
   event: {
     is: publicEventWhere,
   },
@@ -44,6 +45,7 @@ export const publicResultWhere = {
 
 export const publicStageResultWhere = {
   archivedAt: null,
+  rider: { is: publicRiderWhere },
   stage: {
     is: {
       event: {
@@ -56,4 +58,7 @@ export const publicStageResultWhere = {
 export const publicMediaItemWhere = {
   archivedAt: null,
   publicDisplayAllowed: true,
+  rightsStatus: {
+    in: ["OWNED", "LICENSED", "OFFICIAL_PRESS", "USER_PROVIDED", "EMBED_ONLY"],
+  },
 } satisfies Prisma.MediaItemWhereInput;

@@ -23,6 +23,8 @@ import { PageHero } from "@/components/ui/page-hero";
 import { SectionTitle } from "@/components/ui/section-title";
 import { MetricCard } from "@/components/statistics/metric-card";
 import { siteConfig } from "@/config/site";
+import { OfficialStandingsArchive } from "@/components/competition/official-standings-archive";
+import { getOfficialStandingArchive } from "@/data/verified/official-standing-archive";
 import { getSeasonHistory } from "@/db/history";
 import { formatDateRange, formatOptional } from "@/lib/format";
 
@@ -43,7 +45,7 @@ export async function generateMetadata({
   const champion = season.standings[0]?.rider;
   const championName = champion
     ? `${champion.firstName} ${champion.lastName}`
-    : "Champion not verified";
+    : (getOfficialStandingArchive(season.year)?.rows[0]?.[0] ?? "Champion not verified");
   const description = `${season.year} Hard Enduro World Championship season archive with champion ${championName}, standings, events, winners, timeline, and records.`;
 
   return {
@@ -65,14 +67,16 @@ export async function generateMetadata({
 export default async function SeasonHistoryPage({ params }: SeasonHistoryPageProps) {
   const { year } = await params;
   const season = await getSeasonHistory(Number(year));
+  const archive = getOfficialStandingArchive(season.year);
   const championStanding = season.standings[0];
   const runnerUpStanding = season.standings[1];
   const championName = championStanding
     ? `${championStanding.rider.firstName} ${championStanding.rider.lastName}`
-    : "Champion pending";
+    : (archive?.rows[0]?.[0] ?? "Champion pending");
   const runnerUpName = runnerUpStanding
     ? `${runnerUpStanding.rider.firstName} ${runnerUpStanding.rider.lastName}`
-    : "Runner-up pending";
+    : ((!archive?.provisional ? archive?.rows[1]?.[0] : undefined) ??
+      "Runner-up pending");
   const totalResults = season.events.reduce(
     (sum, event) => sum + event.results.length,
     0,
@@ -91,7 +95,7 @@ export default async function SeasonHistoryPage({ params }: SeasonHistoryPagePro
     motorcycle: event.results[0]?.motorcycle,
   }));
   const mostWins = getMostWins(eventWinners);
-  const manufacturerChampion = getManufacturerChampion(season);
+  const manufacturerChampion = archive?.rows[0]?.[2] ?? getManufacturerChampion(season);
 
   return (
     <main className="min-h-screen bg-surface text-foreground">
@@ -124,6 +128,9 @@ export default async function SeasonHistoryPage({ params }: SeasonHistoryPagePro
           </div>
         </div>
       </PageHero>
+      <Container>
+        <OfficialStandingsArchive year={season.year} />
+      </Container>
 
       <Container className="grid gap-10 py-12 lg:grid-cols-[0.9fr_1.1fr]">
         <section>
@@ -136,9 +143,9 @@ export default async function SeasonHistoryPage({ params }: SeasonHistoryPagePro
             <MetricCard label="Champion" value={championName} icon={Trophy} />
             <MetricCard label="Runner-up" value={runnerUpName} icon={Medal} />
             <MetricCard
-              label="Manufacturer Champion"
+              label="Champion’s brand"
               value={manufacturerChampion}
-              detail="Derived from available standings data"
+              detail="Rider championship, not a manufacturer title"
               icon={Bike}
             />
             <MetricCard label="Season Status" value={season.status} icon={Flag} />

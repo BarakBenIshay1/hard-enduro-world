@@ -10,6 +10,7 @@ import {
 } from "@/lib/admin/event-cms";
 import {
   publicEventWhere,
+  publicRiderWhere,
   publicResultWhere,
   publicStageResultWhere,
 } from "@/lib/results/public-filters";
@@ -202,12 +203,14 @@ function testPublicEventVisibilityPolicy() {
   assert.match(JSON.stringify(publicEventWhere), /startsWith":"sample-/);
   assert.deepEqual(publicResultWhere, {
     archivedAt: null,
+    rider: { is: publicRiderWhere },
     event: {
       is: publicEventWhere,
     },
   });
   assert.deepEqual(publicStageResultWhere, {
     archivedAt: null,
+    rider: { is: publicRiderWhere },
     stage: {
       is: {
         event: {

@@ -1,6 +1,14 @@
+import {
+  getPublishedOverallStandingMap,
+  overlayPublishedStandings,
+} from "@/db/standings";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { publicResultWhere, publicStageResultWhere } from "@/lib/results/public-filters";
+import {
+  publicEventWhere,
+  publicResultWhere,
+  publicStageResultWhere,
+} from "@/lib/results/public-filters";
 
 export async function getHistoryIndexData() {
   const seasons = await prisma.season.findMany({
@@ -9,6 +17,7 @@ export async function getHistoryIndexData() {
     },
     include: {
       events: {
+        where: publicEventWhere,
         include: {
           results: {
             where: publicResultWhere,
@@ -54,7 +63,13 @@ export async function getHistoryIndexData() {
     },
   });
 
-  return { seasons };
+  const published = await getPublishedOverallStandingMap();
+  return {
+    seasons: seasons.map((season) => ({
+      ...season,
+      standings: overlayPublishedStandings(season.standings, published),
+    })),
+  };
 }
 
 export async function getSeasonHistory(year: number) {
@@ -62,6 +77,7 @@ export async function getSeasonHistory(year: number) {
     where: { year },
     include: {
       events: {
+        where: publicEventWhere,
         orderBy: [{ roundNumber: "asc" }, { startDate: "asc" }],
         include: {
           country: true,
@@ -146,5 +162,6 @@ export async function getSeasonHistory(year: number) {
     notFound();
   }
 
-  return season;
+  const published = await getPublishedOverallStandingMap();
+  return { ...season, standings: overlayPublishedStandings(season.standings, published) };
 }

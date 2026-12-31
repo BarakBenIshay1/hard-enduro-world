@@ -68,6 +68,8 @@ export async function fetchOfficialTimingOverallResults(target: OfficialTimingTa
   const pageUrl = `https://my.raceresult.com/${target.eventId}/${target.tab}`;
   const configResponse = await fetch(`${pageUrl}/config`, {
     headers: { "user-agent": "HardEnduroWorld/official-raceresult-overall-v1" },
+    signal: AbortSignal.timeout(10000),
+    cache: "no-store",
   });
   if (!configResponse.ok) {
     throw new Error(`Official timing config failed: HTTP ${configResponse.status}`);
@@ -80,6 +82,8 @@ export async function fetchOfficialTimingOverallResults(target: OfficialTimingTa
   listUrl.searchParams.set("listname", target.listName);
   const listResponse = await fetch(listUrl, {
     headers: { "user-agent": "HardEnduroWorld/official-raceresult-overall-v1" },
+    signal: AbortSignal.timeout(10000),
+    cache: "no-store",
   });
   const rawContent = await listResponse.text();
   if (!listResponse.ok) {
@@ -88,6 +92,9 @@ export async function fetchOfficialTimingOverallResults(target: OfficialTimingTa
 
   const parsed = JSON.parse(rawContent) as TimingListResponse;
   if (parsed.error) throw new Error(`Official timing list failed: ${parsed.error}`);
+  const rows = normalizeOfficialTimingRows(parsed, target, pageUrl);
+  if (rows.length === 0)
+    throw new Error("Official timing source returned no usable rows.");
   return {
     config: {
       sourceId: `official-raceresult-${target.eventId}`,
@@ -102,7 +109,7 @@ export async function fetchOfficialTimingOverallResults(target: OfficialTimingTa
     statusCode: listResponse.status,
     finalUrl: listUrl.toString(),
     fetchedAt: new Date(),
-    rows: normalizeOfficialTimingRows(parsed, target, pageUrl),
+    rows,
   };
 }
 

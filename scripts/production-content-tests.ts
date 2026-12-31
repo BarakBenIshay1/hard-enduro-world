@@ -150,6 +150,9 @@ function testPublicMediaFilterRequiresDisplayApproval() {
   assert.deepEqual(publicMediaItemWhere, {
     archivedAt: null,
     publicDisplayAllowed: true,
+    rightsStatus: {
+      in: ["OWNED", "LICENSED", "OFFICIAL_PRESS", "USER_PROVIDED", "EMBED_ONLY"],
+    },
   });
 }
 

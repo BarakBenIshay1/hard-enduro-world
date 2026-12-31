@@ -1,3 +1,7 @@
+import {
+  getPublishedOverallStandingMap,
+  overlayPublishedStandings,
+} from "@/db/standings";
 import { prisma } from "@/lib/prisma";
 import { publicResultWhere } from "@/lib/results/public-filters";
 
@@ -18,7 +22,7 @@ export type RecordRankingRow = {
 };
 
 export async function getRecordsPageData() {
-  const [standings, careerSeasons, results] = await prisma.$transaction([
+  const [rawStandings, careerSeasons, results] = await prisma.$transaction([
     prisma.standing.findMany({
       include: {
         rider: {
@@ -61,6 +65,10 @@ export async function getRecordsPageData() {
     }),
   ]);
 
+  const standings = overlayPublishedStandings(
+    rawStandings,
+    await getPublishedOverallStandingMap(),
+  );
   const riderWins = aggregateBy(
     standings,
     (standing) => standing.rider.id,

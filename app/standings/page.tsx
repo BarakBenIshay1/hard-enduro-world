@@ -3,11 +3,13 @@ import {
   StandingsTable,
   type StandingRowData,
 } from "@/components/competition/standings-table";
+import { OfficialStandingsArchive } from "@/components/competition/official-standings-archive";
 import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
 import { PageHero } from "@/components/ui/page-hero";
 import { SectionTitle } from "@/components/ui/section-title";
 import { siteConfig } from "@/config/site";
+import { officialStandingsReferences } from "@/data/verified/fim-historical-results";
 import { getStandingsPageData } from "@/db/standings";
 
 export const dynamic = "force-dynamic";
@@ -91,6 +93,29 @@ export default async function StandingsPage() {
             explicitly published.
           </Card>
         )}
+        <OfficialStandingsArchive />
+        <Card className="mt-6 p-5">
+          <h2 className="text-xl font-bold">Official championship references</h2>
+          <p className="mt-2 text-sm text-foreground/70">
+            Source reports and regulations for reference. Interim tables are not final
+            standings.
+          </p>
+          <ul className="mt-4 grid gap-2">
+            {officialStandingsReferences.map((reference) => (
+              <li key={reference.url}>
+                <a
+                  href={reference.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-accent underline"
+                >
+                  {reference.year ? reference.year + " · " : ""}
+                  {reference.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Card>
       </Container>
     </main>
   );

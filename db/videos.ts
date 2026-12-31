@@ -24,6 +24,7 @@ export async function getVideosPageData() {
       select: {
         id: true,
         name: true,
+        slug: true,
       },
     }),
   ]);

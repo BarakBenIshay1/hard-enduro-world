@@ -1,3 +1,5 @@
+import { officialReviewTargets } from "@/jobs/automation/official-review-ingestion";
+import schedule from "@/vercel.json";
 import { automationJobRegistry } from "@/jobs/automation/registry";
 import { prisma } from "@/lib/prisma";
 
@@ -17,13 +19,7 @@ export async function getAutomationDashboardData() {
           },
         },
       }),
-      prisma.importRun.count({
-        where: {
-          status: {
-            in: ["PENDING", "NEEDS_REVIEW"],
-          },
-        },
-      }),
+      prisma.connectorReviewItem.count({ where: { reviewStatus: "PENDING" } }),
       prisma.importRun.count({
         where: {
           status: "FAILED",
@@ -36,7 +32,7 @@ export async function getAutomationDashboardData() {
       }),
     ]);
 
-  const activeJobs = automationJobRegistry.filter((job) => job.enabled).length;
+  const activeJobs = officialReviewTargets.length;
   const pausedJobs = automationJobRegistry.filter((job) => !job.enabled).length;
   const latestRun = importRuns[0] ?? null;
   const lastSuccessfulRun =
@@ -44,7 +40,41 @@ export async function getAutomationDashboardData() {
     importRuns.find((run) => run.status === "COMPLETED")?.startedAt ??
     null;
 
+  const scheduled = schedule.crons
+    .map((cron) => {
+      const [minute, hour] = cron.schedule.split(" ").map(Number);
+      const next = new Date();
+      next.setUTCHours(hour, minute, 0, 0);
+      if (next <= new Date()) next.setUTCDate(next.getUTCDate() + 1);
+      return { target: cron.path.split("/").at(-1)!, next };
+    })
+    .sort((a, b) => a.next.getTime() - b.next.getTime());
+  const [historicalSnapshots, publicPhotos, standingVersions] = await prisma.$transaction(
+    [
+      prisma.connectorSnapshot.count({
+        where: {
+          OR: [
+            { sourceKey: { startsWith: "fim-report-" } },
+            { sourceKey: { startsWith: "organiser-report-" } },
+          ],
+        },
+      }),
+      prisma.mediaItem.count({
+        where: {
+          archivedAt: null,
+          publicDisplayAllowed: true,
+          type: "IMAGE",
+          rightsStatus: { in: ["OWNED", "LICENSED", "OFFICIAL_PRESS", "USER_PROVIDED"] },
+        },
+      }),
+      prisma.standingPublication.count({
+        where: { status: "PUBLISHED", activeKey: { not: null } },
+      }),
+    ],
+  );
   return {
+    scheduled,
+    coverage: { historicalSnapshots, publicPhotos, standingVersions },
     jobs: automationJobRegistry,
     importRuns,
     overview: {
@@ -55,7 +85,8 @@ export async function getAutomationDashboardData() {
       pendingImports,
       lastRunTime: latestRun?.startedAt ?? null,
       lastSuccessfulImport: lastSuccessfulRun,
-      nextScheduledRun: "Schedule placeholder",
+      nextScheduledRun:
+        scheduled[0]?.next.toISOString().slice(0, 16).replace("T", " ") + " UTC",
       healthStatus: failedImports > 0 ? "Needs attention" : "Healthy",
     },
   };

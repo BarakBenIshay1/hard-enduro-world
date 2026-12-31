@@ -98,7 +98,7 @@ function SeasonCard({ season }: { season: HistorySeasonCardData }) {
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/62 to-transparent p-5 text-white">
           <p className="text-sm text-white/[0.58]">{season.name}</p>
           <h2 className="mt-2 text-3xl font-semibold">{season.champion}</h2>
-          <p className="mt-2 text-sm text-white/[0.62]">Champion preview</p>
+          <p className="mt-2 text-sm text-white/[0.62]">Championship winner</p>
         </div>
       </div>
 
@@ -114,11 +114,11 @@ function SeasonCard({ season }: { season: HistorySeasonCardData }) {
           </span>
           <span className="inline-flex items-center gap-2">
             <Users className="h-4 w-4 text-accent" />
-            {season.totalRiders} rider{season.totalRiders === 1 ? "" : "s"}
+            {season.totalRiders} reviewed rider{season.totalRiders === 1 ? "" : "s"}
           </span>
           <span className="inline-flex items-center gap-2">
             <Factory className="h-4 w-4 text-accent" />
-            {season.manufacturerChampion}
+            Champion’s brand: {season.manufacturerChampion}
           </span>
         </div>
 

@@ -1,3 +1,7 @@
+import {
+  getPublishedOverallStandingMap,
+  overlayPublishedStandings,
+} from "@/db/standings";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { publicManufacturerWhere, publicResultWhere } from "@/lib/results/public-filters";
@@ -55,7 +59,6 @@ export async function getManufacturerDetail(slug: string) {
                 orderBy: {
                   points: "desc",
                 },
-                take: 1,
               },
             },
           },
@@ -96,7 +99,6 @@ export async function getManufacturerDetail(slug: string) {
                 orderBy: {
                   points: "desc",
                 },
-                take: 1,
               },
             },
           },
@@ -120,5 +122,24 @@ export async function getManufacturerDetail(slug: string) {
     notFound();
   }
 
+  const published = await getPublishedOverallStandingMap();
+  function update<
+    T extends {
+      id: string;
+      position: number | null;
+      points: number;
+      wins: number;
+      podiums: number;
+      starts: number;
+      dnfs: number;
+    },
+  >(rider: { standings: T[] }) {
+    rider.standings = overlayPublishedStandings(rider.standings, published)
+      .sort((a, b) => b.points - a.points)
+      .slice(0, 1);
+  }
+  for (const bike of manufacturer.motorcycles)
+    for (const rider of bike.currentRiders) update(rider);
+  for (const career of manufacturer.riderCareerSeasons) update(career.rider);
   return manufacturer;
 }

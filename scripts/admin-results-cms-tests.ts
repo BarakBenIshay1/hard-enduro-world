@@ -9,6 +9,7 @@ import {
 } from "@/lib/admin/result-cms";
 import {
   publicEventWhere,
+  publicRiderWhere,
   publicResultWhere as publicResultReadWhere,
   publicStageResultWhere as publicStageResultReadWhere,
 } from "@/lib/results/public-filters";
@@ -106,12 +107,14 @@ function testArchiveSchema() {
 function testPublicArchivedFilters() {
   assert.deepEqual(publicResultReadWhere, {
     archivedAt: null,
+    rider: { is: publicRiderWhere },
     event: {
       is: publicEventWhere,
     },
   });
   assert.deepEqual(publicStageResultReadWhere, {
     archivedAt: null,
+    rider: { is: publicRiderWhere },
     stage: {
       is: {
         event: {

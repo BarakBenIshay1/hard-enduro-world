@@ -1,5 +1,15 @@
+import {
+  getPublishedOverallStandingMap,
+  overlayPublishedStandings,
+} from "@/db/standings";
 import { prisma } from "@/lib/prisma";
-import { publicResultWhere } from "@/lib/results/public-filters";
+import {
+  publicResultWhere,
+  publicRiderWhere,
+  publicEventWhere,
+  publicManufacturerWhere,
+  publicMotorcycleWhere,
+} from "@/lib/results/public-filters";
 
 export type StatisticFact = {
   id: string;
@@ -41,14 +51,14 @@ export async function getStatisticsPageData() {
     totalManufacturers,
     totalMotorcycles,
     results,
-    standings,
+    rawStandings,
   ] = await prisma.$transaction([
     prisma.season.findMany({ orderBy: { year: "desc" } }),
-    prisma.rider.count(),
-    prisma.event.count(),
+    prisma.rider.count({ where: publicRiderWhere }),
+    prisma.event.count({ where: publicEventWhere }),
     prisma.result.count({ where: publicResultWhere }),
-    prisma.manufacturer.count(),
-    prisma.motorcycle.count(),
+    prisma.manufacturer.count({ where: publicManufacturerWhere }),
+    prisma.motorcycle.count({ where: publicMotorcycleWhere }),
     prisma.result.findMany({
       where: publicResultWhere,
       orderBy: [{ event: { startDate: "desc" } }, { overallPosition: "asc" }],
@@ -133,6 +143,10 @@ export async function getStatisticsPageData() {
     };
   });
 
+  const standings = overlayPublishedStandings(
+    rawStandings,
+    await getPublishedOverallStandingMap(),
+  );
   const pointsLeaders: PointsLeader[] = standings.map((standing) => ({
     id: standing.id,
     seasonId: standing.seasonId,

@@ -8,6 +8,7 @@ import { IndexHeroVisual } from "@/components/ui/index-hero-visual";
 import { PageHero } from "@/components/ui/page-hero";
 import { SectionTitle } from "@/components/ui/section-title";
 import { siteConfig } from "@/config/site";
+import { getOfficialStandingArchive } from "@/data/verified/official-standing-archive";
 import { getHistoryIndexData } from "@/db/history";
 
 export const dynamic = "force-dynamic";
@@ -34,6 +35,7 @@ export const metadata: Metadata = {
 export default async function HistoryPage() {
   const { seasons } = await getHistoryIndexData();
   const seasonCards: HistorySeasonCardData[] = seasons.map((season) => {
+    const archive = getOfficialStandingArchive(season.year);
     const championStanding = season.standings[0];
     const runnerUpStanding = season.standings[1];
     const championCareer = championStanding?.rider.careerSeasons[0];
@@ -49,13 +51,15 @@ export default async function HistoryPage() {
       status: season.status,
       champion: championStanding
         ? `${championStanding.rider.firstName} ${championStanding.rider.lastName}`
-        : "Champion pending",
+        : (archive?.rows[0]?.[0] ?? "Champion pending"),
       runnerUp: runnerUpStanding
         ? `${runnerUpStanding.rider.firstName} ${runnerUpStanding.rider.lastName}`
-        : "Runner-up pending",
+        : ((!archive?.provisional ? archive?.rows[1]?.[0] : undefined) ??
+          "Runner-up pending"),
       eventsCount: season.events.length,
       totalRiders: season.standings.length,
-      manufacturerChampion: championManufacturer?.name ?? "Manufacturer champion pending",
+      manufacturerChampion:
+        archive?.rows[0]?.[2] ?? championManufacturer?.name ?? "Brand pending",
     };
   });
 
@@ -74,7 +78,7 @@ export default async function HistoryPage() {
           <SectionTitle
             eyebrow="Season Archive"
             title="Year-by-year championship index"
-            description="This archive is ready for automatic season generation and historical expansion from 2018 onward."
+            description="Browse available championship seasons and source-reported champions."
           />
         </div>
         <HistoryBrowser seasons={seasonCards} />

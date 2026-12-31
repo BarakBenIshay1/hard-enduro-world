@@ -1,13 +1,20 @@
-name: Scheduled Ingestion Placeholder
+name: Official ingestion validation
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "0 */12 * * *"
 
 jobs:
-  placeholder:
+  audit:
     runs-on: ubuntu-latest
     steps:
-      - name: Placeholder
-        run: echo "Official data ingestion jobs will be added in a later step."
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:generate
+      - run: pnpm test:official-ingestion

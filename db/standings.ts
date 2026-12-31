@@ -58,3 +58,59 @@ function numberOrZero(value: unknown) {
 function numberOrNull(value: unknown) {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
+
+// Only immutable active OVERALL publication rows may drive public derived views.
+// The mutable Standing table is retained for relational metadata, never for scores.
+export async function getPublishedOverallStandingMap() {
+  const publications = await prisma.standingPublication.findMany({
+    where: {
+      status: "PUBLISHED",
+      activeKey: { not: null },
+      classificationScope: "OVERALL",
+    },
+    select: { rows: true },
+  });
+  return new Map(
+    publications
+      .flatMap((publication) => parsePublishedRows(publication.rows))
+      .filter((row) => row.standingId)
+      .map((row) => [row.standingId, row] as const),
+  );
+}
+
+export function overlayPublishedStandings<
+  T extends {
+    id: string;
+    position: number | null;
+    points: number;
+    wins: number;
+    podiums: number;
+    starts: number;
+    dnfs: number;
+  },
+>(
+  standings: T[],
+  published: Awaited<ReturnType<typeof getPublishedOverallStandingMap>>,
+): T[] {
+  return standings
+    .flatMap((standing) => {
+      const row = published.get(standing.id);
+      if (!row) return [];
+      return [
+        {
+          ...standing,
+          position: row.position,
+          points: row.points,
+          wins: row.wins,
+          podiums: row.podiums,
+          starts: row.starts,
+          dnfs: row.dnfs,
+        },
+      ];
+    })
+    .sort(
+      (a, b) =>
+        (a.position ?? Number.MAX_SAFE_INTEGER) -
+          (b.position ?? Number.MAX_SAFE_INTEGER) || b.points - a.points,
+    );
+}

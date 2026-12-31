@@ -4,8 +4,7 @@ export const automationJobRegistry = [
   {
     id: "official-events",
     name: "Official calendar import",
-    description:
-      "Prepare future official championship calendar and event metadata imports.",
+    description: "Fetch official championship calendar and stage review proposals.",
     sourceType: "official-website",
     frequency: "daily",
     riskLevel: "medium",
@@ -16,9 +15,10 @@ export const automationJobRegistry = [
   {
     id: "official-results",
     name: "Official results import",
-    description: "Prepare future final classification imports from official sources.",
+    description:
+      "Fetch official timing systems and stage historical classifications for review.",
     sourceType: "timing-system",
-    frequency: "after-event",
+    frequency: "daily",
     riskLevel: "high",
     reviewRequired: true,
     enabled: true,
@@ -33,7 +33,7 @@ export const automationJobRegistry = [
     frequency: "after-event",
     riskLevel: "high",
     reviewRequired: true,
-    enabled: true,
+    enabled: false,
   },
   {
     id: "official-standings",
@@ -44,7 +44,7 @@ export const automationJobRegistry = [
     frequency: "after-event",
     riskLevel: "high",
     reviewRequired: true,
-    enabled: true,
+    enabled: false,
   },
   {
     id: "youtube-videos",
@@ -75,7 +75,7 @@ export const automationJobRegistry = [
     frequency: "after-event",
     riskLevel: "medium",
     reviewRequired: false,
-    enabled: true,
+    enabled: false,
   },
   {
     id: "recalculate-records",
@@ -86,7 +86,7 @@ export const automationJobRegistry = [
     frequency: "after-event",
     riskLevel: "medium",
     reviewRequired: false,
-    enabled: true,
+    enabled: false,
   },
 ] satisfies AutomationJobDefinition[];
 

@@ -1,3 +1,7 @@
+import {
+  getPublishedOverallStandingMap,
+  overlayPublishedStandings,
+} from "@/db/standings";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { publicResultWhere, publicTeamWhere } from "@/lib/results/public-filters";
@@ -62,7 +66,6 @@ export async function getTeamDetail(slug: string) {
                 orderBy: {
                   points: "desc",
                 },
-                take: 1,
                 include: {
                   season: true,
                 },
@@ -127,5 +130,22 @@ export async function getTeamDetail(slug: string) {
     notFound();
   }
 
+  const published = await getPublishedOverallStandingMap();
+  function update<
+    T extends {
+      id: string;
+      position: number | null;
+      points: number;
+      wins: number;
+      podiums: number;
+      starts: number;
+      dnfs: number;
+    },
+  >(rider: { standings: T[] }) {
+    rider.standings = overlayPublishedStandings(rider.standings, published)
+      .sort((a, b) => b.points - a.points)
+      .slice(0, 1);
+  }
+  for (const member of team.memberships) update(member.rider);
   return team;
 }

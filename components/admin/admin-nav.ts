@@ -83,6 +83,12 @@ export const adminNavGroups: AdminNavGroup[] = [
         icon: Bike,
       },
       {
+        label: "Media rights",
+        href: "/admin/media",
+        description: "Review media permission and credits",
+        icon: PlayCircle,
+      },
+      {
         label: "Results",
         href: "/admin/results",
         description: "Race classifications",

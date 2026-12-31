@@ -1,3 +1,7 @@
+import {
+  getPublishedOverallStandingMap,
+  overlayPublishedStandings,
+} from "@/db/standings";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import {
@@ -7,7 +11,7 @@ import {
 } from "@/lib/results/public-filters";
 
 export async function getRidersList() {
-  return prisma.rider.findMany({
+  const riders = await prisma.rider.findMany({
     where: publicRiderWhere,
     orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
     include: {
@@ -27,7 +31,6 @@ export async function getRidersList() {
         orderBy: {
           points: "desc",
         },
-        take: 1,
         include: {
           season: true,
         },
@@ -56,6 +59,13 @@ export async function getRidersList() {
       },
     },
   });
+  const published = await getPublishedOverallStandingMap();
+  return riders.map((rider) => ({
+    ...rider,
+    standings: overlayPublishedStandings(rider.standings, published)
+      .sort((a, b) => b.points - a.points)
+      .slice(0, 1),
+  }));
 }
 
 export async function getRiderDetail(slug: string) {
@@ -139,5 +149,11 @@ export async function getRiderDetail(slug: string) {
     notFound();
   }
 
-  return rider;
+  const published = await getPublishedOverallStandingMap();
+  return {
+    ...rider,
+    standings: overlayPublishedStandings(rider.standings, published).sort(
+      (a, b) => b.season.year - a.season.year,
+    ),
+  };
 }

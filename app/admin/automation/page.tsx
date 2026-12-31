@@ -1,3 +1,6 @@
+import { getAdminAccessContext, canAccessAdmin } from "@/lib/admin/access";
+import { redirect } from "next/navigation";
+import { runOfficialSource } from "./actions";
 import type { Metadata } from "next";
 import {
   AlertTriangle,
@@ -34,8 +37,18 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function AdminAutomationPage() {
-  const { overview, importRuns } = await getAutomationDashboardData();
+export default async function AdminAutomationPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ ran?: string; error?: string }>;
+}) {
+  const access = await getAdminAccessContext();
+  if (!canAccessAdmin(access, "automation:view"))
+    redirect("/access-denied?next=/admin/automation");
+  const { overview, importRuns, scheduled, coverage } =
+    await getAutomationDashboardData();
+  const params = await searchParams;
+  const manage = canAccessAdmin(access, "automation:manage");
 
   return (
     <div className="grid min-w-0 gap-8">
@@ -45,8 +58,8 @@ export default async function AdminAutomationPage() {
         </p>
         <h1 className="mt-2 text-3xl font-black lg:text-5xl">Automation dashboard</h1>
         <p className="mt-4 max-w-3xl text-sm leading-6 text-foreground/[0.62]">
-          Internal foundation for scheduled jobs, import health, review queues, and future
-          automated data collection. No real fetching is implemented yet.
+          Official source ingestion runs daily, preserving snapshots and review candidates
+          without changing public results or standings.
         </p>
       </section>
 
@@ -54,13 +67,13 @@ export default async function AdminAutomationPage() {
         <AdminStatCard
           label="Active Jobs"
           value={overview.activeJobs}
-          detail="Enabled in registry"
+          detail="Configured daily source jobs"
           icon={PlayCircle}
         />
         <AdminStatCard
           label="Paused Jobs"
           value={overview.pausedJobs}
-          detail="Disabled placeholder"
+          detail="Unscheduled job categories"
           icon={PauseCircle}
         />
         <AdminStatCard
@@ -84,7 +97,7 @@ export default async function AdminAutomationPage() {
         <AdminStatCard
           label="Next Scheduled Run"
           value={overview.nextScheduledRun}
-          detail="Cron placeholder"
+          detail="Configured UTC schedule"
           icon={Clock}
         />
         <AdminStatCard
@@ -101,12 +114,71 @@ export default async function AdminAutomationPage() {
         />
       </section>
 
+      {params.ran && (
+        <Card className="p-4">
+          Ingestion finished. Check the review queue; no public records were changed.
+        </Card>
+      )}
+      {params.error && (
+        <Card className="p-4 text-red-400">
+          Ingestion did not complete. Check source, permission and recent runs.
+        </Card>
+      )}
+      <Card className="p-5">
+        <h2 className="text-xl font-black">Official source coverage</h2>
+        <p className="mt-2 text-sm">
+          {coverage.historicalSnapshots} historical snapshots · {coverage.publicPhotos}{" "}
+          approved photos · {coverage.standingVersions} published calculation versions
+        </p>
+        <p className="mt-2 text-sm text-foreground/70">
+          Source report excerpts are not counted as published calculation versions.
+          Historical snapshots already staged are skipped.
+        </p>
+        {manage && (
+          <form
+            action={runOfficialSource}
+            className="mt-4 flex flex-wrap items-end gap-3"
+          >
+            <label className="grid gap-1 text-sm">
+              Source
+              <select
+                name="target"
+                required
+                className="rounded-md border border-border bg-surface-muted p-2"
+              >
+                {scheduled.map((item) => (
+                  <option key={item.target} value={item.target}>
+                    {item.target}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button
+              className="rounded-md bg-accent px-4 py-2 font-semibold text-black"
+              type="submit"
+            >
+              Run review import
+            </button>
+          </form>
+        )}
+        <details className="mt-4">
+          <summary className="cursor-pointer font-semibold">
+            Daily source schedule (UTC)
+          </summary>
+          <ul className="mt-2 grid gap-1 text-sm">
+            {scheduled.map((item) => (
+              <li key={item.target}>
+                {item.target} · {item.next.toISOString().slice(11, 16)}
+              </li>
+            ))}
+          </ul>
+        </details>
+      </Card>
       <Card className={adminTableCardClass}>
         <div className="border-b border-border p-5">
           <h2 className="text-xl font-black">Recent automation runs</h2>
           <p className="mt-2 text-sm text-foreground/[0.62]">
-            ImportRun records power this placeholder history until the runner is
-            connected.
+            Recorded import runs, including failures and review-only imports.
           </p>
         </div>
         <div className={adminTableScrollClass}>

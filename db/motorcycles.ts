@@ -1,3 +1,7 @@
+import {
+  getPublishedOverallStandingMap,
+  overlayPublishedStandings,
+} from "@/db/standings";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import {
@@ -57,7 +61,6 @@ export async function getMotorcycleDetail(slug: string) {
             orderBy: {
               points: "desc",
             },
-            take: 1,
           },
         },
       },
@@ -71,7 +74,6 @@ export async function getMotorcycleDetail(slug: string) {
                 orderBy: {
                   points: "desc",
                 },
-                take: 1,
               },
             },
           },
@@ -113,7 +115,6 @@ export async function getMotorcycleDetail(slug: string) {
                 orderBy: {
                   points: "desc",
                 },
-                take: 1,
               },
             },
           },
@@ -137,5 +138,24 @@ export async function getMotorcycleDetail(slug: string) {
     notFound();
   }
 
+  const published = await getPublishedOverallStandingMap();
+  function update<
+    T extends {
+      id: string;
+      position: number | null;
+      points: number;
+      wins: number;
+      podiums: number;
+      starts: number;
+      dnfs: number;
+    },
+  >(rider: { standings: T[] }) {
+    rider.standings = overlayPublishedStandings(rider.standings, published)
+      .sort((a, b) => b.points - a.points)
+      .slice(0, 1);
+  }
+  for (const rider of motorcycle.currentRiders) update(rider);
+  for (const result of motorcycle.results) update(result.rider);
+  for (const career of motorcycle.riderCareerSeasons) update(career.rider);
   return motorcycle;
 }
