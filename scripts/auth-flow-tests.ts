@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { NextRequest } from "next/server";
+import { POST as beginGoogleOAuth } from "@/app/auth/google/route";
 import type { User } from "@supabase/supabase-js";
 import { config as middlewareConfig } from "@/middleware";
 import { getPublicAdminShortcut } from "@/lib/admin/public-menu";
@@ -28,6 +30,7 @@ void main();
 async function main() {
   try {
     testRedirectSafety();
+    await testStableGoogleEntryPoint();
     testCookieDetection();
     await testLoginLogoutLoginCookieLifecycle();
     await testAnonymousFastPathSkipsProfileLookup();
@@ -58,6 +61,26 @@ function testRedirectSafety() {
   assert.equal(sanitizeAdminRedirect("//evil.example/admin"), "/admin");
   assert.equal(sanitizeAdminRedirect("/events"), "/admin");
   assert.equal(buildLoginRedirect("/admin/review"), "/login?next=%2Fadmin%2Freview");
+}
+
+async function testStableGoogleEntryPoint() {
+  const login = readFileSync("app/login/page.tsx", "utf8");
+  assert.match(login, /action="\/auth\/google" method="post"/);
+  const rejected = await beginGoogleOAuth(
+    new NextRequest("https://hard-enduro-world.vercel.app/auth/google", {
+      method: "POST",
+      headers: { origin: "https://untrusted.example" },
+      body: new URLSearchParams({ next: "/admin" }),
+    }),
+  );
+  assert.equal(rejected.status, 403);
+  const missing = await beginGoogleOAuth(
+    new NextRequest("https://hard-enduro-world.vercel.app/auth/google", {
+      method: "POST",
+      body: new URLSearchParams({ next: "/admin" }),
+    }),
+  );
+  assert.equal(missing.status, 403);
 }
 
 function testCookieDetection() {

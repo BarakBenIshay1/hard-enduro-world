@@ -5,7 +5,6 @@ import { ShieldCheck } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { canAccessAdmin, getAdminAccessContext } from "@/lib/admin/access";
 import { sanitizeAdminRedirect } from "@/lib/auth/redirects";
-import { signInWithGoogle } from "@/app/login/actions";
 
 export const metadata: Metadata = {
   title: "Admin Login | Hard Enduro World",
@@ -64,7 +63,7 @@ export default async function LoginPage({ searchParams }: PageProps) {
 
             {params?.error ? <LoginError code={params.error} /> : null}
 
-            <form action={signInWithGoogle} className="mt-6">
+            <form action="/auth/google" method="post" className="mt-6">
               <input type="hidden" name="next" value={next} />
               <button
                 type="submit"
