@@ -140,9 +140,11 @@ export async function persistOverallResultsReviewRun({
             config.sourceId.startsWith("fim-report-") ||
             config.sourceId.startsWith("organiser-report-")
               ? "official-classification-excerpt-v1"
-              : config.sourceId.startsWith("official-raceresult-")
-                ? "raceresult-overall-v1"
-                : "erzbergrodeo-overall-csv-v1",
+              : config.sourceId.startsWith("official-championship-html-")
+                ? "official-championship-html-v1"
+                : config.sourceId.startsWith("official-raceresult-")
+                  ? "raceresult-overall-v1"
+                  : "erzbergrodeo-overall-csv-v1",
           rawRecordCount: rows.length,
           usableEventCount: rows.length,
           rejectedRecordCount: rows.filter((row) => row.reviewAction === "RESULT_INVALID")
@@ -277,7 +279,11 @@ async function findOrCreateDataSource(
   return client.dataSource.create({
     data: {
       name: config.sourceName,
-      type: config.sourceId.includes("-report-") ? "OFFICIAL_WEBSITE" : "TIMING_SYSTEM",
+      type:
+        config.sourceId.includes("-report-") ||
+        config.sourceId.startsWith("official-championship-html-")
+          ? "OFFICIAL_WEBSITE"
+          : "TIMING_SYSTEM",
       baseUrl: config.sourceUrl,
       reliability: "OFFICIAL",
     },

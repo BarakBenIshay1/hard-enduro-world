@@ -1,4 +1,8 @@
 import assert from "node:assert/strict";
+import {
+  championshipHtmlTargets,
+  parseChampionshipHtml,
+} from "@/jobs/connectors/results/championship-html-overall";
 import { historicalClassifications } from "@/data/verified/fim-historical-results";
 import { officialStandingArchive } from "@/data/verified/official-standing-archive";
 import { getHistoricalResultInputs } from "@/jobs/connectors/results/fim-historical-overall";
@@ -110,3 +114,56 @@ assert.equal(
 console.log(
   "Official ingestion, archival evidence, media rights, cron authorization, and publication isolation tests passed.",
 );
+
+// Minimal HTML with the observed official heading, group label and column schema.
+function officialTable(index: number, rows: string[][], label?: string) {
+  const target = championshipHtmlTargets[index];
+  return `<p>${target.sourceLabel}</p><h2>${target.heading}</h2>${label ? `<div class="group">${label}</div><div class="hidden md:block overflow-x-auto">` : ""}<table><thead><tr>${target.columns.map((col) => `<th>${col}</th>`).join("")}</tr></thead><tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join("")}</tr>`).join("")}</tbody></table>${label ? "</div>" : ""}`;
+}
+const abestone = officialTable(
+  0,
+  [
+    [
+      "1.",
+      "304",
+      "Manuel Lettenbichler",
+      "KTM",
+      "Red Bull KTM Factory Racing",
+      "2:07:12.9",
+      "",
+    ],
+    ["-", "311", "Martínez Eneko", "BETA", "Beta AG Racing Team", "DNS", ""],
+  ],
+  "Gold",
+);
+const abestoneRows = parseChampionshipHtml(abestone, championshipHtmlTargets[0]).rows;
+assert.equal(abestoneRows.length, 2);
+assert.equal(abestoneRows[0].className, "Gold");
+assert.equal(abestoneRows[0].status, "UNKNOWN");
+assert.equal(abestoneRows[1].status, "DNS");
+assert.equal(abestoneRows[1].position, null);
+assert.throws(
+  () =>
+    parseChampionshipHtml(
+      abestone.replace(">Gold<", ">Silver<"),
+      championshipHtmlTargets[0],
+    ),
+  /Gold/,
+);
+assert.throws(
+  () =>
+    parseChampionshipHtml(
+      abestone.replace(">Bike<", ">Bicycle<"),
+      championshipHtmlTargets[0],
+    ),
+  /columns/,
+);
+const sea = officialTable(2, [
+  ["1.", "304", "Lettenbichler, Manuel", "Finish", "3:40:01,78", "-"],
+]);
+const seaRows = parseChampionshipHtml(sea, championshipHtmlTargets[2]).rows;
+assert.equal(seaRows[0].riderName, "Manuel Lettenbichler");
+assert.equal(seaRows[0].totalTimeText, "3:40:01.78");
+assert.equal(seaRows[0].status, "FINISHED");
+assert.throws(() => parseChampionshipHtml(sea, championshipHtmlTargets[1]), /Unexpected/);
+console.log("Championship website classification parser tests passed.");

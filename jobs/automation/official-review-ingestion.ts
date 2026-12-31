@@ -17,12 +17,17 @@ import {
   fetchOfficialTimingOverallResults,
   officialTimingTargets,
 } from "@/jobs/connectors/results/official-raceresult-overall";
+import {
+  championshipHtmlTargets,
+  fetchChampionshipHtmlResults,
+} from "@/jobs/connectors/results/championship-html-overall";
 import { matchOverallResultProposals } from "@/jobs/connectors/results/overall-matching";
 import { persistOverallResultsReviewRun } from "@/jobs/connectors/results/overall-persistence";
 
 export const officialReviewTargets = [
   "fim-calendar",
   ...officialTimingTargets.map((target) => "timing-" + target.eventSlug),
+  ...championshipHtmlTargets.map((target) => "championship-" + target.eventSlug),
   ...getHistoricalResultInputs().map(({ config }) => "history-" + config.eventSlug),
 ];
 
@@ -50,8 +55,16 @@ export async function runOfficialReviewTarget(source: string) {
     const target = officialTimingTargets.find(
       (item) => source === "timing-" + item.eventSlug,
     );
+    const championship = championshipHtmlTargets.find(
+      (item) => source === "championship-" + item.eventSlug,
+    );
     const input =
-      historical ?? (target ? await fetchOfficialTimingOverallResults(target) : null);
+      historical ??
+      (target
+        ? await fetchOfficialTimingOverallResults(target)
+        : championship
+          ? await fetchChampionshipHtmlResults(championship)
+          : null);
     if (!input?.rows.length) throw new Error("No usable official results.");
     const rows = await matchOverallResultProposals(input.rows);
     const report = await persistOverallResultsReviewRun({ ...input, rows });
