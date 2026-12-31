@@ -1,3 +1,5 @@
+import { AnnouncedCalendar } from "@/components/events/announced-calendar";
+import { getUnlistedAnnouncedRounds } from "@/lib/announced-calendar";
 import { EventsBrowser, type EventCardData } from "@/components/events/events-browser";
 import { getRaceStatus } from "@/components/events/race-status";
 import { Container } from "@/components/ui/container";
@@ -51,8 +53,9 @@ export default async function EventsPage() {
         visual={<IndexHeroVisual kind="events" />}
       />
 
-      <Container className="py-12">
-        <div className="mb-8">
+      <Container className="grid gap-10 py-12">
+        <AnnouncedCalendar rounds={getUnlistedAnnouncedRounds(events)} />
+        <div>
           <SectionTitle
             eyebrow="Event Index"
             title="Filter the calendar"

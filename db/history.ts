@@ -12,6 +12,7 @@ import {
 
 export async function getHistoryIndexData() {
   const seasons = await prisma.season.findMany({
+    where: { status: { not: "UPCOMING" } },
     orderBy: {
       year: "desc",
     },

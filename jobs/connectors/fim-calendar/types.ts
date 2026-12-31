@@ -16,6 +16,7 @@ export type FimCalendarRaceStatusCandidate =
 export type FimCalendarChangeType =
   | "new-event-found"
   | "existing-event-unchanged"
+  | "round-changed"
   | "date-changed"
   | "time-changed"
   | "country-changed"
@@ -40,6 +41,7 @@ export type FimCalendarInputSourceType =
   | "unknown";
 
 export type FimCalendarParserSelected =
+  | "championship-calendar-html"
   | "fim-solr-calendar-html"
   | "json"
   | "json-ld-html"
@@ -82,6 +84,7 @@ export type RawFimCalendarItem = {
   sourceEventId?: string | null;
   eventName?: string | null;
   seasonYear?: number | null;
+  roundNumber?: number | null;
   country?: string | null;
   countryCode?: string | null;
   location?: string | null;
@@ -90,6 +93,7 @@ export type RawFimCalendarItem = {
   endDate?: string | null;
   status?: string | null;
   officialUrl?: string | null;
+  sourceUrl?: string | null;
   notes?: string | null;
 };
 
@@ -97,6 +101,7 @@ export type NormalizedFimCalendarEventCandidate = {
   sourceEventId: string | null;
   seasonYear: number;
   eventName: string;
+  roundNumber?: number;
   slugCandidate: string;
   country: string | null;
   countryCode: string | null;
@@ -108,6 +113,7 @@ export type NormalizedFimCalendarEventCandidate = {
   startDatePrecision: "date" | "datetime" | "unknown";
   endDatePrecision: "date" | "datetime" | "unknown";
   officialUrl: string | null;
+  sourceUrl?: string;
   sourceId: string;
   confidence: SourceConfidence;
   reviewRequired: true;
@@ -119,6 +125,7 @@ export type FimCalendarCurrentEvent = {
   slug: string;
   name: string;
   seasonYear: number;
+  roundNumber?: number | null;
   country: string | null;
   countryCode: string | null;
   location: string | null;

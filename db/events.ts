@@ -59,6 +59,13 @@ export async function getHomeSummary() {
   };
 }
 
+export async function getHomeAnnouncedRounds() {
+  return prisma.event.findMany({
+    where: { ...publicEventWhere, season: { year: 2027 } },
+    select: { name: true, slug: true, startDate: true },
+  });
+}
+
 export async function getHomeNextEvent(now: Date = new Date()) {
   const events = await prisma.event.findMany({
     where: publicEventWhere,

@@ -62,7 +62,10 @@ export async function getCalculationsAdminData() {
       }),
     ]);
 
-  const season = seasons[0] ?? null;
+  const season =
+    seasons.find((item) => item.events.some((event) => event.results.length > 0)) ??
+    seasons.find((item) => item.status !== "UPCOMING") ??
+    null;
   const resultInputs: CalculationResultInput[] =
     season?.events.flatMap((event) =>
       event.results.map((result) => ({

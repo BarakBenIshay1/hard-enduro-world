@@ -49,7 +49,10 @@ type ResultsTableProps = {
 };
 
 export function ResultsTable({ rows, seasons, events }: ResultsTableProps) {
-  const [season, setSeason] = useState(seasons[0]?.value ?? "all");
+  const [season, setSeason] = useState(
+    seasons.find((option) => rows.some((row) => row.seasonId === option.value))?.value ??
+      "all",
+  );
   const [event, setEvent] = useState("all");
   const [stage, setStage] = useState("all");
   const [query, setQuery] = useState("");

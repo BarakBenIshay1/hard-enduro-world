@@ -24,6 +24,7 @@ export async function getFimCalendarCurrentEvents(
     slug: event.slug,
     name: event.name,
     seasonYear: event.season.year,
+    roundNumber: event.roundNumber,
     country: event.country?.name ?? null,
     countryCode: event.country?.isoCode ?? null,
     location: event.city,

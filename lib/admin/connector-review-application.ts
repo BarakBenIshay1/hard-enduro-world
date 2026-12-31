@@ -573,7 +573,9 @@ async function applyConnectorReviewItemTransaction(
           action: review.suggestedAction === "NEW_EVENT" ? "CREATE" : "UPDATE",
           previous: (previousEventState ?? null) as Prisma.InputJsonValue,
           next: resultingEventState as Prisma.InputJsonValue,
-          sourceUrl: getString(context.proposed, "officialUrl"),
+          sourceUrl:
+            getString(context.proposed, "sourceUrl") ??
+            getString(context.proposed, "officialUrl"),
           createdBy: input.actor.id,
         },
       });
@@ -603,7 +605,9 @@ async function applyConnectorReviewItemTransaction(
             changedFields: context.changedFields,
             suggestedAction: review.suggestedAction,
           },
-          sourceUrl: getString(context.proposed, "officialUrl"),
+          sourceUrl:
+            getString(context.proposed, "sourceUrl") ??
+            getString(context.proposed, "officialUrl"),
           createdBy: input.actor.id,
         },
       });

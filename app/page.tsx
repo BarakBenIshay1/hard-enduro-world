@@ -18,7 +18,11 @@ import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
 import { SectionTitle } from "@/components/ui/section-title";
-import { getHomeNextEvent, getHomeSummary } from "@/db/events";
+import {
+  formatAnnouncedRoundDates,
+  getUnlistedAnnouncedRounds,
+} from "@/lib/announced-calendar";
+import { getHomeAnnouncedRounds, getHomeNextEvent, getHomeSummary } from "@/db/events";
 import { getStandingsPageData } from "@/db/standings";
 import { getVideosPageData } from "@/db/videos";
 import { formatDateRange } from "@/lib/format";
@@ -49,12 +53,13 @@ function VisualPlaceholder({ label, className }: { label: string; className?: st
 }
 
 export default async function HomePage() {
-  const [nextEventQuery, summaryQuery, standingsQuery, videosQuery] =
+  const [nextEventQuery, summaryQuery, standingsQuery, videosQuery, announcedQuery] =
     await Promise.allSettled([
       getHomeNextEvent(),
       getHomeSummary(),
       getStandingsPageData(),
       getVideosPageData(),
+      getHomeAnnouncedRounds(),
     ]);
   const nextEventResult =
     nextEventQuery.status === "fulfilled" ? nextEventQuery.value : null;
@@ -70,22 +75,42 @@ export default async function HomePage() {
     0,
   );
 
-  const nextEvent = nextEventResult
-    ? {
-        name: nextEventResult.event.name,
-        country: nextEventResult.event.country?.name ?? "Country not verified",
-        dateLabel: formatDateRange(
-          nextEventResult.event.startDate,
-          nextEventResult.event.endDate,
-        ),
-        targetDate: nextEventResult.event.startDate.toISOString(),
-        href: `/events/${nextEventResult.event.slug}`,
-        label:
-          nextEventResult.raceStatus.phase === "live-now"
-            ? "Current Event"
-            : "Next Event",
-      }
-    : null;
+  const announced =
+    announcedQuery.status === "fulfilled"
+      ? getUnlistedAnnouncedRounds(announcedQuery.value)[0]
+      : null;
+  const preferAnnounced =
+    announced &&
+    (!nextEventResult ||
+      (nextEventResult.raceStatus.phase !== "live-now" &&
+        new Date(announced.startDate).getTime() <
+          nextEventResult.event.startDate.getTime()));
+  const nextEvent =
+    nextEventResult && !preferAnnounced
+      ? {
+          name: nextEventResult.event.name,
+          country: nextEventResult.event.country?.name ?? "Country not verified",
+          dateLabel: formatDateRange(
+            nextEventResult.event.startDate,
+            nextEventResult.event.endDate,
+          ),
+          targetDate: nextEventResult.event.startDate.toISOString(),
+          href: `/events/${nextEventResult.event.slug}`,
+          label:
+            nextEventResult.raceStatus.phase === "live-now"
+              ? "Current Event"
+              : "Next Event",
+        }
+      : announced
+        ? {
+            name: announced.eventName,
+            country: announced.country,
+            dateLabel: formatAnnouncedRoundDates(announced),
+            targetDate: null,
+            href: "/future-events",
+            label: "Next Announced Race",
+          }
+        : null;
   const stats = [
     {
       label: "Public Events",
@@ -176,13 +201,15 @@ export default async function HomePage() {
             </div>
           </Reveal>
           <Reveal delay={0.08}>
-            {nextEvent && nextEvent.label === "Next Event" ? (
+            {nextEvent && nextEvent.label === "Next Event" && nextEvent.targetDate ? (
               <Countdown targetDate={nextEvent.targetDate} />
             ) : (
               <Card className="bg-white/[0.045] p-6 text-white">
                 <p className="text-sm leading-6 text-white/[0.68]">
                   {nextEvent
-                    ? "Follow the active event in the Race Live Center."
+                    ? nextEvent.targetDate === null
+                      ? "Official calendar announced. Exact race start time is not yet confirmed."
+                      : "Follow the active event in the Race Live Center."
                     : archiveUnavailable
                       ? "Please try again later."
                       : "Browse completed rounds in the event archive."}
@@ -190,7 +217,11 @@ export default async function HomePage() {
               </Card>
             )}
             <ButtonLink href={nextEvent?.href ?? "/events"} className="mt-5 w-full">
-              {nextEvent ? "Open Event" : "Browse Events"}
+              {nextEvent
+                ? nextEvent.targetDate === null
+                  ? "View Race Calendar"
+                  : "Open Event"
+                : "Browse Events"}
             </ButtonLink>
           </Reveal>
         </Container>
@@ -221,7 +252,7 @@ export default async function HomePage() {
             </span>
           </div>
           <ButtonLink href={nextEvent?.href ?? "/events"} className="mt-8">
-            Explore Event
+            {nextEvent?.targetDate === null ? "View Race Calendar" : "Explore Event"}
           </ButtonLink>
         </Reveal>
       </Container>

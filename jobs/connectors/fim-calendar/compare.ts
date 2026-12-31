@@ -205,7 +205,7 @@ function createRowsForCandidate(
         severity: "review-required",
         reviewRecommendation:
           "Resolve the event identity manually before accepting this calendar candidate.",
-        sourceUrl: candidate.officialUrl,
+        sourceUrl: candidate.sourceUrl ?? candidate.officialUrl,
         matchingStrategy: match.strategy,
         matchingConfidence: match.confidence,
         ambiguousReason: match.reason,
@@ -224,7 +224,7 @@ function createRowsForCandidate(
         severity: "review-required",
         reviewRecommendation:
           "Review as a new event candidate. Do not publish without approval.",
-        sourceUrl: candidate.officialUrl,
+        sourceUrl: candidate.sourceUrl ?? candidate.officialUrl,
         matchingStrategy: match.strategy,
         matchingConfidence: match.confidence,
         ambiguousReason: null,
@@ -243,7 +243,7 @@ function createRowsForCandidate(
         confidence: candidate.confidence,
         severity: "info",
         reviewRecommendation: "No public change recommended.",
-        sourceUrl: candidate.officialUrl,
+        sourceUrl: candidate.sourceUrl ?? candidate.officialUrl,
         matchingStrategy: match.strategy,
         matchingConfidence: match.confidence,
         ambiguousReason: null,
@@ -260,7 +260,7 @@ function createRowsForCandidate(
     severity: "review-required",
     reviewRecommendation:
       "Review the proposed calendar change before any database update or public status change.",
-    sourceUrl: candidate.officialUrl,
+    sourceUrl: candidate.sourceUrl ?? candidate.officialUrl,
     matchingStrategy: match.strategy,
     matchingConfidence: match.confidence,
     ambiguousReason: null,
@@ -272,6 +272,8 @@ function detectFieldChanges(
   candidate: NormalizedFimCalendarEventCandidate,
 ): FimCalendarChangeType[] {
   const changes: FimCalendarChangeType[] = [];
+  if (candidate.roundNumber != null && event.roundNumber !== candidate.roundNumber)
+    changes.push("round-changed");
 
   if (!calendarDatesEqual(event.startDate, candidate.startDate)) {
     changes.push("date-changed");
@@ -432,6 +434,7 @@ function eventToRecord(event: FimCalendarCurrentEvent) {
     slug: event.slug,
     name: event.name,
     seasonYear: event.seasonYear,
+    ...(event.roundNumber !== undefined ? { roundNumber: event.roundNumber } : {}),
     country: event.country,
     countryCode: event.countryCode,
     location: event.location,
@@ -448,6 +451,7 @@ function candidateToRecord(candidate: NormalizedFimCalendarEventCandidate) {
     sourceEventId: candidate.sourceEventId,
     slugCandidate: candidate.slugCandidate,
     eventName: candidate.eventName,
+    ...(candidate.roundNumber != null ? { roundNumber: candidate.roundNumber } : {}),
     seasonYear: candidate.seasonYear,
     country: candidate.country,
     countryCode: candidate.countryCode,
@@ -459,6 +463,7 @@ function candidateToRecord(candidate: NormalizedFimCalendarEventCandidate) {
     startDatePrecision: candidate.startDatePrecision,
     endDatePrecision: candidate.endDatePrecision,
     officialUrl: candidate.officialUrl,
+    ...(candidate.sourceUrl ? { sourceUrl: candidate.sourceUrl } : {}),
     sourceId: candidate.sourceId,
   };
 }

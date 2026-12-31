@@ -102,6 +102,7 @@ export type FimCalendarPersistenceRepository = {
     sourceEventId: string | null;
     currentEventId: string | null;
     suggestedAction?: PersistableReviewAction;
+    eventName?: string;
   }): Promise<PersistableReviewItem[]>;
   createReviewItem(params: {
     snapshotId: string;

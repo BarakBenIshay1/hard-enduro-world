@@ -60,6 +60,7 @@ export function createMemoryFimCalendarPersistenceRepository({
       season,
       sourceEventId,
       currentEventId,
+      eventName,
     }) {
       return reviewStore.filter(
         (item) =>
@@ -67,7 +68,12 @@ export function createMemoryFimCalendarPersistenceRepository({
           item.season === season &&
           item.reviewStatus === "PENDING" &&
           ((sourceEventId && item.sourceEventId === sourceEventId) ||
-            (currentEventId && item.currentEventId === currentEventId)),
+            (currentEventId && item.currentEventId === currentEventId) ||
+            (!sourceEventId &&
+              eventName &&
+              item.eventName === eventName &&
+              !item.sourceEventId &&
+              !item.currentEventId)),
       );
     },
 

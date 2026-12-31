@@ -22,7 +22,7 @@
     "connector:raceresult-overall:dry-run": "node --import tsx scripts/official-raceresult-overall-import.ts",
     "connector:raceresult-events:enrich": "node --import tsx scripts/official-raceresult-event-enrichment.ts",
     "connector:stage-results:dry-run": "node --import tsx scripts/stage-results-import.ts",
-    "test": "pnpm run test:data-quality && pnpm run test:data-quality-workflow && pnpm run test:classification-intelligence && pnpm run test:source-link-canonicalization && pnpm run test:production-content && pnpm run test:scoring-components && pnpm run test:component-rollup && pnpm run test:admin-results && pnpm run test:admin-standings && pnpm run test:standing-publications && pnpm run test:regulations && pnpm run test:results-import && pnpm run test:stage-results-import && pnpm run test:auth && pnpm run test:admin-ui && pnpm run test:official-ingestion",
+    "test": "pnpm run test:data-quality && pnpm run test:data-quality-workflow && pnpm run test:classification-intelligence && pnpm run test:source-link-canonicalization && pnpm run test:production-content && pnpm run test:scoring-components && pnpm run test:component-rollup && pnpm run test:admin-results && pnpm run test:admin-standings && pnpm run test:standing-publications && pnpm run test:regulations && pnpm run test:results-import && pnpm run test:stage-results-import && pnpm run test:auth && pnpm run test:admin-ui && pnpm run test:official-ingestion && pnpm run test:championship-calendar",
     "test:fim-calendar": "node --import tsx scripts/fim-calendar-dry-run-tests.ts",
     "test:results-import": "node --import tsx scripts/results-import-pipeline-tests.ts",
     "test:stage-results-import": "node --import tsx scripts/stage-results-import-pipeline-tests.ts",
@@ -47,7 +47,8 @@
     "test:admin-ui": "node --import tsx scripts/admin-ui-regression-tests.ts",
     "test:e2e": "playwright test",
     "prepare": "husky || true",
-    "test:official-ingestion": "node --import tsx scripts/official-ingestion-tests.ts"
+    "test:official-ingestion": "node --import tsx scripts/official-ingestion-tests.ts",
+    "test:championship-calendar": "node --import tsx scripts/championship-calendar-tests.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.0.0",

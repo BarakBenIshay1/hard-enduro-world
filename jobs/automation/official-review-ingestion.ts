@@ -5,13 +5,17 @@ import {
   getFimCalendarConfig,
   normalizeFimCalendarItems,
   parseFimCalendarItems,
-  parseFimCalendarPayload,
   runFimCalendarDryRun,
 } from "@/jobs/connectors/fim-calendar";
 import {
   createPrismaFimCalendarPersistenceRepository,
   persistFimCalendarReviewRun,
 } from "@/jobs/connectors/fim-calendar/persistence";
+import {
+  championshipCalendarSourceId,
+  championshipCalendarUrl,
+  parseChampionshipCalendar,
+} from "@/jobs/connectors/fim-calendar/championship-calendar";
 import { getHistoricalResultInputs } from "@/jobs/connectors/results/fim-historical-overall";
 import {
   fetchOfficialTimingOverallResults,
@@ -97,25 +101,39 @@ export async function runOfficialReviewTarget(source: string) {
 }
 
 async function calendar(startedAt: Date) {
-  const seasonYear = new Date().getUTCFullYear();
-  const { config } = getFimCalendarConfig({ seasonYear });
-  if (!config?.sourceUrl) throw new Error("Official calendar source is not configured.");
+  const currentYear = new Date().getUTCFullYear();
   const fetched = await fetchFimCalendarOfficialSource({
-    url: config.sourceUrl,
-    seasonYear,
+    url: championshipCalendarUrl,
+    seasonYear: currentYear,
     timeoutMs: 8000,
     retries: 1,
   });
-  if (!fetched.ok) throw new Error("Official calendar fetch failed.");
-  const rawContent = fetched.rawContent;
-  const report = await runFimCalendarDryRun({
-    rawContent,
+  if (
+    !fetched.ok ||
+    new URL(fetched.url).origin !== new URL(championshipCalendarUrl).origin
+  ) {
+    throw new Error("Official calendar fetch failed.");
+  }
+  const { seasonYear, items } = parseChampionshipCalendar(fetched.rawContent);
+  if (seasonYear < currentYear || seasonYear > currentYear + 1) {
+    throw new Error("Official calendar season outside the current or next year.");
+  }
+  const { config } = getFimCalendarConfig({
     seasonYear,
+    sourceId: championshipCalendarSourceId,
+  });
+  if (!config) throw new Error("Official calendar source is not configured.");
+  const report = await runFimCalendarDryRun({
+    rawItems: items,
+    seasonYear,
+    sourceId: championshipCalendarSourceId,
     currentEvents: await getFimCalendarCurrentEvents(seasonYear),
     // Never infer a cancellation or missing event from a partial official page.
     coverageMode: "partial-season",
     inputSourceType: "official-fetch",
     inputDiagnostics: {
+      parserSelected: "championship-calendar-html",
+      rawRecordsDetected: items.length,
       requestedOfficialUrl: fetched.requestedUrl,
       finalResponseUrl: fetched.url,
       httpStatus: fetched.status,
@@ -131,9 +149,8 @@ async function calendar(startedAt: Date) {
   ) {
     throw new Error("Official calendar contained no verified season candidates.");
   }
-  const parsed = parseFimCalendarPayload(rawContent);
   const normalizedCandidates = normalizeFimCalendarItems(
-    parseFimCalendarItems(parsed.items),
+    parseFimCalendarItems(items),
     config,
   ).filter((candidate) => candidate.seasonYear === seasonYear);
   const result = await persistFimCalendarReviewRun({
@@ -145,7 +162,7 @@ async function calendar(startedAt: Date) {
       finishedAt: new Date(),
       environment: process.env.VERCEL_ENV ?? "local",
       gitCommitSha: process.env.VERCEL_GIT_COMMIT_SHA ?? null,
-      connectorVersion: config.source.connectorVersion,
+      connectorVersion: "championship-calendar-html-v1",
     },
   });
   if (!result.performed) throw new Error("Calendar review persistence failed.");

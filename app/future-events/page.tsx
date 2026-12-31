@@ -1,5 +1,11 @@
 import { ArrowRight, CalendarDays, Clock, MapPin, Radio, Youtube } from "lucide-react";
 import type { ReactNode } from "react";
+import {
+  AnnouncedCalendar,
+  AnnouncedNextRace,
+} from "@/components/events/announced-calendar";
+import { getUnlistedAnnouncedRounds } from "@/lib/announced-calendar";
+import { officialVideoChannel } from "@/data/verified/official-video-links";
 import { RaceStatusBadge } from "@/components/events/RaceStatusBadge";
 import {
   getRaceStatus,
@@ -30,6 +36,7 @@ type EventWithStatus = {
 
 export default async function FutureEventsPage() {
   const events = await getEventsList();
+  const announcedRounds = getUnlistedAnnouncedRounds(events);
   const currentSeasonEvents = events
     .map((event) => ({ event, raceStatus: getRaceStatus(event) }))
     .sort((a, b) => {
@@ -50,6 +57,12 @@ export default async function FutureEventsPage() {
     liveEvents.length === 0
       ? currentSeasonEvents.find(({ raceStatus }) => raceStatus.phase === "coming-soon")
       : null;
+
+  const showAnnouncedNext =
+    announcedRounds.length > 0 &&
+    (!nextRace ||
+      new Date(announcedRounds[0].startDate).getTime() <
+        nextRace.event.startDate.getTime());
 
   return (
     <main className="min-h-screen bg-surface text-foreground">
@@ -77,7 +90,7 @@ export default async function FutureEventsPage() {
             </section>
             <OfficialMediaPanel eventName={liveEvents[0].event.name} />
           </>
-        ) : nextRace ? (
+        ) : nextRace && !showAnnouncedNext ? (
           <>
             <section>
               <SectionTitle
@@ -91,12 +104,23 @@ export default async function FutureEventsPage() {
             </section>
             <OfficialMediaPanel eventName={nextRace.event.name} />
           </>
+        ) : announcedRounds.length > 0 ? (
+          <>
+            <AnnouncedNextRace round={announcedRounds[0]} />
+            <OfficialMediaPanel eventName={announcedRounds[0].eventName} />
+          </>
         ) : (
-          <EmptyState
-            title="No live or upcoming events"
-            description="Open the Events archive to browse completed rounds and previous seasons."
-          />
+          <div className="grid gap-4">
+            <EmptyState
+              title="No live or upcoming events"
+              description="Browse completed rounds and previous seasons."
+            />
+            <ButtonLink href="/events" variant="secondary">
+              Open Events archive
+            </ButtonLink>
+          </div>
         )}
+        <AnnouncedCalendar rounds={announcedRounds} />
       </Container>
     </main>
   );
@@ -220,14 +244,14 @@ function OfficialMediaPanel({ eventName }: { eventName: string }) {
       <SectionTitle
         eyebrow="Official Media"
         title="Current-event media"
-        description="Latest official videos will appear here after the review-first YouTube workflow is connected."
+        description={`Follow official coverage for ${eventName} and watch the reviewed video archive.`}
       />
-      <div className="mt-8">
-        <EmptyState
-          icon={Youtube}
-          title="No approved event videos yet"
-          description={`${eventName} videos will appear here after media records are reviewed and public display rights are approved.`}
-        />
+      <div className="mt-5 flex flex-wrap gap-3">
+        <ButtonLink href="/videos" variant="secondary">
+          <Youtube className="mr-2 h-4 w-4" />
+          Video archive
+        </ButtonLink>
+        <ButtonLink href={officialVideoChannel}>Official YouTube channel</ButtonLink>
       </div>
     </section>
   );

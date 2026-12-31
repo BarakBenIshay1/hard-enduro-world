@@ -25,6 +25,7 @@ export async function persistFimCalendarReviewRun({
       sourceEventId: candidate.sourceEventId,
       seasonYear: candidate.seasonYear,
       eventName: candidate.eventName,
+      ...(candidate.roundNumber != null ? { roundNumber: candidate.roundNumber } : {}),
       slugCandidate: candidate.slugCandidate,
       country: candidate.country,
       countryCode: candidate.countryCode,
@@ -36,6 +37,7 @@ export async function persistFimCalendarReviewRun({
       startDatePrecision: candidate.startDatePrecision,
       endDatePrecision: candidate.endDatePrecision,
       officialUrl: candidate.officialUrl,
+      ...(candidate.sourceUrl ? { sourceUrl: candidate.sourceUrl } : {}),
       sourceId: candidate.sourceId,
       confidence: candidate.confidence,
       reviewRequired: candidate.reviewRequired,
@@ -135,6 +137,7 @@ export async function persistFimCalendarReviewRun({
           season,
           sourceEventId: actionable.input.sourceEventId,
           currentEventId: actionable.input.currentEventId,
+          eventName: actionable.input.eventName,
           suggestedAction: actionable.input.suggestedAction,
         });
 
@@ -158,7 +161,7 @@ export async function persistFimCalendarReviewRun({
 
       const sourceEventId = stringValue(row.proposedValue?.sourceEventId);
       const currentEventId = stringValue(row.currentValue?.id);
-      if (!sourceEventId && !currentEventId) continue;
+      if (!sourceEventId && !currentEventId && !row.proposedValue) continue;
 
       const pendingForSameEvent =
         await transactionRepository.findPendingReviewItemsForEvent({
@@ -166,6 +169,7 @@ export async function persistFimCalendarReviewRun({
           season,
           sourceEventId,
           currentEventId,
+          eventName: row.eventName,
         });
 
       for (const item of pendingForSameEvent) {
@@ -340,6 +344,7 @@ function toSuggestedAction(
 }
 
 function inferChangedFields(changeType: FimCalendarChangeType) {
+  if (changeType === "round-changed") return ["roundNumber"];
   if (changeType === "date-changed") return ["startDate", "endDate"];
   if (changeType === "time-changed") return ["startDate", "endDate"];
   if (changeType === "country-changed") return ["country", "countryCode"];
