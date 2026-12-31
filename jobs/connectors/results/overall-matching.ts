@@ -12,6 +12,9 @@ const verifiedRiderAliases: Record<string, string> = {
   "Alfredo Gomez Cantero": "alfredo-gomez",
   "Francesc Moret Clota": "francesc-moret",
   "Aston Brightmore": "ashton-brightmore",
+  "Damon Garrell": "damon-robert-garrell",
+  "Brandon Swanepoel": "branden-swanepoel",
+  "Matthias Millich": "matthis-millich",
 };
 
 type PrismaTransaction = Omit<

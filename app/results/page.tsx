@@ -71,13 +71,8 @@ export default async function ResultsPage() {
     };
   });
   const stageRows: ResultRowData[] = stageResults.map((result) => {
-    const career =
-      result.rider.careerSeasons.find(
-        (item) => item.seasonId === result.stage.event.seasonId,
-      ) ?? result.rider.careerSeasons[0];
-    const motorcycle = result.motorcycle ?? career?.motorcycle ?? null;
-    const manufacturer =
-      result.manufacturer ?? motorcycle?.manufacturer ?? career?.manufacturer;
+    const motorcycle = result.motorcycle;
+    const manufacturer = result.manufacturer ?? motorcycle?.manufacturer;
 
     return {
       id: `stage-${result.id}`,
@@ -91,8 +86,7 @@ export default async function ResultsPage() {
       riderSlug: result.rider.slug,
       country: result.rider.country?.name ?? "Unknown",
       countryCode: result.rider.country?.isoCode ?? "TBC",
-      team:
-        result.rider.teamMemberships[0]?.team.name ?? career?.team?.name ?? "Independent",
+      team: getReportedResultTeam(result.officialRawRow) ?? "Not reported",
       manufacturer: manufacturer?.name ?? "TBC",
       motorcycle: motorcycle
         ? `${motorcycle.model}${motorcycle.year ? ` ${motorcycle.year}` : ""}`

@@ -1,3 +1,4 @@
+import { getReportedResultTeam } from "@/lib/results/reported-team";
 import { ClipboardList, Download, Trophy, Users } from "lucide-react";
 import type { StageTimingResult } from "@/components/stage-timing-table";
 import type { VerifiedEventFact } from "@/data/verified/types";
@@ -23,7 +24,7 @@ export function mapTimingResults(
     className: result.className,
     riderName: `${result.rider.firstName} ${result.rider.lastName}`,
     countryCode: result.rider.country?.isoCode ?? null,
-    teamName: result.rider.teamMemberships[0]?.team.name ?? null,
+    teamName: getReportedResultTeam(result.officialRawRow),
     manufacturerName:
       result.manufacturer?.name ?? result.motorcycle?.manufacturer.name ?? null,
     motorcycleName: result.motorcycle
@@ -77,7 +78,7 @@ export function buildRiderCards(event: EventDetail) {
       slug: result.rider.slug,
       name: winnerName(result.rider),
       country: result.rider.country?.name ?? "Country TBC",
-      team: getTeamName(result.rider),
+      team: getReportedResultTeam(result.officialRawRow) ?? "Not reported",
       manufacturer:
         result.manufacturer?.name ?? result.motorcycle?.manufacturer.name ?? "TBC",
       motorcycle: result.motorcycle
@@ -111,12 +112,15 @@ export function buildCrossNavigation(event: EventDetail) {
       });
     }
 
-    const team = result.rider.teamMemberships[0]?.team;
+    const reportedTeam = getReportedResultTeam(result.officialRawRow);
+    const team = result.rider.teamMemberships.find(
+      (membership) => membership.team.name.toLowerCase() === reportedTeam?.toLowerCase(),
+    )?.team;
     if (team) {
       addCrossLink(seen, teams, {
         label: team.name,
         href: `/teams/${team.slug}`,
-        detail: "Linked through rider profile",
+        detail: "Team reported in the race classification",
       });
     }
 
@@ -181,7 +185,8 @@ export function buildTeamRows(results: EventResult[]) {
   >();
 
   results.forEach((result) => {
-    const name = getTeamName(result.rider);
+    const name = getReportedResultTeam(result.officialRawRow);
+    if (!name) return;
     const current = map.get(name) ?? {
       name,
       entries: 0,
@@ -222,7 +227,7 @@ export function buildDocuments(event: EventDetail) {
       icon: Trophy,
       title: "Final results",
       description: event.results.length
-        ? "Final classification table is available."
+        ? "Reviewed classification rows are available."
         : "Final classification pending.",
       status: event.results.length ? "Available" : "Pending",
     },
@@ -312,7 +317,7 @@ export function buildMediaStats(mediaItems: EventDetail["mediaItems"]) {
 }
 
 export function getTeamName(rider: EventResult["rider"]) {
-  return rider.teamMemberships[0]?.team.name ?? "Independent";
+  return rider.teamMemberships[0]?.team.name ?? "Not reported";
 }
 
 export function winnerName(

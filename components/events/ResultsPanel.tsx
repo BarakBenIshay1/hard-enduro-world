@@ -52,6 +52,23 @@ export function ResultsPanel({
               </p>
             </div>
             <OverallResultsTable results={classifiedRows} />
+            {classifiedRows.some((result) =>
+              result.notes?.includes("Manufacturer withheld"),
+            ) && (
+              <div className="border-t border-white/10 p-4 text-sm text-white/70">
+                One reported manufacturer conflicts across official sources and is
+                withheld.{" "}
+                <a
+                  className="text-accent underline"
+                  href="https://rieju.com/can/news/hisxpana-mundial-hard-enduro/2837/117"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Manufacturer report
+                </a>
+                .
+              </div>
+            )}
           </Card>
         )}
         <CourseMapsBlock stages={stageCards} racePhase={racePhase} />

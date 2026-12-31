@@ -1,5 +1,9 @@
 import { prisma } from "@/lib/prisma";
-import { publicResultWhere, publicStageResultWhere } from "@/lib/results/public-filters";
+import {
+  publicEventWhere,
+  publicResultWhere,
+  publicStageResultWhere,
+} from "@/lib/results/public-filters";
 
 export async function getResultsPageData() {
   const [seasons, events, overallResults, stageResults] = await prisma.$transaction([
@@ -9,6 +13,7 @@ export async function getResultsPageData() {
       },
     }),
     prisma.event.findMany({
+      where: publicEventWhere,
       orderBy: [{ startDate: "desc" }],
       include: {
         season: true,
