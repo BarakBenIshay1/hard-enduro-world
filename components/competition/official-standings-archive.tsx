@@ -1,6 +1,8 @@
 import {
   officialStandingArchive,
   official2026VisibleStandings,
+  official2026Champions,
+  official2026JuniorFinal,
 } from "@/data/verified/official-standing-archive";
 import { Card } from "@/components/ui/card";
 
@@ -73,6 +75,61 @@ export function OfficialStandingsArchive({ year }: { year?: number }) {
             </div>
           </Card>
         ))}
+        {(year === undefined || year === 2026) && (
+          <Card className="p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-xl font-bold">2026 confirmed champions</h3>
+              <a
+                className="text-sm text-accent underline"
+                href="https://fim-hardenduro.com/standings/history"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Official history
+              </a>
+            </div>
+            <dl className="mt-4 divide-y divide-border">
+              {official2026Champions.map(([category, rider, source]) => (
+                <div key={category} className="flex flex-wrap justify-between gap-2 py-3">
+                  <dt className="text-sm text-foreground/70">{category}</dt>
+                  <dd>
+                    <a
+                      href={source}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-semibold underline decoration-accent"
+                    >
+                      {rider}
+                    </a>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <h4 className="mt-4 font-bold">Junior final title duel</h4>
+            <p className="mt-2 text-sm text-foreground/70">
+              Final points explicitly reported by the{" "}
+              <a
+                href={official2026JuniorFinal.source}
+                className="underline"
+                target="_blank"
+                rel="noreferrer"
+              >
+                championship organizer
+              </a>
+              ; not a complete ranking.
+            </p>
+            <ol className="mt-2 divide-y divide-border">
+              {official2026JuniorFinal.rows.map(([rider, points], i) => (
+                <li key={rider} className="flex justify-between gap-3 py-2 text-sm">
+                  <span>
+                    {i + 1}. {rider}
+                  </span>
+                  <strong>{points} pts</strong>
+                </li>
+              ))}
+            </ol>
+          </Card>
+        )}
         {(year === undefined || year === 2026) && (
           <Card className="p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">

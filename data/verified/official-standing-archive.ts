@@ -88,7 +88,7 @@ export const getOfficialStandingArchive = (year: number) =>
 // final-standings heading. Keep it separate from the eight-round race report.
 export const official2026VisibleStandings = {
   source: "https://fim-hardenduro.com/standings",
-  checked: "2026-12-31",
+  checked: "2027-01-01",
   rounds: [
     "Alestrem",
     "Lagares",
@@ -108,5 +108,42 @@ export const official2026VisibleStandings = {
     ["Wade Young", "RSA", 63],
     ["Lorenzo Gandola", "ITA", 54],
     ["Matthew Green", "RSA", 46],
+  ],
+} as const;
+
+// Official championship history confirms the winners even when the full
+// eight-round standings table is incomplete.
+export const official2026Champions = [
+  [
+    "World Championship",
+    "Manuel Lettenbichler",
+    "https://fim-hardenduro.com/news/manuel-lettenbichler-2026-fim-hard-enduro-world-champion",
+  ],
+  [
+    "Junior World Championship",
+    "James Moore",
+    "https://fim-hardenduro.com/news/james-moore-does-it-again",
+  ],
+  [
+    "Women's World Cup",
+    "Sandra Gómez",
+    "https://fim-hardenduro.com/news/sandra-gomez-wins-the-first-fim-hard-enduro-women-s-world-cup",
+  ],
+  [
+    "Senior World Cup",
+    "Roberto de Matos",
+    "https://fim-hardenduro.com/news/roberto-de-matos-wins-the-first-fim-hard-enduro-senior-world-cup",
+  ],
+  [
+    "Youth World Cup",
+    "Damon Garrell",
+    "https://fim-hardenduro.com/news/damon-garrell-wins-the-2026-fim-hard-enduro-youth-world-cup",
+  ],
+] as const;
+export const official2026JuniorFinal = {
+  source: "https://fim-hardenduro.com/news/james-moore-does-it-again",
+  rows: [
+    ["James Moore", 188],
+    ["Ashton Brightmore", 184],
   ],
 } as const;

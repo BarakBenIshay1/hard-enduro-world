@@ -17,6 +17,11 @@ export const officialCurrentResultLinks: Record<
     url: "https://fim-hardenduro.com/results?list=sea-to-sky-mountain",
     timing: "https://my.raceresult.com/427077/",
   },
+  "hixpania-hard-enduro-2025": {
+    label: "Official 2025 Lost Road Caballeros and Hixpanos archives",
+    url: "https://hixpania.es/resultados/",
+    timing: "https://my.raceresult.com/361039/results",
+  },
   "hixpania-hard-enduro-2026": {
     label: "Official Lost Road Caballeros and Hixpanos classifications",
     url: "https://hixpania.es/resultados/",

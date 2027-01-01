@@ -28,3 +28,9 @@ The production code preserves reviewed records and source lineage. All public pa
 - Caballeros is the race's main ranking; Hixpanos ranks are class-only and must never contribute to the overall podium. The public result views and controlled application pipeline support class-only positions; race-specific flags take precedence over profile nationality in result tables.
 - Two previously staged immutable Hixpania archival excerpts have been replaced in the 20-slot daily cron schedule by the two current official timing lists. Their historical import remains available manually.
 - All 24 non-E2E test suites, TypeScript and ESLint passed. The first observed scheduled production import on January 1 fetched Silver Kings and created no pending review rows. This confirms one scheduled run, not complete execution of every target.
+
+### Applied follow-up
+
+- All 170 official 2026 Hixpania rows were applied, 59 Caballeros (58 ranked, one DNS) and 111 Hixpanos (103 class-ranked, eight DNS). 129 new rider entities were created. Two race-flag/profile-country differences were retained rather than overwriting profiles.
+- The 2025 organizer-linked archive contains 155 rows: 151 applied (47 Caballeros and 104 Hixpanos); four abbreviated-name identities require further corroboration and remain pending, with their raw official rows retained. 78 new rider identities were created. Five unranked START rows were preserved without inferring DNS.
+- Overall total is now 922 Result records (601 before this follow-up, +321). All five 2026 category champions and the organizer's final junior top-two points are displayed with source links. The organizer's overall table still contains only six round columns on 2027-01-01; the complete final eight-round classification is not fabricated.
