@@ -1,5 +1,6 @@
 "use client";
 
+import { Tx, LocalizedElement } from "@/components/i18n/language-provider";
 import { useMemo, useState } from "react";
 import { ArrowRight, Bike, Flag, Medal, Search, Trophy } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -110,13 +111,16 @@ export function RidersBrowser({ riders }: RidersBrowserProps) {
       <Card className="p-4">
         <div className="grid gap-3 lg:grid-cols-[1.4fr_repeat(5,1fr)]">
           <label className="grid gap-2 text-sm">
-            <span className="font-semibold text-foreground/[0.64]">Search</span>
+            <span className="font-semibold text-foreground/[0.64]">
+              <Tx text={"Search"} />
+            </span>
             <span className="relative">
               <Search
                 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/[0.42]"
                 aria-hidden="true"
               />
-              <input
+              <LocalizedElement
+                as="input"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search rider"
@@ -173,8 +177,13 @@ export function RidersBrowser({ riders }: RidersBrowserProps) {
           />
         </div>
         <p className="mt-3 text-sm text-foreground/70" aria-live="polite">
-          {visibleRiders.length} riders shown · {portraitCount} portraits · {photoCount}{" "}
-          of {riders.length} have photos
+          {visibleRiders.length}
+          <Tx text={" riders shown · "} />
+          {portraitCount}
+          <Tx text={" portraits · "} />
+          {photoCount} <Tx text={"of "} />
+          {riders.length}
+          <Tx text={" have photos"} />
         </p>
       </Card>
 
@@ -219,12 +228,12 @@ function RiderCard({ rider }: { rider: RiderCardData }) {
         />
         <div className="bg-[linear-gradient(135deg,hsl(0_0%_5%),hsl(220_10%_12%)_42%,hsl(24_92%_18%))] p-5 text-white">
           <Badge className="border-white/[0.16] bg-white/10 text-white">
-            {rider.status}
+            <Tx text={rider.status} />
           </Badge>
           <h2 className="mt-4 text-3xl font-semibold">{rider.name}</h2>
           <p className="mt-2 inline-flex items-center gap-2 text-sm text-white/[0.64]">
             <Flag className="h-4 w-4 text-accent" />
-            {rider.country}{" "}
+            <Tx text={rider.country} />{" "}
             <span className="text-white/[0.42]">({rider.countryCode})</span>
           </p>
         </div>
@@ -250,7 +259,8 @@ function RiderCard({ rider }: { rider: RiderCardData }) {
         </div>
 
         <ButtonLink href={`/riders/${rider.slug}`} className="w-full">
-          Explore Profile <ArrowRight className="ml-2 h-4 w-4" />
+          <Tx text={"Explore Profile "} />
+          <ArrowRight className="ml-2 h-4 w-4" />
         </ButtonLink>
       </div>
     </Card>
@@ -261,9 +271,11 @@ function MiniStat({ label, value }: { label: string; value: number }) {
   return (
     <div className="rounded-md border border-border bg-surface-muted p-3">
       <Medal className="h-4 w-4 text-accent" aria-hidden="true" />
-      <p className="mt-3 text-xl font-black">{value}</p>
+      <p className="mt-3 text-xl font-black">
+        <Tx text={value} />
+      </p>
       <p className="text-[0.68rem] uppercase tracking-[0.16em] text-foreground/[0.48]">
-        {label}
+        <Tx text={label} />
       </p>
     </div>
   );
@@ -284,7 +296,9 @@ function FilterSelect({
 }) {
   return (
     <label className="grid gap-2 text-sm">
-      <span className="font-semibold text-foreground/[0.64]">{label}</span>
+      <span className="font-semibold text-foreground/[0.64]">
+        <Tx text={label} />
+      </span>
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
@@ -293,10 +307,12 @@ function FilterSelect({
           "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
         )}
       >
-        <option value="all">All</option>
+        <option value="all">
+          <Tx text={"All"} />
+        </option>
         {options.map((option) => (
           <option key={option} value={option}>
-            {labels?.[option] ?? option}
+            <Tx text={labels?.[option] ?? option} />
           </option>
         ))}
       </select>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Tx } from "@/components/i18n/language-provider";
 import type { VideoContentType, VideoEventOption, VideoSourceType } from "./types";
 
 export type VideoFilterState = {
@@ -99,7 +100,7 @@ type FilterSelectProps = {
 function FilterSelect({ label, value, options, onChange }: FilterSelectProps) {
   return (
     <label className="grid gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-foreground/72">
-      {label}
+      <Tx text={label} />
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
@@ -107,7 +108,7 @@ function FilterSelect({ label, value, options, onChange }: FilterSelectProps) {
       >
         {options.map((option) => (
           <option key={`${label}-${option.value}`} value={option.value}>
-            {option.label}
+            <Tx text={option.label} />
           </option>
         ))}
       </select>

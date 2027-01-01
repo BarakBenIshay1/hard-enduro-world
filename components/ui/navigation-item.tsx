@@ -1,5 +1,6 @@
 "use client";
 
+import { Tx, LocalizedElement } from "@/components/i18n/language-provider";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
@@ -31,9 +32,10 @@ export function NavigationItem({
       )}
     >
       <span className="inline-flex items-center gap-2">
-        {label}
+        <Tx text={label} />
         {showLiveIndicator ? (
-          <span
+          <LocalizedElement
+            as="span"
             className="h-2 w-2 rounded-full bg-red-500 shadow-[0_0_14px_hsl(0_84%_60%/0.85)] motion-safe:animate-pulse"
             aria-label="Live now"
           />

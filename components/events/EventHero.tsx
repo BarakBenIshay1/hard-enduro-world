@@ -1,3 +1,4 @@
+import { Tx } from "@/components/i18n/language-provider";
 import { CalendarDays, MapPin, Medal } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
@@ -50,7 +51,11 @@ export function EventHero({
           <div className="flex flex-wrap gap-2">
             <RaceStatusBadge raceStatus={raceStatus} />
             <Badge className="border-white/20 bg-white/10 text-white">
-              {event.roundNumber ? `Round ${event.roundNumber}` : "Round not verified"}
+              <Tx
+                text={
+                  event.roundNumber ? `Round ${event.roundNumber}` : "Round not verified"
+                }
+              />
             </Badge>
             <Badge className="border-white/20 bg-white/10 text-white">
               {event.season.year}
@@ -63,7 +68,7 @@ export function EventHero({
               rel="noopener noreferrer"
               className="mt-4 inline-block text-sm font-semibold text-accent underline"
             >
-              View the official 2026 event poster
+              <Tx text={"View the official 2026 event poster"} />
             </a>
           )}
           <p className="mt-6 max-w-3xl text-base leading-7 text-white/[0.72] md:text-lg">
@@ -113,13 +118,17 @@ function HeroPhaseCard({
         />
       </div>
       <h2 className="mt-4 text-2xl font-black">
-        {live
-          ? "Live coverage coming soon"
-          : raceStatus.phase === "cancelled"
-            ? "Event cancelled"
-            : raceStatus.phase === "suspended"
-              ? "Event suspended"
-              : "Race week schedule"}
+        <Tx
+          text={
+            live
+              ? "Live coverage coming soon"
+              : raceStatus.phase === "cancelled"
+                ? "Event cancelled"
+                : raceStatus.phase === "suspended"
+                  ? "Event suspended"
+                  : "Race week schedule"
+          }
+        />
       </h2>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <HeroPhaseFact
@@ -129,11 +138,15 @@ function HeroPhaseCard({
         <HeroPhaseFact label="Location" value={formatLocation(event)} />
       </div>
       <p className="mt-4 text-sm leading-6 text-white/[0.62]">
-        {live
-          ? "Official live timing is not connected yet. No live results are shown until verified."
-          : raceStatus.phase === "cancelled" || raceStatus.phase === "suspended"
-            ? "Check the official event source for further updates."
-            : "Results will appear only after the race is complete and official data is verified."}
+        <Tx
+          text={
+            live
+              ? "Official live timing is not connected yet. No live results are shown until verified."
+              : raceStatus.phase === "cancelled" || raceStatus.phase === "suspended"
+                ? "Check the official event source for further updates."
+                : "Results will appear only after the race is complete and official data is verified."
+          }
+        />
       </p>
     </Card>
   );
@@ -143,9 +156,11 @@ function HeroPhaseFact({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-md border border-white/10 bg-black/24 p-3">
       <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/[0.48]">
-        {label}
+        <Tx text={label} />
       </p>
-      <p className="mt-1 text-sm font-semibold text-white">{value}</p>
+      <p className="mt-1 text-sm font-semibold text-white">
+        <Tx text={value} />
+      </p>
     </div>
   );
 }
@@ -157,7 +172,7 @@ function HeroPodiumBlock({ podium }: { podium: EventResult[] }) {
     <Card className="border-white/12 bg-white/[0.06] p-5 text-white shadow-2xl shadow-black/20">
       <div className="flex items-center justify-between gap-4">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-          Podium
+          <Tx text={"Podium"} />
         </p>
         <Medal className="h-5 w-5 text-accent" aria-hidden="true" />
       </div>
@@ -190,7 +205,9 @@ function PodiumRider({
   return (
     <div className="rounded-md border border-white/10 bg-black/26 p-4 text-center">
       <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/[0.5]">
-        {medal} Position {position}
+        {medal}
+        <Tx text={" Position "} />
+        {position}
       </p>
       <div className="mx-auto mt-4 flex h-20 w-20 items-center justify-center rounded-full border border-white/14 bg-[radial-gradient(circle_at_35%_25%,hsl(24_85%_45%/0.55),hsl(0_0%_13%)_58%,hsl(0_0%_4%))] text-2xl font-black text-white shadow-xl shadow-black/30">
         {result ? getInitials(result.rider) : "-"}
@@ -214,7 +231,7 @@ function HeroFact({ icon: Icon, value }: { icon: typeof MapPin; value: string })
   return (
     <span className="inline-flex items-center gap-2">
       <Icon className="h-4 w-4 text-accent" aria-hidden="true" />
-      {value}
+      <Tx text={value} />
     </span>
   );
 }

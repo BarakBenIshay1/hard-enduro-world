@@ -1,3 +1,4 @@
+import { Tx, LocalizedElement } from "@/components/i18n/language-provider";
 import type { Metadata } from "next";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -123,17 +124,19 @@ export default async function ManufacturerProfilePage({
           <div className="flex flex-wrap gap-3 text-sm text-white/[0.68]">
             <span className="inline-flex items-center gap-2">
               <Flag className="h-4 w-4 text-accent" />
-              {manufacturer.country?.name ?? "International"} (
-              {manufacturer.country?.isoCode ?? "TBC"})
+              <Tx text={manufacturer.country?.name ?? "International"} /> (
+              <Tx text={manufacturer.country?.isoCode ?? "TBC"} />)
             </span>
             <span className="inline-flex items-center gap-2">
               <Factory className="h-4 w-4 text-accent" />
-              Founded {foundationYear}
+              <Tx text={"Founded "} />
+              {foundationYear}
             </span>
             <span className="inline-flex items-center gap-2">
               <Bike className="h-4 w-4 text-accent" />
-              {manufacturer.motorcycles.length} motorcycle
-              {manufacturer.motorcycles.length === 1 ? "" : "s"}
+              {manufacturer.motorcycles.length}
+              <Tx text={" motorcycle"} />
+              <Tx text={manufacturer.motorcycles.length === 1 ? "" : "s"} />
             </span>
           </div>
         </div>
@@ -145,8 +148,8 @@ export default async function ManufacturerProfilePage({
             <div className="absolute inset-0 bg-[linear-gradient(135deg,hsl(0_0%_4%),hsl(220_10%_12%)_46%,hsl(20_86%_18%))]" />
             <div className="absolute left-6 top-6 flex h-24 w-24 items-center justify-center rounded-md border border-white/[0.16] bg-white/[0.08] text-white backdrop-blur">
               {manufacturer.logoUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element -- CMS logos are stored in approved media storage.
-                <img
+                <LocalizedElement
+                  as="img"
                   src={manufacturer.logoUrl}
                   alt={`${manufacturer.name} logo`}
                   className="h-full w-full object-contain p-3"
@@ -154,13 +157,15 @@ export default async function ManufacturerProfilePage({
               ) : (
                 <>
                   <Factory className="h-10 w-10 text-accent" aria-hidden="true" />
-                  <span className="sr-only">Manufacturer logo placeholder</span>
+                  <span className="sr-only">
+                    <Tx text={"Manufacturer logo placeholder"} />
+                  </span>
                 </>
               )}
             </div>
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/64 to-transparent p-6 text-white">
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-white/[0.52]">
-                Manufacturer profile
+                <Tx text={"Manufacturer profile"} />
               </p>
               <h2 className="mt-2 text-3xl font-black">{manufacturer.name}</h2>
             </div>
@@ -232,11 +237,11 @@ export default async function ManufacturerProfilePage({
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <p className="text-xs uppercase tracking-[0.18em] text-foreground/[0.48]">
-                      Team
+                      <Tx text={"Team"} />
                     </p>
                     <h3 className="mt-2 text-xl font-semibold">{team.name}</h3>
                     <p className="mt-2 text-sm text-foreground/[0.6]">
-                      {team.country?.name ?? "Country TBC"}
+                      <Tx text={team.country?.name ?? "Country TBC"} />
                     </p>
                   </div>
                   <Building2 className="h-6 w-6 text-accent" aria-hidden="true" />
@@ -246,7 +251,7 @@ export default async function ManufacturerProfilePage({
                   variant="secondary"
                   className="mt-5"
                 >
-                  Open Team
+                  <Tx text={"Open Team"} />
                 </ButtonLink>
               </Card>
             ))}
@@ -268,17 +273,18 @@ export default async function ManufacturerProfilePage({
                   <div className="grid gap-4 sm:grid-cols-[1fr_90px] sm:items-center">
                     <div>
                       <p className="text-xs uppercase tracking-[0.18em] text-foreground/[0.48]">
-                        {rider.country?.name ?? "Country TBC"}
+                        <Tx text={rider.country?.name ?? "Country TBC"} />
                       </p>
                       <h3 className="mt-2 text-xl font-semibold">
                         {rider.firstName} {rider.lastName}
                       </h3>
                       <p className="mt-2 text-sm text-foreground/[0.6]">
-                        {standing?.points ?? 0} points
+                        {standing?.points ?? 0}
+                        <Tx text={" points"} />
                       </p>
                     </div>
                     <ButtonLink href={`/riders/${rider.slug}`} variant="secondary">
-                      Open
+                      <Tx text={"Open"} />
                     </ButtonLink>
                   </div>
                 </Card>
@@ -305,7 +311,7 @@ export default async function ManufacturerProfilePage({
                   <div className="absolute inset-0 bg-[linear-gradient(135deg,hsl(0_0%_5%),hsl(220_10%_12%)_46%,hsl(24_92%_18%))]" />
                   <div className="absolute inset-x-0 bottom-0 p-5">
                     <p className="text-xs uppercase tracking-[0.2em] text-white/[0.46]">
-                      Motorcycle preview
+                      <Tx text={"Motorcycle preview"} />
                     </p>
                     <h3 className="mt-2 text-2xl font-semibold">
                       {manufacturer.name} {motorcycle.model}
@@ -313,9 +319,19 @@ export default async function ManufacturerProfilePage({
                   </div>
                 </div>
                 <div className="grid gap-3 p-5 text-sm text-white/[0.66]">
-                  <p>Year: {formatOptional(motorcycle.year)}</p>
-                  <p>Engine: {formatOptional(motorcycle.engineCc)} cc</p>
-                  <p>Current riders: {motorcycle.currentRiders.length}</p>
+                  <p>
+                    <Tx text={"Year: "} />
+                    <Tx text={formatOptional(motorcycle.year)} />
+                  </p>
+                  <p>
+                    <Tx text={"Engine: "} />
+                    <Tx text={formatOptional(motorcycle.engineCc)} />
+                    <Tx text={" cc"} />
+                  </p>
+                  <p>
+                    <Tx text={"Current riders: "} />
+                    {motorcycle.currentRiders.length}
+                  </p>
                 </div>
               </Card>
             ))}
@@ -337,20 +353,30 @@ export default async function ManufacturerProfilePage({
                   <div>
                     <p className="text-2xl font-black">{row.year}</p>
                     <p className="text-sm text-foreground/[0.56]">
-                      {row.riders} rider{row.riders === 1 ? "" : "s"}
+                      {row.riders}
+                      <Tx text={" rider"} />
+                      <Tx text={row.riders === 1 ? "" : "s"} />
                     </p>
                   </div>
                   <div>
                     <h3 className="font-semibold">
-                      {row.championships} championship marker
-                      {row.championships === 1 ? "" : "s"}
+                      {row.championships}
+                      <Tx text={" championship marker"} />
+                      <Tx text={row.championships === 1 ? "" : "s"} />
                     </h3>
                     <p className="mt-1 text-sm text-foreground/[0.58]">
-                      {row.wins} wins • {row.podiums} podiums • {row.eventVictories} event
-                      victories
+                      {row.wins}
+                      <Tx text={" wins • "} />
+                      {row.podiums}
+                      <Tx text={" podiums • "} />
+                      {row.eventVictories}
+                      <Tx text={" event victories"} />
                     </p>
                   </div>
-                  <div className="font-mono text-sm">{row.points} pts</div>
+                  <div className="font-mono text-sm">
+                    {row.points}
+                    <Tx text={" pts"} />
+                  </div>
                 </div>
               </Card>
             ))}
@@ -371,7 +397,7 @@ export default async function ManufacturerProfilePage({
                     {["Event", "Date", "Rider", "Motorcycle", "Position", "Points"].map(
                       (heading) => (
                         <th key={heading} className="px-5 py-4 font-semibold">
-                          {heading}
+                          <Tx text={heading} />
                         </th>
                       ),
                     )}
@@ -382,17 +408,19 @@ export default async function ManufacturerProfilePage({
                     <tr key={result.id} className="border-t border-border">
                       <td className="px-5 py-4 font-semibold">{result.event.name}</td>
                       <td className="px-5 py-4 text-foreground/[0.62]">
-                        {formatDate(result.event.startDate)}
+                        <Tx text={formatDate(result.event.startDate)} />
                       </td>
                       <td className="px-5 py-4">
                         {result.rider.firstName} {result.rider.lastName}
                       </td>
-                      <td className="px-5 py-4">{result.motorcycle?.model ?? "TBC"}</td>
+                      <td className="px-5 py-4">
+                        <Tx text={result.motorcycle?.model ?? "TBC"} />
+                      </td>
                       <td className="px-5 py-4 text-accent">
-                        {formatOptional(result.overallPosition)}
+                        <Tx text={formatOptional(result.overallPosition)} />
                       </td>
                       <td className="px-5 py-4 font-mono">
-                        {formatOptional(result.points)}
+                        <Tx text={formatOptional(result.points)} />
                       </td>
                     </tr>
                   ))}
@@ -416,9 +444,11 @@ export default async function ManufacturerProfilePage({
                 <div className="grid gap-4 md:grid-cols-[110px_1fr] md:items-start">
                   <p className="text-2xl font-black text-accent">{item.year}</p>
                   <div>
-                    <h3 className="text-lg font-semibold">{item.title}</h3>
+                    <h3 className="text-lg font-semibold">
+                      <Tx text={item.title} />
+                    </h3>
                     <p className="mt-2 text-sm leading-6 text-foreground/[0.64]">
-                      {item.description}
+                      <Tx text={item.description} />
                     </p>
                   </div>
                 </div>
@@ -453,7 +483,7 @@ export default async function ManufacturerProfilePage({
 
       <Container className="py-12">
         <ButtonLink href="/manufacturers" variant="secondary">
-          Back to Manufacturers
+          <Tx text={"Back to Manufacturers"} />
         </ButtonLink>
       </Container>
     </main>
@@ -472,8 +502,12 @@ function InfoCard({
   return (
     <Card className="p-5">
       <Icon className="h-5 w-5 text-accent" aria-hidden="true" />
-      <p className="mt-5 text-sm text-foreground/[0.56]">{label}</p>
-      <p className="mt-1 font-semibold">{value}</p>
+      <p className="mt-5 text-sm text-foreground/[0.56]">
+        <Tx text={label} />
+      </p>
+      <p className="mt-1 font-semibold">
+        <Tx text={value} />
+      </p>
     </Card>
   );
 }
@@ -491,9 +525,11 @@ function SummaryCard({
     <Card className="p-5">
       <Icon className="h-5 w-5 text-accent" aria-hidden="true" />
       <p className="mt-6 text-xs uppercase tracking-[0.16em] text-foreground/[0.48]">
-        {label}
+        <Tx text={label} />
       </p>
-      <p className="mt-2 text-2xl font-black">{value}</p>
+      <p className="mt-2 text-2xl font-black">
+        <Tx text={value} />
+      </p>
     </Card>
   );
 }

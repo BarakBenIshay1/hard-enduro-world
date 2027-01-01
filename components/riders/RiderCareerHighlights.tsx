@@ -1,3 +1,4 @@
+import { Tx } from "@/components/i18n/language-provider";
 import { Medal, Trophy } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { SectionTitle } from "@/components/ui/section-title";
@@ -29,14 +30,16 @@ export function RiderCareerHighlights({
                 <Medal className="h-5 w-5 text-accent" aria-hidden="true" />
               )}
               <p className="mt-5 text-xs font-semibold uppercase tracking-[0.16em] text-foreground/[0.48]">
-                {highlight.label}
+                <Tx text={highlight.label} />
               </p>
-              <p className="mt-2 font-semibold">{highlight.value}</p>
+              <p className="mt-2 font-semibold">
+                <Tx text={highlight.value} />
+              </p>
             </Card>
           ))
         ) : (
           <Card className="p-4 text-sm font-semibold text-foreground/[0.62] md:col-span-3">
-            Verified data coming soon.
+            <Tx text={"Verified data coming soon."} />
           </Card>
         )}
       </div>

@@ -1,3 +1,4 @@
+import { Tx, LocalizedElement } from "@/components/i18n/language-provider";
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -36,9 +37,10 @@ export default async function SearchPage({
           className="flex flex-wrap gap-3"
         >
           <label htmlFor="archive-search" className="sr-only">
-            Search archive
+            <Tx text={"Search archive"} />
           </label>
-          <input
+          <LocalizedElement
+            as="input"
             id="archive-search"
             name="q"
             type="search"
@@ -50,7 +52,8 @@ export default async function SearchPage({
             className="min-w-0 flex-1 rounded-md border border-border bg-surface-muted px-4 py-3 text-foreground focus:outline-accent"
           />
           <Button type="submit">
-            <Search className="mr-2 h-4 w-4" /> Search
+            <Search className="mr-2 h-4 w-4" />
+            <Tx text={" Search"} />
           </Button>
         </form>
         {query.length < 2 ? (
@@ -64,19 +67,26 @@ export default async function SearchPage({
             description="Try a different term or a shorter name."
           />
         ) : (
-          <section aria-label="Search results" className="grid gap-3">
+          <LocalizedElement
+            as="section"
+            aria-label="Search results"
+            className="grid gap-3"
+          >
             <p className="text-sm text-foreground/60">
-              {hits.length} matching entries (up to 12 per category)
+              {hits.length}
+              <Tx text={" matching entries (up to 12 per category)"} />
             </p>
             {hits.map((hit) => (
               <Link key={hit.href} href={hit.href} className="group">
                 <Card className="flex items-center justify-between gap-3 p-4 transition group-hover:border-accent">
-                  <h2 className="font-semibold group-hover:text-accent">{hit.label}</h2>
+                  <h2 className="font-semibold group-hover:text-accent">
+                    <Tx text={hit.label} />
+                  </h2>
                   <span className="text-sm text-foreground/60">{hit.type}</span>
                 </Card>
               </Link>
             ))}
-          </section>
+          </LocalizedElement>
         )}
       </Container>
     </main>

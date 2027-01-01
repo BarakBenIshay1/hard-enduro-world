@@ -1,3 +1,4 @@
+import { Tx, LocalizedElement } from "@/components/i18n/language-provider";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { SectionTitle } from "@/components/ui/section-title";
@@ -32,7 +33,12 @@ export function ParticipantsPanel({
         title="Riders, manufacturers, teams, and motorcycles"
         description="Grouped into compact tab-style panels instead of separate long sections."
       />
-      <div className="mt-8 flex flex-wrap gap-2" role="tablist" aria-label="Participants">
+      <LocalizedElement
+        as="div"
+        className="mt-8 flex flex-wrap gap-2"
+        role="tablist"
+        aria-label="Participants"
+      >
         {["Riders", "Manufacturers", "Teams", "Motorcycles"].map((label) => (
           <a
             key={label}
@@ -40,10 +46,10 @@ export function ParticipantsPanel({
             className="rounded-md border border-border bg-card px-3 py-2 text-xs font-semibold uppercase tracking-[0.14em] transition hover:border-accent hover:text-accent"
             role="tab"
           >
-            {label}
+            <Tx text={label} />
           </a>
         ))}
-      </div>
+      </LocalizedElement>
       <div className="mt-6 grid gap-4">
         <DashboardPanel id="participants-riders" title="Riders">
           {riderCards.length > 0 ? (
@@ -52,7 +58,9 @@ export function ParticipantsPanel({
                 <Link key={rider.slug} href={`/riders/${rider.slug}`}>
                   <Card className="h-full p-4">
                     <h3 className="font-black">{rider.name}</h3>
-                    <p className="mt-1 text-sm text-foreground/[0.58]">{rider.country}</p>
+                    <p className="mt-1 text-sm text-foreground/[0.58]">
+                      <Tx text={rider.country} />
+                    </p>
                     <div className="mt-3 grid gap-2">
                       <DetailRow label="Team" value={rider.team} compact />
                       <DetailRow

@@ -1,3 +1,4 @@
+import { Tx } from "@/components/i18n/language-provider";
 import { Card } from "@/components/ui/card";
 import { SectionTitle } from "@/components/ui/section-title";
 import type { VerifiedEventFact } from "@/data/verified/types";
@@ -20,7 +21,9 @@ export function TimelinePanel({
       />
       <div className="mt-6 grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
         <Card className="p-5">
-          <h3 className="text-xl font-black">Official milestones</h3>
+          <h3 className="text-xl font-black">
+            <Tx text={"Official milestones"} />
+          </h3>
           <div className="mt-4 grid gap-2">
             {verifiedFact.eventTimeline?.map((item) => (
               <CompactTimelineItem key={item.label} item={item} />
@@ -28,7 +31,9 @@ export function TimelinePanel({
           </div>
         </Card>
         <Card className="p-5">
-          <h3 className="text-xl font-black">Stage control</h3>
+          <h3 className="text-xl font-black">
+            <Tx text={"Stage control"} />
+          </h3>
           <div className="mt-4 grid gap-2">
             {stageCards.map((stage) => (
               <div
@@ -37,7 +42,8 @@ export function TimelinePanel({
               >
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">
-                    Stage {stage.order} / {stage.type}
+                    <Tx text={"Stage "} />
+                    {stage.order} / {stage.type}
                   </p>
                   <h4 className="mt-1 font-black">{stage.name}</h4>
                 </div>

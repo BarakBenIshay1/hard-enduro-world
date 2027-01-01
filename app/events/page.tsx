@@ -1,3 +1,4 @@
+import { Tx } from "@/components/i18n/language-provider";
 import { AnnouncedCalendar } from "@/components/events/announced-calendar";
 import { getUnlistedAnnouncedRounds } from "@/lib/announced-calendar";
 import { EventsBrowser, type EventCardData } from "@/components/events/events-browser";
@@ -62,7 +63,9 @@ export default async function EventsPage() {
         {!events.some((event) => event.slug === "red-bull-romaniacs-2027") &&
           new Date() < new Date("2027-08-01T00:00:00Z") && (
             <section className="grid gap-4">
-              <h2 className="text-2xl font-black">Independent event announcement</h2>
+              <h2 className="text-2xl font-black">
+                <Tx text={"Independent event announcement"} />
+              </h2>
               <Card className="overflow-hidden lg:max-w-2xl">
                 <EventCover
                   cover={
@@ -77,11 +80,14 @@ export default async function EventsPage() {
                 />
                 <div className="grid gap-3 p-5">
                   <p className="text-sm text-foreground/70">
-                    Edition 24 · Confirmed by the race organizer. Listed separately from
-                    the FIM championship calendar.
+                    <Tx
+                      text={
+                        "Edition 24 · Confirmed by the race organizer. Listed separately from the FIM championship calendar."
+                      }
+                    />
                   </p>
                   <ButtonLink href="https://www.redbullromaniacs.com/">
-                    Official race website
+                    <Tx text={"Official race website"} />
                   </ButtonLink>
                 </div>
               </Card>

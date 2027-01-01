@@ -1,5 +1,6 @@
 "use client";
 
+import { Tx, LocalizedElement } from "@/components/i18n/language-provider";
 import { useMemo, useState } from "react";
 import { ArrowRight, Bike, Gauge, Medal, Search, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -103,13 +104,16 @@ export function MotorcyclesBrowser({ motorcycles }: MotorcyclesBrowserProps) {
       <Card className="p-4">
         <div className="grid gap-3 lg:grid-cols-[1.4fr_repeat(5,1fr)]">
           <label className="grid gap-2 text-sm">
-            <span className="font-semibold text-foreground/[0.64]">Search</span>
+            <span className="font-semibold text-foreground/[0.64]">
+              <Tx text={"Search"} />
+            </span>
             <span className="relative">
               <Search
                 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/[0.42]"
                 aria-hidden="true"
               />
-              <input
+              <LocalizedElement
+                as="input"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search motorcycle"
@@ -170,8 +174,8 @@ function MotorcycleCard({ motorcycle }: { motorcycle: MotorcycleCardData }) {
     <Card className="overflow-hidden">
       <div className="relative min-h-64 bg-black">
         {motorcycle.heroImage ? (
-          // eslint-disable-next-line @next/next/no-img-element -- CMS media uses approved Supabase Storage URLs.
-          <img
+          <LocalizedElement
+            as="img"
             src={motorcycle.heroImage}
             alt={`${motorcycle.manufacturer} ${motorcycle.model}`}
             className="absolute inset-0 h-full w-full object-cover"
@@ -181,14 +185,16 @@ function MotorcycleCard({ motorcycle }: { motorcycle: MotorcycleCardData }) {
             <div className="absolute inset-0 bg-[linear-gradient(135deg,hsl(0_0%_4%),hsl(220_10%_12%)_44%,hsl(22_88%_18%))]" />
             <div className="absolute left-5 top-5 flex h-16 w-16 items-center justify-center rounded-md border border-white/[0.16] bg-white/[0.08] text-white backdrop-blur">
               <Bike className="h-7 w-7 text-accent" aria-hidden="true" />
-              <span className="sr-only">Motorcycle image placeholder</span>
+              <span className="sr-only">
+                <Tx text={"Motorcycle image placeholder"} />
+              </span>
             </div>
           </>
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/62 to-transparent p-5 text-white">
           <Badge className="border-white/[0.16] bg-white/10 text-white">
-            {motorcycle.status}
+            <Tx text={motorcycle.status} />
           </Badge>
           <h2 className="mt-4 text-2xl font-semibold">
             {motorcycle.manufacturer} {motorcycle.model}
@@ -205,8 +211,10 @@ function MotorcycleCard({ motorcycle }: { motorcycle: MotorcycleCardData }) {
           </span>
           <span className="inline-flex items-center gap-2">
             <Users className="h-4 w-4 text-accent" />
-            {motorcycle.ridersUsingIt} rider
-            {motorcycle.ridersUsingIt === 1 ? "" : "s"} using it
+            {motorcycle.ridersUsingIt}
+            <Tx text={" rider"} />
+            <Tx text={motorcycle.ridersUsingIt === 1 ? "" : "s"} />
+            <Tx text={" using it"} />
           </span>
         </div>
 
@@ -217,7 +225,8 @@ function MotorcycleCard({ motorcycle }: { motorcycle: MotorcycleCardData }) {
         </div>
 
         <ButtonLink href={`/motorcycles/${motorcycle.slug}`} className="w-full">
-          Explore Motorcycle <ArrowRight className="ml-2 h-4 w-4" />
+          <Tx text={"Explore Motorcycle "} />
+          <ArrowRight className="ml-2 h-4 w-4" />
         </ButtonLink>
       </div>
     </Card>
@@ -228,9 +237,11 @@ function MiniStat({ label, value }: { label: string; value: number }) {
   return (
     <div className="rounded-md border border-border bg-surface-muted p-3">
       <Medal className="h-4 w-4 text-accent" aria-hidden="true" />
-      <p className="mt-3 text-xl font-black">{value}</p>
+      <p className="mt-3 text-xl font-black">
+        <Tx text={value} />
+      </p>
       <p className="text-[0.68rem] uppercase tracking-[0.16em] text-foreground/[0.48]">
-        {label}
+        <Tx text={label} />
       </p>
     </div>
   );
@@ -251,7 +262,9 @@ function FilterSelect({
 }) {
   return (
     <label className="grid gap-2 text-sm">
-      <span className="font-semibold text-foreground/[0.64]">{label}</span>
+      <span className="font-semibold text-foreground/[0.64]">
+        <Tx text={label} />
+      </span>
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
@@ -260,10 +273,12 @@ function FilterSelect({
           "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
         )}
       >
-        <option value="all">All</option>
+        <option value="all">
+          <Tx text={"All"} />
+        </option>
         {options.map((option) => (
           <option key={option} value={option}>
-            {labels?.[option] ?? option}
+            <Tx text={labels?.[option] ?? option} />
           </option>
         ))}
       </select>

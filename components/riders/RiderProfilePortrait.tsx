@@ -1,5 +1,6 @@
 "use client";
 
+import { Tx, LocalizedElement } from "@/components/i18n/language-provider";
 import { useState } from "react";
 import {
   compactRiderPhotoCredit,
@@ -48,8 +49,8 @@ export function RiderProfilePortrait({
         }
       >
         {safeUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element -- Licensed images have individual source attribution.
-          <img
+          <LocalizedElement
+            as="img"
             src={safeUrl}
             alt={imageAlt}
             className="h-full w-full object-contain"
@@ -71,7 +72,9 @@ export function RiderProfilePortrait({
               {initials}
             </div>
             <span className="text-xs text-white/65">
-              {candidates.length ? "Photo could not load" : "Portrait pending"}
+              <Tx
+                text={candidates.length ? "Photo could not load" : "Portrait pending"}
+              />
             </span>
           </div>
         )}
@@ -79,7 +82,8 @@ export function RiderProfilePortrait({
       {(credit ||
         (isRaceFallback && safeUrl) ||
         (isRaceFallback && (officialPortraitUrl || variant === "profile"))) && (
-        <figcaption
+        <LocalizedElement
+          as="figcaption"
           className="flex flex-wrap items-center gap-x-1.5 gap-y-1 px-3 py-2 text-[11px] leading-snug text-white/70"
           title={licensedPhoto?.credit}
         >
@@ -102,17 +106,23 @@ export function RiderProfilePortrait({
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    {credit.licenseLabel}
+                    <Tx text={credit.licenseLabel} />
                   </a>
                 </>
               )}
-              {credit.changes && <>· {credit.changes}</>}
+              {credit.changes && (
+                <>
+                  · <Tx text={credit.changes} />
+                </>
+              )}
             </>
           )}
           {isRaceFallback && safeUrl && (
             <span className="w-full">
-              {licensedPhoto?.kind === "closeup" ? "Rider close-up" : "Race photo"} ·
-              Portrait pending
+              <Tx
+                text={licensedPhoto?.kind === "closeup" ? "Rider close-up" : "Race photo"}
+              />
+              <Tx text={" · Portrait pending"} />
             </span>
           )}
           {isRaceFallback && (officialPortraitUrl || variant === "profile") && (
@@ -122,10 +132,10 @@ export function RiderProfilePortrait({
               target="_blank"
               rel="noopener noreferrer"
             >
-              {officialPortraitUrl ? "Official portrait" : "Find a portrait"}
+              <Tx text={officialPortraitUrl ? "Official portrait" : "Find a portrait"} />
             </a>
           )}
-        </figcaption>
+        </LocalizedElement>
       )}
     </figure>
   );

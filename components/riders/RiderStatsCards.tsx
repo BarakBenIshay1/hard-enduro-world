@@ -1,3 +1,4 @@
+import { Tx } from "@/components/i18n/language-provider";
 import { Activity, Flag, Medal, ShieldAlert, Trophy } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { SectionTitle } from "@/components/ui/section-title";
@@ -22,13 +23,15 @@ export function RiderStatsCards({ stats }: { stats: RiderStat[] }) {
           <Card key={stat.label} className="p-4">
             <StatIcon label={stat.label} />
             <p className="mt-5 text-xs font-semibold uppercase tracking-[0.16em] text-foreground/[0.48]">
-              {stat.label}
+              <Tx text={stat.label} />
             </p>
             {stat.value > 0 ? (
-              <p className="mt-2 text-2xl font-black">{stat.value}</p>
+              <p className="mt-2 text-2xl font-black">
+                <Tx text={stat.value} />
+              </p>
             ) : (
               <p className="mt-2 text-xs font-semibold leading-5 text-foreground/[0.58]">
-                Coming soon
+                <Tx text={"Coming soon"} />
               </p>
             )}
           </Card>
@@ -36,7 +39,7 @@ export function RiderStatsCards({ stats }: { stats: RiderStat[] }) {
       </div>
       {!hasVerifiedStats ? (
         <p className="mt-4 rounded-md border border-border bg-surface-muted px-4 py-3 text-sm font-semibold text-foreground/[0.62]">
-          Verified data coming soon.
+          <Tx text={"Verified data coming soon."} />
         </p>
       ) : null}
     </section>

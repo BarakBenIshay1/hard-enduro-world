@@ -1,3 +1,4 @@
+import { Tx } from "@/components/i18n/language-provider";
 import Link from "next/link";
 import { Bike, CalendarDays, Hash, Shield, Trophy, Users } from "lucide-react";
 import { Card } from "@/components/ui/card";
@@ -22,17 +23,19 @@ export function RiderCurrentSetup({ items }: { items: RiderSetupItem[] }) {
           <Card key={item.label} className="p-5">
             <SetupIcon label={item.label} />
             <p className="mt-5 text-xs font-semibold uppercase tracking-[0.16em] text-foreground/[0.48]">
-              {item.label}
+              <Tx text={item.label} />
             </p>
             {item.href ? (
               <Link
                 href={item.href}
                 className="mt-1 block font-semibold transition hover:text-accent"
               >
-                {item.value}
+                <Tx text={item.value} />
               </Link>
             ) : (
-              <p className="mt-1 font-semibold">{item.value}</p>
+              <p className="mt-1 font-semibold">
+                <Tx text={item.value} />
+              </p>
             )}
           </Card>
         ))}

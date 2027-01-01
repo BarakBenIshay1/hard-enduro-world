@@ -1,3 +1,4 @@
+import { Tx } from "@/components/i18n/language-provider";
 import { formatOptional } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
@@ -15,7 +16,7 @@ export function PositionBadge({ position }: PositionBadgeProps) {
         position === 3 && "border-accent/34 bg-accent/12 text-accent",
       )}
     >
-      {formatOptional(position)}
+      <Tx text={formatOptional(position)} />
     </span>
   );
 }

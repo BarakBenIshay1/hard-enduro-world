@@ -1,3 +1,4 @@
+import { Tx } from "@/components/i18n/language-provider";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -98,9 +99,11 @@ export default async function VideosPage() {
   return (
     <main className="min-h-screen bg-surface text-foreground">
       <Container className="pt-10">
-        <h1 className="text-3xl font-black">Hard Enduro channels</h1>
+        <h1 className="text-3xl font-black">
+          <Tx text={"Hard Enduro channels"} />
+        </h1>
         <p className="mt-2 text-sm text-foreground/70">
-          Watch directly on the official creators’ YouTube channels.
+          <Tx text={"Watch directly on the official creators’ YouTube channels."} />
         </p>
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
           {[
@@ -119,7 +122,7 @@ export default async function VideosPage() {
             >
               {channel.name}{" "}
               <span className="block text-sm font-normal text-accent">
-                Open channel on YouTube
+                <Tx text={"Open channel on YouTube"} />
               </span>
             </a>
           ))}
@@ -131,10 +134,10 @@ export default async function VideosPage() {
             target="_blank"
             rel="noreferrer"
           >
-            Official recap source
+            <Tx text={"Official recap source"} />
           </a>
           <Link href="/gallery" className="text-accent underline">
-            Licensed race photos
+            <Tx text={"Licensed race photos"} />
           </Link>
         </div>
       </Container>

@@ -1,3 +1,4 @@
+import { Tx } from "@/components/i18n/language-provider";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Card } from "@/components/ui/card";
@@ -19,7 +20,7 @@ export function RiderRelatedLinks({ links }: { links: RiderRelatedLink[] }) {
           description="Team, manufacturer, motorcycle, and event links connected to this rider."
         />
         <Card className="mt-6 p-4 text-sm font-semibold text-foreground/[0.62]">
-          Verified data coming soon.
+          <Tx text={"Verified data coming soon."} />
         </Card>
       </section>
     );
@@ -43,7 +44,9 @@ export function RiderRelatedLinks({ links }: { links: RiderRelatedLink[] }) {
               {link.type}
             </p>
             <div className="mt-2 flex items-center justify-between gap-3">
-              <span className="font-semibold">{link.label}</span>
+              <span className="font-semibold">
+                <Tx text={link.label} />
+              </span>
               <ArrowRight
                 className="h-4 w-4 text-accent transition group-hover:translate-x-0.5"
                 aria-hidden="true"

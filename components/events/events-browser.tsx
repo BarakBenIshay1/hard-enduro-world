@@ -1,5 +1,6 @@
 "use client";
 
+import { Tx } from "@/components/i18n/language-provider";
 import { useMemo, useState } from "react";
 import { ArrowRight, CalendarDays, Flag, Mountain, Trophy } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
@@ -135,7 +136,7 @@ function EventCard({ event }: { event: EventCardData }) {
         <div className="grid gap-3 text-sm text-foreground/[0.68] sm:grid-cols-2">
           <span className="inline-flex items-center gap-2">
             <Flag className="h-4 w-4 text-accent" />
-            {event.country}
+            <Tx text={event.country} />
           </span>
           {event.elevation ? (
             <span className="inline-flex items-center gap-2">
@@ -145,11 +146,11 @@ function EventCard({ event }: { event: EventCardData }) {
           ) : null}
           <span className="inline-flex items-center gap-2">
             <Trophy className="h-4 w-4 text-accent" />
-            {event.winner ? `Winner: ${event.winner}` : "Winner pending"}
+            <Tx text={event.winner ? `Winner: ${event.winner}` : "Winner pending"} />
           </span>
           <span className="inline-flex items-center gap-2">
             <CalendarDays className="h-4 w-4 text-accent" />
-            {event.dateLabel}
+            <Tx text={event.dateLabel} />
           </span>
         </div>
 
@@ -160,7 +161,8 @@ function EventCard({ event }: { event: EventCardData }) {
         </div>
 
         <ButtonLink href={`/events/${event.slug}`} className="w-full">
-          Explore Event <ArrowRight className="ml-2 h-4 w-4" />
+          <Tx text={"Explore Event "} />
+          <ArrowRight className="ml-2 h-4 w-4" />
         </ButtonLink>
       </div>
     </Card>
@@ -170,9 +172,11 @@ function EventCard({ event }: { event: EventCardData }) {
 function MiniStat({ label, value }: { label: string; value: number }) {
   return (
     <div className="rounded-md border border-border bg-surface-muted p-3">
-      <p className="text-lg font-black">{value}</p>
+      <p className="text-lg font-black">
+        <Tx text={value} />
+      </p>
       <p className="text-xs uppercase tracking-[0.16em] text-foreground/[0.48]">
-        {label}
+        <Tx text={label} />
       </p>
     </div>
   );
@@ -193,7 +197,9 @@ function FilterSelect({
 }) {
   return (
     <label className="grid gap-2 text-sm">
-      <span className="font-semibold text-foreground/[0.64]">{label}</span>
+      <span className="font-semibold text-foreground/[0.64]">
+        <Tx text={label} />
+      </span>
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
@@ -202,10 +208,12 @@ function FilterSelect({
           "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
         )}
       >
-        <option value="all">All</option>
+        <option value="all">
+          <Tx text={"All"} />
+        </option>
         {options.map((option) => (
           <option key={option} value={option}>
-            {labels?.[option] ?? option}
+            <Tx text={labels?.[option] ?? option} />
           </option>
         ))}
       </select>

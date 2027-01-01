@@ -1,5 +1,6 @@
 "use client";
 
+import { Tx, LocalizedElement } from "@/components/i18n/language-provider";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowDownUp, Search } from "lucide-react";
@@ -102,13 +103,16 @@ export function StandingsTable({ rows, seasons }: StandingsTableProps) {
             options={classes}
           />
           <label className="grid gap-2 text-sm">
-            <span className="font-semibold text-foreground/[0.64]">Search</span>
+            <span className="font-semibold text-foreground/[0.64]">
+              <Tx text={"Search"} />
+            </span>
             <span className="relative">
               <Search
                 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/[0.42]"
                 aria-hidden="true"
               />
-              <input
+              <LocalizedElement
+                as="input"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search rider"
@@ -174,7 +178,7 @@ export function StandingsTable({ rows, seasons }: StandingsTableProps) {
                       onClick={() => updateSortFromHeading(heading, setSort)}
                       className="inline-flex items-center gap-2 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
                     >
-                      {heading}
+                      <Tx text={heading} />
                       {["Position", "Points", "Wins", "Podiums", "DNFs"].includes(
                         heading,
                       ) ? (
@@ -200,7 +204,7 @@ export function StandingsTable({ rows, seasons }: StandingsTableProps) {
                     </Link>
                   </td>
                   <td className="px-5 py-4">
-                    {row.country}{" "}
+                    <Tx text={row.country} />{" "}
                     <span className="text-foreground/[0.42]">({row.countryCode})</span>
                   </td>
                   <td className="px-5 py-4 text-foreground/[0.66]">{row.team}</td>
@@ -253,7 +257,9 @@ function FilterSelect({
 }) {
   return (
     <label className="grid gap-2 text-sm">
-      <span className="font-semibold text-foreground/[0.64]">{label}</span>
+      <span className="font-semibold text-foreground/[0.64]">
+        <Tx text={label} />
+      </span>
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
@@ -262,10 +268,12 @@ function FilterSelect({
           "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
         )}
       >
-        <option value="all">All</option>
+        <option value="all">
+          <Tx text={"All"} />
+        </option>
         {options.map((option) => (
           <option key={option} value={option}>
-            {labels?.[option] ?? option}
+            <Tx text={labels?.[option] ?? option} />
           </option>
         ))}
       </select>

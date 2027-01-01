@@ -1,3 +1,4 @@
+import { Tx } from "@/components/i18n/language-provider";
 import {
   officialStandingArchive,
   official2026VisibleStandings,
@@ -14,10 +15,15 @@ export function OfficialStandingsArchive({ year }: { year?: number }) {
   return (
     <section className="mt-8 grid gap-4">
       <div>
-        <h2 className="text-2xl font-black">Championship archive</h2>
+        <h2 className="text-2xl font-black">
+          <Tx text={"Championship archive"} />
+        </h2>
         <p className="mt-2 text-sm text-foreground/70">
-          Published source excerpts. These standings are separate from internally reviewed
-          calculation versions and do not represent complete classifications.
+          <Tx
+            text={
+              "Published source excerpts. These standings are separate from internally reviewed calculation versions and do not represent complete classifications."
+            }
+          />
         </p>
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
@@ -31,22 +37,27 @@ export function OfficialStandingsArchive({ year }: { year?: number }) {
                 target="_blank"
                 rel="noreferrer"
               >
-                {season.provisional ? "KTM race report" : "Championship archive"}
+                <Tx
+                  text={season.provisional ? "KTM race report" : "Championship archive"}
+                />
               </a>
             </div>
             {season.provisional && (
               <p className="mt-3 text-sm text-amber-400">
-                Reported after eight rounds by KTM. The{" "}
+                <Tx text={"Reported after eight rounds by KTM. The"} />{" "}
                 <a
                   className="underline"
                   href="https://fim-hardenduro.com/standings"
                   target="_blank"
                   rel="noreferrer"
                 >
-                  championship table
+                  <Tx text={"championship table"} />
                 </a>{" "}
-                shows only six round columns and has different totals. Neither table is
-                combined into a final publication.
+                <Tx
+                  text={
+                    "shows only six round columns and has different totals. Neither table is combined into a final publication."
+                  }
+                />
               </p>
             )}
             <div className="mt-4 overflow-x-auto">
@@ -55,7 +66,7 @@ export function OfficialStandingsArchive({ year }: { year?: number }) {
                   <tr>
                     {["Pos.", "Rider", "Nation", "Brand", "Pts"].map((label) => (
                       <th key={label} className="p-2">
-                        {label}
+                        <Tx text={label} />
                       </th>
                     ))}
                   </tr>
@@ -65,7 +76,9 @@ export function OfficialStandingsArchive({ year }: { year?: number }) {
                     <tr key={rider} className="border-t border-border">
                       <td className="p-2 font-bold text-accent">{index + 1}</td>
                       <td className="p-2 font-semibold">{rider}</td>
-                      <td className="p-2">{country}</td>
+                      <td className="p-2">
+                        <Tx text={country} />
+                      </td>
                       <td className="p-2">{brand}</td>
                       <td className="p-2 tabular-nums">{points}</td>
                     </tr>
@@ -78,20 +91,24 @@ export function OfficialStandingsArchive({ year }: { year?: number }) {
         {(year === undefined || year === 2026) && (
           <Card className="p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-xl font-bold">2026 confirmed champions</h3>
+              <h3 className="text-xl font-bold">
+                <Tx text={"2026 confirmed champions"} />
+              </h3>
               <a
                 className="text-sm text-accent underline"
                 href="https://fim-hardenduro.com/standings/history"
                 target="_blank"
                 rel="noreferrer"
               >
-                Official history
+                <Tx text={"Official history"} />
               </a>
             </div>
             <dl className="mt-4 divide-y divide-border">
               {official2026Champions.map(([category, rider, source]) => (
                 <div key={category} className="flex flex-wrap justify-between gap-2 py-3">
-                  <dt className="text-sm text-foreground/70">{category}</dt>
+                  <dt className="text-sm text-foreground/70">
+                    <Tx text={category} />
+                  </dt>
                   <dd>
                     <a
                       href={source}
@@ -105,18 +122,20 @@ export function OfficialStandingsArchive({ year }: { year?: number }) {
                 </div>
               ))}
             </dl>
-            <h4 className="mt-4 font-bold">Junior final title duel</h4>
+            <h4 className="mt-4 font-bold">
+              <Tx text={"Junior final title duel"} />
+            </h4>
             <p className="mt-2 text-sm text-foreground/70">
-              Final points explicitly reported by the{" "}
+              <Tx text={"Final points explicitly reported by the"} />{" "}
               <a
                 href={official2026JuniorFinal.source}
                 className="underline"
                 target="_blank"
                 rel="noreferrer"
               >
-                championship organizer
+                <Tx text={"championship organizer"} />
               </a>
-              ; not a complete ranking.
+              <Tx text={"; not a complete ranking."} />
             </p>
             <ol className="mt-2 divide-y divide-border">
               {official2026JuniorFinal.rows.map(([rider, points], i) => (
@@ -124,7 +143,10 @@ export function OfficialStandingsArchive({ year }: { year?: number }) {
                   <span>
                     {i + 1}. {rider}
                   </span>
-                  <strong>{points} pts</strong>
+                  <strong>
+                    {points}
+                    <Tx text={" pts"} />
+                  </strong>
                 </li>
               ))}
             </ol>
@@ -134,7 +156,7 @@ export function OfficialStandingsArchive({ year }: { year?: number }) {
           <Card className="p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-xl font-bold">
-                2026 organizer table · six visible rounds
+                <Tx text={"2026 organizer table · six visible rounds"} />
               </h3>
               <a
                 className="text-sm text-accent underline"
@@ -142,13 +164,15 @@ export function OfficialStandingsArchive({ year }: { year?: number }) {
                 target="_blank"
                 rel="noreferrer"
               >
-                Official source
+                <Tx text={"Official source"} />
               </a>
             </div>
             <p className="mt-3 text-sm text-foreground/70">
-              Checked {official2026VisibleStandings.checked}. Visible columns:{" "}
-              {official2026VisibleStandings.rounds.join(", ")}. Not the confirmed
-              eight-round totals.
+              <Tx text={"Checked "} />
+              {official2026VisibleStandings.checked}
+              <Tx text={". Visible columns:"} />{" "}
+              {official2026VisibleStandings.rounds.join(", ")}
+              <Tx text={". Not the confirmed eight-round totals."} />
             </p>
             <div className="mt-4 overflow-x-auto">
               <table className="w-full text-left text-sm">
@@ -156,7 +180,7 @@ export function OfficialStandingsArchive({ year }: { year?: number }) {
                   <tr>
                     {["Pos.", "Rider", "Nation", "Pts"].map((label) => (
                       <th className="p-2" key={label}>
-                        {label}
+                        <Tx text={label} />
                       </th>
                     ))}
                   </tr>
@@ -167,7 +191,9 @@ export function OfficialStandingsArchive({ year }: { year?: number }) {
                       <tr key={rider} className="border-t border-border">
                         <td className="p-2 font-bold text-accent">{i + 1}</td>
                         <td className="p-2 font-semibold">{rider}</td>
-                        <td className="p-2">{country}</td>
+                        <td className="p-2">
+                          <Tx text={country} />
+                        </td>
                         <td className="p-2 tabular-nums">{points}</td>
                       </tr>
                     ),

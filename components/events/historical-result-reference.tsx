@@ -1,3 +1,4 @@
+import { Tx } from "@/components/i18n/language-provider";
 import { officialCurrentResultLinks } from "@/data/verified/official-result-links";
 import { historicalClassifications } from "@/data/verified/fim-historical-results";
 import { Card } from "@/components/ui/card";
@@ -16,11 +17,17 @@ export function HistoricalResultReference({
     return (
       <Container className="py-8">
         <Card className="grid gap-2 p-5">
-          <h2 className="text-2xl font-black">Published race classification</h2>
+          <h2 className="text-2xl font-black">
+            <Tx text={"Published race classification"} />
+          </h2>
           <p className="text-sm text-foreground/70">
-            {imported
-              ? "Reviewed rows are shown on this page. Open the timing source for the complete classification and any subsequent corrections."
-              : "The external source has a race classification. Its internal import and review are still pending."}
+            <Tx
+              text={
+                imported
+                  ? "Reviewed rows are shown on this page. Open the timing source for the complete classification and any subsequent corrections."
+                  : "The external source has a race classification. Its internal import and review are still pending."
+              }
+            />
           </p>
           <a
             className="text-accent underline"
@@ -28,7 +35,7 @@ export function HistoricalResultReference({
             target="_blank"
             rel="noreferrer"
           >
-            {recent.label}
+            <Tx text={recent.label} />
           </a>
           {recent.timing && (
             <a
@@ -37,7 +44,7 @@ export function HistoricalResultReference({
               target="_blank"
               rel="noreferrer"
             >
-              Full timing system
+              <Tx text={"Full timing system"} />
             </a>
           )}
         </Card>
@@ -48,12 +55,17 @@ export function HistoricalResultReference({
     <Container className="py-8">
       <Card className="p-5">
         <h2 className="text-2xl font-black">
-          Official result excerpt{reference.className ? " · " + reference.className : ""}
+          <Tx text={"Official result excerpt"} />
+          {reference.className ? " · " + reference.className : ""}
         </h2>
         <p className="mt-2 text-sm text-foreground/70">
-          {imported
-            ? "Reviewed classification rows are shown on this page. The source is a partial excerpt, not the complete field; unreported finish status, points and times are not inferred."
-            : "The source reports these positions. This is a partial classification, not an approved full result set. Unresolved times and statuses are not guessed."}
+          <Tx
+            text={
+              imported
+                ? "Reviewed classification rows are shown on this page. The source is a partial excerpt, not the complete field; unreported finish status, points and times are not inferred."
+                : "The source reports these positions. This is a partial classification, not an approved full result set. Unresolved times and statuses are not guessed."
+            }
+          />
         </p>
         <a
           className="mt-3 inline-block text-sm text-accent underline"
@@ -61,7 +73,7 @@ export function HistoricalResultReference({
           target="_blank"
           rel="noreferrer"
         >
-          Read the original classification
+          <Tx text={"Read the original classification"} />
         </a>
         {!imported && (
           <div className="mt-4 overflow-x-auto">
@@ -70,7 +82,7 @@ export function HistoricalResultReference({
                 <tr>
                   {["Pos.", "Rider", "Brand", "Reported time", "Finish"].map((label) => (
                     <th className="p-2" key={label}>
-                      {label}
+                      <Tx text={label} />
                     </th>
                   ))}
                 </tr>
@@ -82,7 +94,9 @@ export function HistoricalResultReference({
                     <td className="p-2 font-semibold">{rider}</td>
                     <td className="p-2">{brand || "—"}</td>
                     <td className="p-2 tabular-nums">{time ?? "—"}</td>
-                    <td className="p-2">{finished ? "Finished" : "Not verified"}</td>
+                    <td className="p-2">
+                      <Tx text={finished ? "Finished" : "Not verified"} />
+                    </td>
                   </tr>
                 ))}
               </tbody>

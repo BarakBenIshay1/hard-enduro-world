@@ -1,3 +1,4 @@
+import { Tx } from "@/components/i18n/language-provider";
 import { Badge } from "@/components/ui/badge";
 import { Container } from "@/components/ui/container";
 import { cn } from "@/lib/cn";
@@ -36,13 +37,17 @@ export function PageHero({
           )}
         >
           <div className="max-w-4xl">
-            {eyebrow ? <Badge>{eyebrow}</Badge> : null}
+            {eyebrow ? (
+              <Badge>
+                <Tx text={eyebrow} />
+              </Badge>
+            ) : null}
             <h1 className="mt-5 text-4xl font-semibold tracking-tight sm:text-6xl lg:text-7xl">
-              {title}
+              <Tx text={title} />
             </h1>
             {description ? (
               <p className="mt-6 max-w-2xl text-lg leading-8 text-white/72">
-                {description}
+                <Tx text={description} />
               </p>
             ) : null}
             {children ? <div className="mt-8">{children}</div> : null}

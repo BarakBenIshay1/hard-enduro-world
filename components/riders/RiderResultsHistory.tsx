@@ -1,3 +1,4 @@
+import { Tx } from "@/components/i18n/language-provider";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { SectionTitle } from "@/components/ui/section-title";
@@ -30,7 +31,7 @@ export function RiderResultsHistory({ results }: { results: RiderResultRow[] }) 
                   {["Event", "Date", "Position", "Status", "Motorcycle", "Points"].map(
                     (heading) => (
                       <th key={heading} className="px-4 py-3 font-semibold">
-                        {heading}
+                        <Tx text={heading} />
                       </th>
                     ),
                   )}
@@ -47,11 +48,15 @@ export function RiderResultsHistory({ results }: { results: RiderResultRow[] }) 
                         {result.event}
                       </Link>
                     </td>
-                    <td className="px-4 py-4 text-foreground/[0.62]">{result.date}</td>
+                    <td className="px-4 py-4 text-foreground/[0.62]">
+                      <Tx text={result.date} />
+                    </td>
                     <td className="px-4 py-4 font-black text-accent">
                       {result.position}
                     </td>
-                    <td className="px-4 py-4">{result.status}</td>
+                    <td className="px-4 py-4">
+                      <Tx text={result.status} />
+                    </td>
                     <td className="px-4 py-4">{result.motorcycle}</td>
                     <td className="px-4 py-4 font-mono">{result.points}</td>
                   </tr>
@@ -61,7 +66,7 @@ export function RiderResultsHistory({ results }: { results: RiderResultRow[] }) 
           </div>
         ) : (
           <div className="p-4 text-sm font-semibold text-foreground/[0.62]">
-            Verified data coming soon.
+            <Tx text={"Verified data coming soon."} />
           </div>
         )}
       </Card>

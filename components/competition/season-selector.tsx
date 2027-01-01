@@ -1,3 +1,4 @@
+import { Tx } from "@/components/i18n/language-provider";
 import { cn } from "@/lib/cn";
 
 export type SeasonSelectorOption = {
@@ -20,7 +21,9 @@ export function SeasonSelector({
 }: SeasonSelectorProps) {
   return (
     <label className="grid gap-2 text-sm">
-      <span className="font-semibold text-foreground/[0.64]">{label}</span>
+      <span className="font-semibold text-foreground/[0.64]">
+        <Tx text={label} />
+      </span>
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
@@ -29,10 +32,12 @@ export function SeasonSelector({
           "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
         )}
       >
-        <option value="all">All</option>
+        <option value="all">
+          <Tx text={"All"} />
+        </option>
         {options.map((option) => (
           <option key={option.value} value={option.value}>
-            {option.label}
+            <Tx text={option.label} />
           </option>
         ))}
       </select>

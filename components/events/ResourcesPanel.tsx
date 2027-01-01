@@ -1,3 +1,4 @@
+import { Tx } from "@/components/i18n/language-provider";
 import { Card } from "@/components/ui/card";
 import { SectionTitle } from "@/components/ui/section-title";
 import type { VerifiedEventFact } from "@/data/verified/types";
@@ -24,7 +25,9 @@ export function ResourcesPanel({
       />
       <div className="mt-6 grid gap-4 lg:grid-cols-3">
         <Card className="p-5">
-          <h3 className="text-xl font-black">Official links</h3>
+          <h3 className="text-xl font-black">
+            <Tx text={"Official links"} />
+          </h3>
           <div className="mt-4 grid gap-2">
             {officialLinks.map((link) => (
               <ResourceRow
@@ -37,7 +40,9 @@ export function ResourcesPanel({
           </div>
         </Card>
         <Card className="p-5">
-          <h3 className="text-xl font-black">Media</h3>
+          <h3 className="text-xl font-black">
+            <Tx text={"Media"} />
+          </h3>
           <div className="mt-4 grid gap-2">
             <CompactMetricRow label="Gallery items" value={String(mediaStats.images)} />
             <CompactMetricRow label="Videos" value={String(mediaStats.videos)} />
@@ -48,7 +53,9 @@ export function ResourcesPanel({
           </div>
         </Card>
         <Card className="p-5">
-          <h3 className="text-xl font-black">Documents</h3>
+          <h3 className="text-xl font-black">
+            <Tx text={"Documents"} />
+          </h3>
           <div className="mt-4 grid gap-2">
             {verifiedFact.officialPdfPlaceholders?.map((item) => (
               <ResourceRow

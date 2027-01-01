@@ -319,9 +319,32 @@ export async function getEventDetail(slug: string) {
     },
   });
 
-  const coverMap = await getEventCoverMap([event.id]);
+  const [coverMap, galleryLinks] = await Promise.all([
+    getEventCoverMap([event.id]),
+    prisma.mediaEntityLink.findMany({
+      where: {
+        entityType: "EVENT",
+        entityId: event.id,
+        role: "GALLERY",
+        visibility: "PUBLIC",
+        archivedAt: null,
+        mediaItem: { is: { ...publicMediaItemWhere, type: "IMAGE" } },
+      },
+      orderBy: [{ displayOrder: "asc" }, { createdAt: "desc" }],
+      include: { mediaItem: true },
+    }),
+  ]);
+  const mediaItems = [
+    ...new Map(
+      [...event.mediaItems, ...galleryLinks.map((link) => link.mediaItem)].map((item) => [
+        item.id,
+        item,
+      ]),
+    ).values(),
+  ];
   return {
     ...sanitizePublicEventContent(event),
+    mediaItems,
     eventCover: chooseEventCover(
       coverMap.get(event.id) ?? [],
       event.season.year,

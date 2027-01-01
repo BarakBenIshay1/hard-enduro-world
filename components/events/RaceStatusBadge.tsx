@@ -1,3 +1,4 @@
+import { Tx } from "@/components/i18n/language-provider";
 import { CalendarDays, Flag, Radio } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/cn";
@@ -32,7 +33,7 @@ export function RaceStatusBadge({ raceStatus, className }: RaceStatusBadgeProps)
       )}
     >
       <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-      {raceStatus.label}
+      <Tx text={raceStatus.label} />
     </Badge>
   );
 }

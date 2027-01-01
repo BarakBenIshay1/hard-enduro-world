@@ -1,5 +1,6 @@
 "use client";
 
+import { Tx, LocalizedElement } from "@/components/i18n/language-provider";
 import { useMemo, useState } from "react";
 import { Bike, Factory, Flag, Search, Trophy, Users } from "lucide-react";
 import {
@@ -148,13 +149,16 @@ export function StatisticsExplorer({
             options={motorcycles}
           />
           <label className="grid gap-2 text-sm">
-            <span className="font-semibold text-foreground/[0.64]">Search</span>
+            <span className="font-semibold text-foreground/[0.64]">
+              <Tx text={"Search"} />
+            </span>
             <span className="relative">
               <Search
                 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/[0.42]"
                 aria-hidden="true"
               />
-              <input
+              <LocalizedElement
+                as="input"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Rider or event"
@@ -318,7 +322,9 @@ function FilterSelect({
 }) {
   return (
     <label className="grid gap-2 text-sm">
-      <span className="font-semibold text-foreground/[0.64]">{label}</span>
+      <span className="font-semibold text-foreground/[0.64]">
+        <Tx text={label} />
+      </span>
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
@@ -327,10 +333,12 @@ function FilterSelect({
           "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
         )}
       >
-        <option value="all">All</option>
+        <option value="all">
+          <Tx text={"All"} />
+        </option>
         {options.map((option) => (
           <option key={option} value={option}>
-            {option}
+            <Tx text={option} />
           </option>
         ))}
       </select>

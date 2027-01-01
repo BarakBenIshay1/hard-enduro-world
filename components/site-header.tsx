@@ -1,5 +1,11 @@
 "use client";
 
+import {
+  Tx,
+  LocalizedElement,
+  LocalizedLink,
+  useLanguage,
+} from "@/components/i18n/language-provider";
 import { AnimatePresence, motion } from "framer-motion";
 import { LockKeyhole, Menu, Search, ShieldCheck, X } from "lucide-react";
 import Link from "next/link";
@@ -7,6 +13,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { logout } from "@/app/logout/actions";
+import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { ButtonLink } from "@/components/ui/button";
@@ -26,6 +33,7 @@ export function SiteHeader({
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const pathname = usePathname();
+  const { t } = useLanguage();
 
   useEffect(() => {
     const onScroll = () => setIsScrolled(window.scrollY > 18);
@@ -71,7 +79,8 @@ export function SiteHeader({
           <Logo />
         </div>
 
-        <nav
+        <LocalizedElement
+          as="nav"
           aria-label="Primary navigation"
           className="hidden min-w-0 flex-1 items-center justify-center gap-0 lg:flex"
         >
@@ -83,43 +92,49 @@ export function SiteHeader({
               showLiveIndicator={hasLiveRace && item.href === "/future-events"}
             />
           ))}
-        </nav>
+        </LocalizedElement>
 
         <div className="hidden shrink-0 items-center gap-2 2xl:flex">
-          <Link
+          <LanguageSwitcher />
+          <LocalizedLink
             href="/search"
             aria-label="Search"
             className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-border bg-surface/70 text-current transition hover:border-accent hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <Search className="h-4 w-4" />
-          </Link>
+          </LocalizedLink>
           <ThemeToggle />
           <AdminShortcutMenu adminShortcut={adminShortcut} />
           <ButtonLink href="/future-events" className="h-10">
-            Race Live Center
+            <Tx text={"Race Live Center"} />
           </ButtonLink>
         </div>
 
         <div className="hidden shrink-0 items-center gap-2 lg:flex 2xl:hidden">
-          <Link
+          <LanguageSwitcher />
+          <LocalizedLink
             href="/search"
             aria-label="Search"
             className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-border bg-surface/70 hover:text-accent"
           >
             <Search className="h-4 w-4" />
-          </Link>
+          </LocalizedLink>
           <AdminShortcutMenu adminShortcut={adminShortcut} />
         </div>
 
-        <button
-          type="button"
-          onClick={() => setIsMobileOpen(true)}
-          aria-label="Open navigation menu"
-          aria-expanded={isMobileOpen}
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-border bg-surface/70 text-current lg:hidden"
-        >
-          <Menu className="h-5 w-5" />
-        </button>
+        <div className="flex shrink-0 items-center gap-2 lg:hidden">
+          <LanguageSwitcher />
+          <LocalizedElement
+            as="button"
+            type="button"
+            onClick={() => setIsMobileOpen(true)}
+            aria-label="Open navigation menu"
+            aria-expanded={isMobileOpen}
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-border bg-surface/70 text-current lg:hidden"
+          >
+            <Menu className="h-5 w-5" />
+          </LocalizedElement>
+        </div>
       </Container>
 
       {typeof document !== "undefined"
@@ -135,17 +150,21 @@ export function SiteHeader({
                 >
                   <div className="flex h-20 shrink-0 items-center justify-between border-b border-white/10 px-5">
                     <Logo />
-                    <button
-                      type="button"
-                      onClick={() => setIsMobileOpen(false)}
-                      aria-label="Close navigation menu"
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-white/15 bg-white/[0.04]"
-                    >
-                      <X className="h-5 w-5" />
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <LanguageSwitcher />
+                      <LocalizedElement
+                        as="button"
+                        type="button"
+                        onClick={() => setIsMobileOpen(false)}
+                        aria-label="Close navigation menu"
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-white/15 bg-white/[0.04]"
+                      >
+                        <X className="h-5 w-5" />
+                      </LocalizedElement>
+                    </div>
                   </div>
                   <motion.nav
-                    aria-label="Mobile navigation"
+                    aria-label={t("Mobile navigation")}
                     className="grid flex-1 content-start gap-1 overflow-y-auto overscroll-contain px-5 py-6"
                     initial="closed"
                     animate="open"
@@ -159,7 +178,8 @@ export function SiteHeader({
                       onClick={() => setIsMobileOpen(false)}
                       className="flex items-center gap-2 rounded-md border border-white/15 px-3 py-3 font-semibold"
                     >
-                      <Search className="h-4 w-4" /> Search archive
+                      <Search className="h-4 w-4" />
+                      <Tx text={" Search archive"} />
                     </Link>
                     {allNavigationItems.map((item) => (
                       <motion.div
@@ -180,7 +200,9 @@ export function SiteHeader({
                       </motion.div>
                     ))}
                     <div className="mt-5 grid grid-cols-[1fr_auto] gap-3">
-                      <ButtonLink href="/future-events">Race Live Center</ButtonLink>
+                      <ButtonLink href="/future-events">
+                        <Tx text={"Race Live Center"} />
+                      </ButtonLink>
                       <ThemeToggle />
                     </div>
                     <MobileAdminShortcut adminShortcut={adminShortcut} />
@@ -233,7 +255,8 @@ function AdminShortcutMenu({
 
   return (
     <div ref={menuRef} className="relative">
-      <button
+      <LocalizedElement
+        as="button"
         type="button"
         aria-label="Open admin menu"
         aria-haspopup="menu"
@@ -242,9 +265,11 @@ function AdminShortcutMenu({
         className="inline-flex h-10 items-center gap-2 rounded-md border border-border bg-surface/70 px-3 text-sm font-semibold text-current transition hover:border-accent hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         <ShieldCheck className="h-4 w-4 text-accent" aria-hidden="true" />
-        <span className="sr-only">Admin menu</span>
+        <span className="sr-only">
+          <Tx text={"Admin menu"} />
+        </span>
         <span aria-hidden="true">{adminShortcut.initials}</span>
-      </button>
+      </LocalizedElement>
 
       <AnimatePresence>
         {isOpen ? (
@@ -255,11 +280,11 @@ function AdminShortcutMenu({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.14 }}
-            className="absolute right-0 top-12 z-50 w-60 overflow-hidden rounded-md border border-border bg-surface text-foreground shadow-2xl shadow-black/30"
+            className="absolute end-0 top-12 z-50 w-60 overflow-hidden rounded-md border border-border bg-surface text-foreground shadow-2xl shadow-black/30"
           >
             <div className="border-b border-border px-4 py-3">
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">
-                Admin
+                <Tx text={"Admin"} />
               </p>
               <p className="mt-1 text-xs capitalize text-foreground/[0.58]">
                 {adminShortcut.role}
@@ -273,7 +298,7 @@ function AdminShortcutMenu({
                   href={item.href}
                   className="rounded-md px-3 py-2 text-sm font-semibold transition hover:bg-card hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
                 >
-                  {item.label}
+                  <Tx text={item.label} />
                 </a>
               ))}
               <form action={logout}>
@@ -283,7 +308,7 @@ function AdminShortcutMenu({
                   className="mt-1 inline-flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-semibold text-foreground/[0.72] transition hover:bg-card hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
                 >
                   <LockKeyhole className="h-4 w-4" aria-hidden="true" />
-                  Logout
+                  <Tx text={"Logout"} />
                 </button>
               </form>
             </div>
@@ -309,7 +334,7 @@ function MobileAdminShortcut({
         <div className="flex items-center gap-2">
           <ShieldCheck className="h-4 w-4 text-accent" aria-hidden="true" />
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">
-            Admin
+            <Tx text={"Admin"} />
           </p>
         </div>
         <span className="text-xs capitalize text-foreground/[0.58]">
@@ -323,7 +348,7 @@ function MobileAdminShortcut({
             href={item.href}
             className="rounded-md px-3 py-2 text-sm font-semibold transition hover:bg-surface-muted hover:text-accent"
           >
-            {item.label}
+            <Tx text={item.label} />
           </a>
         ))}
         <form action={logout}>
@@ -332,7 +357,7 @@ function MobileAdminShortcut({
             className="mt-1 inline-flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-semibold transition hover:bg-surface-muted hover:text-accent"
           >
             <LockKeyhole className="h-4 w-4" aria-hidden="true" />
-            Logout
+            <Tx text={"Logout"} />
           </button>
         </form>
       </div>

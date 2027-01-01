@@ -1,3 +1,4 @@
+import { Tx } from "@/components/i18n/language-provider";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LicensedPhotoGrid } from "@/components/media/licensed-photo-grid";
@@ -80,7 +81,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
                   index === 0 && "border-accent/70 bg-accent/12 text-accent",
                 )}
               >
-                {tab}
+                <Tx text={tab} />
               </Link>
             ))}
           </div>
@@ -98,7 +99,9 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
         (item) => item.type === "IMAGE" && item.creditText && item.sourcePageUrl,
       ) && (
         <Container className="py-10">
-          <h2 className="mb-5 text-2xl font-black">Licensed race photography</h2>
+          <h2 className="mb-5 text-2xl font-black">
+            <Tx text={"Licensed race photography"} />
+          </h2>
           <LicensedPhotoGrid items={event.mediaItems} />
         </Container>
       )}

@@ -1,3 +1,4 @@
+import { Tx } from "@/components/i18n/language-provider";
 import Link from "next/link";
 import { Clock, Trophy } from "lucide-react";
 import { Card } from "@/components/ui/card";
@@ -60,7 +61,9 @@ export function HistoryPanel({
         </div>
         <Card className="p-6">
           <Trophy className="h-5 w-5 text-accent" aria-hidden="true" />
-          <h3 className="mt-5 text-xl font-black">Event records preview</h3>
+          <h3 className="mt-5 text-xl font-black">
+            <Tx text={"Event records preview"} />
+          </h3>
           <div className="mt-5 grid gap-2">
             <CompactMetricRow
               label="Fastest stage"

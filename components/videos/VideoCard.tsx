@@ -1,5 +1,6 @@
 "use client";
 
+import { Tx } from "@/components/i18n/language-provider";
 import {
   BadgeCheck,
   CalendarDays,
@@ -41,7 +42,9 @@ export function VideoCard({ video, view }: VideoCardProps) {
         <div className="absolute inset-0 bg-[linear-gradient(120deg,transparent_0_18%,rgba(255,255,255,0.06)_18%_19%,transparent_19%_42%,rgba(255,255,255,0.04)_42%_43%,transparent_43%)]" />
         <div className="absolute left-5 top-5 flex h-14 w-14 items-center justify-center rounded-full border border-white/[0.16] bg-white/[0.08] text-white backdrop-blur">
           <Play className="h-6 w-6 fill-accent text-accent" aria-hidden="true" />
-          <span className="sr-only">External video</span>
+          <span className="sr-only">
+            <Tx text={"External video"} />
+          </span>
         </div>
         {video.duration ? (
           <span className="absolute bottom-4 right-4 rounded-sm bg-black/72 px-2.5 py-1 text-xs font-semibold text-white">
@@ -50,7 +53,7 @@ export function VideoCard({ video, view }: VideoCardProps) {
         ) : null}
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/62 to-transparent p-5">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/48">
-            Watch at the original source
+            <Tx text={"Watch at the original source"} />
           </p>
         </div>
       </div>
@@ -61,20 +64,20 @@ export function VideoCard({ video, view }: VideoCardProps) {
             {video.verified ? (
               <Badge className="border-emerald-400/30 bg-emerald-400/10 text-emerald-200">
                 <BadgeCheck className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-                Trusted
+                <Tx text={"Trusted"} />
               </Badge>
             ) : (
               <Badge className="border-accent/28 bg-accent/10 text-accent">
-                Awaiting approval
+                <Tx text={"Awaiting approval"} />
               </Badge>
             )}
           </div>
           <h2 className="text-xl font-black leading-tight text-foreground md:text-2xl">
-            {title}
+            <Tx text={title} />
           </h2>
           <p className="mt-3 flex items-center gap-2 text-sm font-semibold text-foreground/72">
             <Radio className="h-4 w-4 text-accent" aria-hidden="true" />
-            {video.sourceName}
+            <Tx text={video.sourceName} />
           </p>
         </div>
 
@@ -88,12 +91,12 @@ export function VideoCard({ video, view }: VideoCardProps) {
           {video.publishedAt ? (
             <span className="inline-flex items-center gap-2">
               <CalendarDays className="h-4 w-4 text-accent" aria-hidden="true" />
-              {formatDate(new Date(video.publishedAt))}
+              <Tx text={formatDate(new Date(video.publishedAt))} />
             </span>
           ) : (
             <span className="inline-flex items-center gap-2">
               <Clock3 className="h-4 w-4 text-accent" aria-hidden="true" />
-              Publish date pending review
+              <Tx text={"Publish date pending review"} />
             </span>
           )}
         </div>
@@ -106,7 +109,7 @@ export function VideoCard({ video, view }: VideoCardProps) {
             className="w-full"
           >
             <ExternalLink className="mr-2 h-4 w-4" aria-hidden="true" />
-            Watch on YouTube
+            <Tx text={"Watch on YouTube"} />
           </ButtonLink>
         )}
       </div>

@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { cookies, headers } from "next/headers";
+import { LanguageProvider } from "@/components/i18n/language-provider";
+import { languageCookie, localeDirection, resolveLocale } from "@/lib/i18n/locale";
 import { PageTransition } from "@/components/page-transition";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -42,18 +45,28 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [hasLiveRace, adminShortcut] = await Promise.all([
+  const [hasLiveRace, adminShortcut, cookieStore, headerStore] = await Promise.all([
     hasLiveRaceEvent(),
     getPublicAdminShortcutForRequest(),
+    cookies(),
+    headers(),
   ]);
 
+  const locale = resolveLocale(cookieStore.get(languageCookie)?.value);
+  const documentLocale = headerStore.get("x-admin-request-url") ? "en" : locale;
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang={documentLocale}
+      dir={localeDirection(documentLocale)}
+      suppressHydrationWarning
+    >
       <body className="font-sans">
         <ThemeProvider>
-          <SiteHeader hasLiveRace={hasLiveRace} adminShortcut={adminShortcut} />
-          <PageTransition>{children}</PageTransition>
-          <SiteFooter />
+          <LanguageProvider initialLocale={locale}>
+            <SiteHeader hasLiveRace={hasLiveRace} adminShortcut={adminShortcut} />
+            <PageTransition>{children}</PageTransition>
+            <SiteFooter />
+          </LanguageProvider>
         </ThemeProvider>
       </body>
     </html>

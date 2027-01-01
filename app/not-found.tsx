@@ -1,3 +1,4 @@
+import { Tx } from "@/components/i18n/language-provider";
 import { Compass } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
@@ -13,9 +14,11 @@ export default function NotFoundPage() {
           description="The line you followed is not part of the course yet. Return to the championship hub or open the event calendar."
         />
         <div className="mt-6 flex justify-center gap-3">
-          <ButtonLink href="/">Home</ButtonLink>
+          <ButtonLink href="/">
+            <Tx text={"Home"} />
+          </ButtonLink>
           <ButtonLink href="/events" variant="secondary">
-            Events
+            <Tx text={"Events"} />
           </ButtonLink>
         </div>
       </Container>

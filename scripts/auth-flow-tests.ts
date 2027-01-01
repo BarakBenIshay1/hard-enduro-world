@@ -258,7 +258,7 @@ function testPublicAdminShortcut() {
   const reviewerShortcut = getPublicAdminShortcut(session({ role: "reviewer" }));
   assert.deepEqual(
     reviewerShortcut?.items.map((item) => item.href),
-    ["/admin", "/admin/review", "/admin/jobs", "/admin/audit"],
+    ["/admin/content", "/admin", "/admin/review", "/admin/jobs", "/admin/audit"],
   );
 }
 

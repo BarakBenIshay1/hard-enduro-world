@@ -1,5 +1,6 @@
 "use client";
 
+import { Tx, LocalizedElement } from "@/components/i18n/language-provider";
 import { useMemo, useState } from "react";
 import { ArrowRight, Building2, Flag, ShieldCheck, Trophy, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -141,8 +142,8 @@ function TeamCard({ team }: { team: TeamCardData }) {
         <div className="absolute inset-0 bg-[linear-gradient(135deg,hsl(0_0%_4%),hsl(220_10%_12%)_46%,hsl(18_82%_20%))]" />
         <div className="absolute left-5 top-5 flex h-16 w-16 items-center justify-center rounded-md border border-white/[0.16] bg-white/[0.08] text-white backdrop-blur">
           {team.logoUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element -- CMS logos are stored in approved media storage.
-            <img
+            <LocalizedElement
+              as="img"
               src={team.logoUrl}
               alt={`${team.name} logo`}
               className="h-full w-full object-contain p-2"
@@ -150,18 +151,21 @@ function TeamCard({ team }: { team: TeamCardData }) {
           ) : (
             <>
               <ShieldCheck className="h-7 w-7 text-accent" aria-hidden="true" />
-              <span className="sr-only">Team crest placeholder</span>
+              <span className="sr-only">
+                <Tx text={"Team crest placeholder"} />
+              </span>
             </>
           )}
         </div>
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/62 to-transparent p-5 text-white">
           <Badge className="border-white/[0.16] bg-white/10 text-white">
-            {team.status}
+            <Tx text={team.status} />
           </Badge>
           <h2 className="mt-4 text-2xl font-semibold">{team.name}</h2>
           <p className="mt-2 inline-flex items-center gap-2 text-sm text-white/[0.64]">
             <Flag className="h-4 w-4 text-accent" />
-            {team.country} <span className="text-white/[0.42]">({team.countryCode})</span>
+            <Tx text={team.country} />{" "}
+            <span className="text-white/[0.42]">({team.countryCode})</span>
           </p>
         </div>
       </div>
@@ -174,11 +178,14 @@ function TeamCard({ team }: { team: TeamCardData }) {
           </span>
           <span className="inline-flex items-center gap-2">
             <Trophy className="h-4 w-4 text-accent" />
-            {team.manufacturer} partner
+            {team.manufacturer}
+            <Tx text={" partner"} />
           </span>
           <span className="inline-flex items-center gap-2">
             <Users className="h-4 w-4 text-accent" />
-            {team.activeRiders} active rider{team.activeRiders === 1 ? "" : "s"}
+            {team.activeRiders}
+            <Tx text={" active rider"} />
+            <Tx text={team.activeRiders === 1 ? "" : "s"} />
           </span>
         </div>
 
@@ -187,11 +194,11 @@ function TeamCard({ team }: { team: TeamCardData }) {
         {team.riderRoster.length > 0 ? (
           <div className="rounded-md border border-border bg-surface-muted p-3">
             <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-foreground/[0.48]">
-              Rider roster
+              <Tx text={"Rider roster"} />
             </p>
             <p className="mt-2 text-sm font-semibold text-foreground/[0.74]">
               {team.riderRoster.slice(0, 3).join(" / ")}
-              {team.riderRoster.length > 3 ? " / more" : ""}
+              <Tx text={team.riderRoster.length > 3 ? " / more" : ""} />
             </p>
           </div>
         ) : null}
@@ -199,7 +206,8 @@ function TeamCard({ team }: { team: TeamCardData }) {
         <PerformanceSummary />
 
         <ButtonLink href={`/teams/${team.slug}`} className="w-full">
-          Explore Team <ArrowRight className="ml-2 h-4 w-4" />
+          <Tx text={"Explore Team "} />
+          <ArrowRight className="ml-2 h-4 w-4" />
         </ButtonLink>
       </div>
     </Card>
@@ -209,7 +217,7 @@ function TeamCard({ team }: { team: TeamCardData }) {
 function PerformanceSummary() {
   return (
     <div className="rounded-md border border-border bg-surface-muted p-3 text-sm font-semibold text-foreground/[0.62]">
-      Verified team results coming soon
+      <Tx text={"Verified team results coming soon"} />
     </div>
   );
 }
@@ -231,7 +239,9 @@ function FilterSelect({
 }) {
   return (
     <label className="grid gap-2 text-sm">
-      <span className="font-semibold text-foreground/[0.64]">{label}</span>
+      <span className="font-semibold text-foreground/[0.64]">
+        <Tx text={label} />
+      </span>
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
@@ -240,10 +250,14 @@ function FilterSelect({
           "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
         )}
       >
-        {includeAll ? <option value="all">All</option> : null}
+        {includeAll ? (
+          <option value="all">
+            <Tx text={"All"} />
+          </option>
+        ) : null}
         {options.map((option) => (
           <option key={option} value={option}>
-            {labels?.[option] ?? option}
+            <Tx text={labels?.[option] ?? option} />
           </option>
         ))}
       </select>

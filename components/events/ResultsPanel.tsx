@@ -1,3 +1,4 @@
+import { Tx } from "@/components/i18n/language-provider";
 import Link from "next/link";
 import { StageTimingTable } from "@/components/stage-timing-table";
 import { ButtonLink } from "@/components/ui/button";
@@ -35,7 +36,7 @@ export function ResultsPanel({
           description="Persisted public overall and stage rows from reviewed production data."
         />
         <ButtonLink href="/results" variant="secondary">
-          Open Results Module
+          <Tx text={"Open Results Module"} />
         </ButtonLink>
       </div>
 
@@ -45,10 +46,13 @@ export function ResultsPanel({
           <Card className="overflow-hidden bg-black text-white">
             <div className="p-4">
               <h3 className="text-xl font-black">
-                All reviewed classification rows ({classifiedRows.length})
+                <Tx text={"All reviewed classification rows ("} />
+                {classifiedRows.length})
               </h3>
               <p className="text-sm text-white/65">
-                Reported race and class positions; coverage may be partial.
+                <Tx
+                  text={"Reported race and class positions; coverage may be partial."}
+                />
               </p>
             </div>
             <OverallResultsTable results={classifiedRows} />
@@ -56,15 +60,18 @@ export function ResultsPanel({
               result.notes?.includes("Manufacturer withheld"),
             ) && (
               <div className="border-t border-white/10 p-4 text-sm text-white/70">
-                One reported manufacturer conflicts across official sources and is
-                withheld.{" "}
+                <Tx
+                  text={
+                    "One reported manufacturer conflicts across official sources and is withheld."
+                  }
+                />{" "}
                 <a
                   className="text-accent underline"
                   href="https://rieju.com/can/news/hisxpana-mundial-hard-enduro/2837/117"
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Manufacturer report
+                  <Tx text={"Manufacturer report"} />
                 </a>
                 .
               </div>
@@ -77,9 +84,11 @@ export function ResultsPanel({
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
-                Stage results
+                <Tx text={"Stage results"} />
               </p>
-              <h3 className="mt-1 text-lg font-black">Timing tables</h3>
+              <h3 className="mt-1 text-lg font-black">
+                <Tx text={"Timing tables"} />
+              </h3>
             </div>
             {stagesWithTiming.length === 0 ? (
               <CompactMessage text="Stage timing pending official verification." />
@@ -135,12 +144,14 @@ function TopClassificationTable({ results }: { results: EventResult[] }) {
       <div className="flex flex-col gap-2 border-b border-white/10 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
-            Classification
+            <Tx text={"Classification"} />
           </p>
-          <h3 className="mt-1 text-xl font-black">First ten reviewed positions</h3>
+          <h3 className="mt-1 text-xl font-black">
+            <Tx text={"First ten reviewed positions"} />
+          </h3>
         </div>
         <span className="text-xs font-semibold uppercase tracking-[0.14em] text-white/[0.52]">
-          Applied public rows
+          <Tx text={"Applied public rows"} />
         </span>
       </div>
 
@@ -160,7 +171,7 @@ function TopClassificationTable({ results }: { results: EventResult[] }) {
                     "Status",
                   ].map((heading) => (
                     <th key={heading} className="px-4 py-3 font-semibold">
-                      {heading}
+                      <Tx text={heading} />
                     </th>
                   ))}
                 </tr>
@@ -172,7 +183,7 @@ function TopClassificationTable({ results }: { results: EventResult[] }) {
                     className="border-t border-white/10 transition hover:bg-white/[0.04]"
                   >
                     <td className="px-4 py-4 text-lg font-black text-accent">
-                      {formatOptional(result.overallPosition)}
+                      <Tx text={formatOptional(result.overallPosition)} />
                     </td>
                     <td className="px-4 py-4">{result.className ?? "—"}</td>
                     <td className="px-4 py-4">

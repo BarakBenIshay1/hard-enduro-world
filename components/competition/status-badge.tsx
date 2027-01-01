@@ -1,3 +1,4 @@
+import { Tx } from "@/components/i18n/language-provider";
 import { cn } from "@/lib/cn";
 
 type StatusBadgeProps = {
@@ -17,7 +18,7 @@ export function StatusBadge({ status }: StatusBadgeProps) {
         status === "UNKNOWN" && "border-border bg-surface-muted text-foreground/[0.58]",
       )}
     >
-      {status}
+      <Tx text={status} />
     </span>
   );
 }

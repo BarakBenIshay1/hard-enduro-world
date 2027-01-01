@@ -1,3 +1,4 @@
+import { Tx, LocalizedElement } from "@/components/i18n/language-provider";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 
@@ -8,7 +9,11 @@ type BreadcrumbItem = {
 
 export function Breadcrumb({ items }: { items: BreadcrumbItem[] }) {
   return (
-    <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm">
+    <LocalizedElement
+      as="nav"
+      aria-label="Breadcrumb"
+      className="flex flex-wrap items-center gap-2 text-sm"
+    >
       {items.map((item, index) => {
         const isLast = index === items.length - 1;
 
@@ -19,10 +24,12 @@ export function Breadcrumb({ items }: { items: BreadcrumbItem[] }) {
                 href={item.href}
                 className="text-foreground/58 transition hover:text-accent"
               >
-                {item.label}
+                <Tx text={item.label} />
               </Link>
             ) : (
-              <span className="font-medium text-foreground">{item.label}</span>
+              <span className="font-medium text-foreground">
+                <Tx text={item.label} />
+              </span>
             )}
             {!isLast ? (
               <ChevronRight
@@ -33,6 +40,6 @@ export function Breadcrumb({ items }: { items: BreadcrumbItem[] }) {
           </span>
         );
       })}
-    </nav>
+    </LocalizedElement>
   );
 }

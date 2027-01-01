@@ -14,6 +14,7 @@ export type PublicAdminShortcut = {
 };
 
 const candidateItems: PublicAdminMenuItem[] = [
+  { label: "Site content editor", href: "/admin/content", permission: "admin:view" },
   {
     label: "Admin Dashboard",
     href: "/admin",

@@ -1,5 +1,6 @@
 "use client";
 
+import { Tx } from "@/components/i18n/language-provider";
 import { useMemo, useState } from "react";
 import { ArrowDownUp } from "lucide-react";
 import { formatOptional } from "@/lib/format";
@@ -81,10 +82,14 @@ export function StageTimingTable({ results }: StageTimingTableProps) {
     <div className="overflow-hidden rounded-md border border-border bg-card">
       <div className="border-b border-border px-4 py-4">
         <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent">
-          Official timing table
+          <Tx text={"Official timing table"} />
         </p>
         <p className="mt-1 text-sm text-foreground/[0.58]">
-          Sortable foundation for future live timing and complete stage classifications.
+          <Tx
+            text={
+              "Sortable foundation for future live timing and complete stage classifications."
+            }
+          />
         </p>
       </div>
       <div className="overflow-x-auto">
@@ -107,7 +112,7 @@ export function StageTimingTable({ results }: StageTimingTableProps) {
                       column.align === "right" && "ml-auto",
                     )}
                   >
-                    {column.label}
+                    <Tx text={column.label} />
                     <ArrowDownUp className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 </th>
@@ -118,27 +123,33 @@ export function StageTimingTable({ results }: StageTimingTableProps) {
             {sortedResults.map((result) => (
               <tr key={result.id} className="border-t border-border">
                 <td className="px-4 py-4 text-lg font-black text-accent">
-                  {formatOptional(result.overallPosition)}
+                  <Tx text={formatOptional(result.overallPosition)} />
                 </td>
                 <td className="px-4 py-4 font-semibold">{result.riderName}</td>
-                <td className="px-4 py-4">{formatOptional(result.countryCode)}</td>
+                <td className="px-4 py-4">
+                  <Tx text={formatOptional(result.countryCode)} />
+                </td>
                 <td className="px-4 py-4 text-foreground/[0.68]">
-                  {formatOptional(result.teamName)}
+                  <Tx text={formatOptional(result.teamName)} />
                 </td>
-                <td className="px-4 py-4">{formatOptional(result.manufacturerName)}</td>
-                <td className="px-4 py-4">{formatOptional(result.motorcycleName)}</td>
-                <td className="px-4 py-4 text-right font-mono text-sm">
-                  {formatOptional(result.totalTimeText)}
+                <td className="px-4 py-4">
+                  <Tx text={formatOptional(result.manufacturerName)} />
                 </td>
-                <td className="px-4 py-4 text-right font-mono text-sm">
-                  {formatOptional(result.gapToLeaderText)}
+                <td className="px-4 py-4">
+                  <Tx text={formatOptional(result.motorcycleName)} />
                 </td>
                 <td className="px-4 py-4 text-right font-mono text-sm">
-                  {formatOptional(result.penaltiesText)}
+                  <Tx text={formatOptional(result.totalTimeText)} />
+                </td>
+                <td className="px-4 py-4 text-right font-mono text-sm">
+                  <Tx text={formatOptional(result.gapToLeaderText)} />
+                </td>
+                <td className="px-4 py-4 text-right font-mono text-sm">
+                  <Tx text={formatOptional(result.penaltiesText)} />
                 </td>
                 <td className="px-4 py-4">
                   <span className="rounded-sm border border-border bg-surface-muted px-2 py-1 text-xs font-semibold">
-                    {result.status}
+                    <Tx text={result.status} />
                   </span>
                 </td>
               </tr>

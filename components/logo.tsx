@@ -1,9 +1,10 @@
-import Link from "next/link";
+import { LocalizedLink } from "@/components/i18n/language-provider";
 
 export function Logo() {
   return (
-    <Link
+    <LocalizedLink
       href="/"
+      dir="ltr"
       className="group flex items-center gap-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
       aria-label="Hard Enduro World home"
     >
@@ -18,6 +19,6 @@ export function Logo() {
           World
         </p>
       </div>
-    </Link>
+    </LocalizedLink>
   );
 }

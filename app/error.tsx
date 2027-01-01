@@ -1,5 +1,6 @@
 "use client";
 
+import { Tx } from "@/components/i18n/language-provider";
 import { AlertTriangle } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
@@ -16,10 +17,10 @@ export default function PageError({ reset }: { reset: () => void }) {
         />
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Button type="button" onClick={reset}>
-            Try again
+            <Tx text={"Try again"} />
           </Button>
           <ButtonLink href="/" variant="secondary">
-            Home
+            <Tx text={"Home"} />
           </ButtonLink>
         </div>
       </Container>

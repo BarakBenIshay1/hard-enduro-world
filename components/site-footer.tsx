@@ -1,5 +1,6 @@
 "use client";
 
+import { Tx } from "@/components/i18n/language-provider";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/logo";
@@ -46,8 +47,11 @@ export function SiteFooter() {
         <div>
           <Logo />
           <p className="mt-5 max-w-md text-sm leading-6 text-white/58">
-            A premium data foundation for Hard Enduro seasons, events, timing, and
-            championship history.
+            <Tx
+              text={
+                "A premium data foundation for Hard Enduro seasons, events, timing, and championship history."
+              }
+            />
           </p>
         </div>
 
@@ -55,7 +59,7 @@ export function SiteFooter() {
           {footerGroups.map((group) => (
             <div key={group.title}>
               <h2 className="text-sm font-semibold uppercase tracking-[0.22em] text-accent">
-                {group.title}
+                <Tx text={group.title} />
               </h2>
               <div className="mt-4 grid gap-2">
                 {group.links.map((link) => (
@@ -64,7 +68,7 @@ export function SiteFooter() {
                     href={link.href}
                     className="text-sm text-white/58 transition hover:text-white"
                   >
-                    {link.label}
+                    <Tx text={link.label} />
                   </Link>
                 ))}
               </div>
@@ -75,7 +79,8 @@ export function SiteFooter() {
 
       <Container className="border-t border-white/10 py-8">
         <p className="text-xs text-white/42">
-          © {new Date().getFullYear()} Hard Enduro World. Independent data platform.
+          © {new Date().getFullYear()}
+          <Tx text={" Hard Enduro World. Independent data platform."} />
         </p>
       </Container>
     </footer>

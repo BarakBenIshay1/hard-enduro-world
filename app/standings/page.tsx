@@ -1,3 +1,4 @@
+import { Tx } from "@/components/i18n/language-provider";
 import type { Metadata } from "next";
 import {
   StandingsTable,
@@ -80,7 +81,7 @@ export default async function StandingsPage() {
           />
           <Card className="p-5">
             <p className="text-xs uppercase tracking-[0.18em] text-foreground/[0.48]">
-              Rows loaded
+              <Tx text={"Rows loaded"} />
             </p>
             <p className="mt-2 text-3xl font-black text-accent">{rows.length}</p>
           </Card>
@@ -89,16 +90,24 @@ export default async function StandingsPage() {
           <StandingsTable rows={rows} seasons={seasonOptions} />
         ) : (
           <Card className="p-6 text-sm text-foreground/[0.62]">
-            Official standings will appear here after a reviewed calculation set is
-            explicitly published.
+            <Tx
+              text={
+                "Official standings will appear here after a reviewed calculation set is explicitly published."
+              }
+            />
           </Card>
         )}
         <OfficialStandingsArchive />
         <Card className="mt-6 p-5">
-          <h2 className="text-xl font-bold">Official championship references</h2>
+          <h2 className="text-xl font-bold">
+            <Tx text={"Official championship references"} />
+          </h2>
           <p className="mt-2 text-sm text-foreground/70">
-            Source reports and regulations for reference. Interim tables are not final
-            standings.
+            <Tx
+              text={
+                "Source reports and regulations for reference. Interim tables are not final standings."
+              }
+            />
           </p>
           <ul className="mt-4 grid gap-2">
             {officialStandingsReferences.map((reference) => (
@@ -110,7 +119,7 @@ export default async function StandingsPage() {
                   className="text-accent underline"
                 >
                   {reference.year ? reference.year + " · " : ""}
-                  {reference.label}
+                  <Tx text={reference.label} />
                 </a>
               </li>
             ))}

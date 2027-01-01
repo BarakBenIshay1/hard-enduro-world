@@ -1,5 +1,6 @@
 "use client";
 
+import { Tx, LocalizedElement } from "@/components/i18n/language-provider";
 import { LayoutGrid, ListVideo } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -27,32 +28,42 @@ export function VideoFeed({
       <div className="mb-7 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-            Video Hub
+            <Tx text={"Video Hub"} />
           </p>
           <h1 id="videos-feed-title" className="mt-2 text-4xl font-black md:text-6xl">
-            Videos
+            <Tx text={"Videos"} />
           </h1>
           <p className="mt-4 max-w-3xl text-base leading-7 text-foreground/64">
-            Official and trusted Hard Enduro videos from riders, events, teams,
-            manufacturers, and media creators.
+            <Tx
+              text={
+                "Official and trusted Hard Enduro videos from riders, events, teams, manufacturers, and media creators."
+              }
+            />
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
           <label className="grid gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-foreground/50">
-            Sort
+            <Tx text={"Sort"} />
             <select
               value={sort}
               onChange={(event) => onSortChange(event.target.value as VideoSort)}
               className="h-11 min-w-40 rounded-md border border-white/[0.16] bg-surface px-3 text-sm font-semibold normal-case tracking-normal text-foreground shadow-inner outline-none transition focus:border-accent focus:bg-black/40"
             >
-              <option value="newest">Newest First</option>
-              <option value="oldest">Oldest First</option>
-              <option value="source">Source Name</option>
+              <option value="newest">
+                <Tx text={"Newest First"} />
+              </option>
+              <option value="oldest">
+                <Tx text={"Oldest First"} />
+              </option>
+              <option value="source">
+                <Tx text={"Source Name"} />
+              </option>
             </select>
           </label>
 
-          <div
+          <LocalizedElement
+            as="div"
             className="flex h-11 overflow-hidden rounded-md border border-white/[0.12] bg-black/24"
             aria-label="Video view"
           >
@@ -67,7 +78,9 @@ export function VideoFeed({
               )}
             >
               <LayoutGrid className="h-4 w-4" aria-hidden="true" />
-              <span className="sr-only">Grid view</span>
+              <span className="sr-only">
+                <Tx text={"Grid view"} />
+              </span>
             </Button>
             <Button
               type="button"
@@ -80,9 +93,11 @@ export function VideoFeed({
               )}
             >
               <ListVideo className="h-4 w-4" aria-hidden="true" />
-              <span className="sr-only">List view</span>
+              <span className="sr-only">
+                <Tx text={"List view"} />
+              </span>
             </Button>
-          </div>
+          </LocalizedElement>
         </div>
       </div>
 

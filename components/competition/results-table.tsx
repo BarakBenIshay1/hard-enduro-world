@@ -1,5 +1,6 @@
 "use client";
 
+import { Tx, LocalizedElement } from "@/components/i18n/language-provider";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
@@ -119,13 +120,16 @@ export function ResultsTable({ rows, seasons, events }: ResultsTableProps) {
             options={stages}
           />
           <label className="grid gap-2 text-sm">
-            <span className="font-semibold text-foreground/[0.64]">Search</span>
+            <span className="font-semibold text-foreground/[0.64]">
+              <Tx text={"Search"} />
+            </span>
             <span className="relative">
               <Search
                 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/[0.42]"
                 aria-hidden="true"
               />
-              <input
+              <LocalizedElement
+                as="input"
                 value={query}
                 onChange={(nextEvent) => setQuery(nextEvent.target.value)}
                 placeholder="Search rider"
@@ -183,7 +187,7 @@ export function ResultsTable({ rows, seasons, events }: ResultsTableProps) {
                   "Status",
                 ].map((heading) => (
                   <th key={heading} className="px-5 py-4 font-semibold">
-                    {heading}
+                    <Tx text={heading} />
                   </th>
                 ))}
               </tr>
@@ -203,7 +207,7 @@ export function ResultsTable({ rows, seasons, events }: ResultsTableProps) {
                     </Link>
                   </td>
                   <td className="px-5 py-4">
-                    {row.country}{" "}
+                    <Tx text={row.country} />{" "}
                     <span className="text-foreground/[0.42]">({row.countryCode})</span>
                   </td>
                   <td className="px-5 py-4 text-foreground/[0.66]">{row.team}</td>
@@ -217,15 +221,21 @@ export function ResultsTable({ rows, seasons, events }: ResultsTableProps) {
                       {row.eventName}
                     </Link>
                   </td>
-                  <td className="px-5 py-4">{row.stageLabel}</td>
-                  <td className="px-5 py-4 font-mono">{formatOptional(row.time)}</td>
-                  <td className="px-5 py-4 font-mono">
-                    {formatOptional(row.gapToLeader)}
+                  <td className="px-5 py-4">
+                    <Tx text={row.stageLabel} />
                   </td>
                   <td className="px-5 py-4 font-mono">
-                    {formatOptional(row.gapToPrevious)}
+                    <Tx text={formatOptional(row.time)} />
                   </td>
-                  <td className="px-5 py-4 font-mono">{formatOptional(row.penalties)}</td>
+                  <td className="px-5 py-4 font-mono">
+                    <Tx text={formatOptional(row.gapToLeader)} />
+                  </td>
+                  <td className="px-5 py-4 font-mono">
+                    <Tx text={formatOptional(row.gapToPrevious)} />
+                  </td>
+                  <td className="px-5 py-4 font-mono">
+                    <Tx text={formatOptional(row.penalties)} />
+                  </td>
                   <td className="px-5 py-4">
                     <PointsBadge points={row.points} />
                   </td>
@@ -255,7 +265,9 @@ function FilterSelect({
 }) {
   return (
     <label className="grid gap-2 text-sm">
-      <span className="font-semibold text-foreground/[0.64]">{label}</span>
+      <span className="font-semibold text-foreground/[0.64]">
+        <Tx text={label} />
+      </span>
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
@@ -264,10 +276,12 @@ function FilterSelect({
           "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
         )}
       >
-        <option value="all">All</option>
+        <option value="all">
+          <Tx text={"All"} />
+        </option>
         {options.map((option) => (
           <option key={option} value={option}>
-            {option}
+            <Tx text={option} />
           </option>
         ))}
       </select>

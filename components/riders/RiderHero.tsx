@@ -1,3 +1,4 @@
+import { Tx } from "@/components/i18n/language-provider";
 import { Bike, Flag, Trophy, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
@@ -45,15 +46,19 @@ export function RiderHero({
         <div className="max-w-4xl">
           <Breadcrumb items={[{ label: "Riders", href: "/riders" }, { label: name }]} />
           <div className="mt-8 flex flex-wrap gap-2">
-            <Badge className="border-white/[0.16] bg-white/10 text-white">{status}</Badge>
+            <Badge className="border-white/[0.16] bg-white/10 text-white">
+              <Tx text={status} />
+            </Badge>
             <Badge className="border-accent/40 bg-accent/15 text-accent">
-              Rider Profile
+              <Tx text={"Rider Profile"} />
             </Badge>
           </div>
           <h1 className="mt-5 max-w-3xl text-5xl font-black tracking-tight md:text-7xl">
             {name}
           </h1>
-          <p className="mt-5 max-w-2xl text-base leading-7 text-white/[0.68]">{bio}</p>
+          <p className="mt-5 max-w-2xl text-base leading-7 text-white/[0.68]">
+            <Tx text={bio} />
+          </p>
 
           <div className="mt-7 grid gap-3 text-sm text-white/[0.72] sm:grid-cols-2 xl:grid-cols-4">
             <HeroMeta icon={Flag} label={`${country} (${countryCode})`} />
@@ -81,7 +86,9 @@ function HeroMeta({ icon: Icon, label }: { icon: typeof Flag; label: string }) {
   return (
     <span className="inline-flex items-center gap-2 rounded-md border border-white/[0.12] bg-white/[0.07] px-3 py-2">
       <Icon className="h-4 w-4 text-accent" aria-hidden="true" />
-      <span className="truncate">{label}</span>
+      <span className="truncate">
+        <Tx text={label} />
+      </span>
     </span>
   );
 }

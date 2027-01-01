@@ -1,3 +1,4 @@
+import { Tx, LocalizedElement } from "@/components/i18n/language-provider";
 import { ArrowRight, CalendarDays, Clock, MapPin, Radio, Youtube } from "lucide-react";
 import type { ReactNode } from "react";
 import {
@@ -118,7 +119,7 @@ export default async function FutureEventsPage() {
               description="Browse completed rounds and previous seasons."
             />
             <ButtonLink href="/events" variant="secondary">
-              Open Events archive
+              <Tx text={"Open Events archive"} />
             </ButtonLink>
           </div>
         )}
@@ -147,12 +148,13 @@ function ReviewedCalendar({ items }: { items: EventWithStatus[] }) {
             key={event.id}
             className="grid gap-3 p-4 sm:grid-cols-[3rem_1fr_auto] sm:items-center"
           >
-            <span
+            <LocalizedElement
+              as="span"
               className="text-xl font-black text-accent"
               aria-label={`Round ${event.roundNumber ?? "unconfirmed"}`}
             >
               {event.roundNumber ?? "—"}
-            </span>
+            </LocalizedElement>
             <div>
               <a className="font-bold hover:text-accent" href={`/events/${event.slug}`}>
                 {event.name}
@@ -160,7 +162,9 @@ function ReviewedCalendar({ items }: { items: EventWithStatus[] }) {
               <p className="text-sm text-foreground/65">{formatEventLocation(event)}</p>
             </div>
             <div className="flex flex-wrap items-center gap-3 text-sm">
-              <span>{formatDateRange(event.startDate, event.endDate)}</span>
+              <span>
+                <Tx text={formatDateRange(event.startDate, event.endDate)} />
+              </span>
               {event.officialUrl && (
                 <a
                   className="text-accent underline"
@@ -168,7 +172,7 @@ function ReviewedCalendar({ items }: { items: EventWithStatus[] }) {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Official source
+                  <Tx text={"Official source"} />
                 </a>
               )}
             </div>
@@ -195,7 +199,7 @@ function LiveEventCard({ item }: { item: EventWithStatus }) {
             <div className="mt-5 grid gap-3 text-sm text-white/[0.72] sm:grid-cols-2">
               <EventMeta icon={MapPin}>{formatEventLocation(event)}</EventMeta>
               <EventMeta icon={CalendarDays}>
-                {formatDateRange(event.startDate, event.endDate)}
+                <Tx text={formatDateRange(event.startDate, event.endDate)} />
               </EventMeta>
             </div>
           </div>
@@ -216,7 +220,8 @@ function LiveEventCard({ item }: { item: EventWithStatus }) {
           </div>
 
           <ButtonLink href={`/events/${event.slug}`} className="w-full">
-            Open Full Event <ArrowRight className="ml-2 h-4 w-4" />
+            <Tx text={"Open Full Event "} />
+            <ArrowRight className="ml-2 h-4 w-4" />
           </ButtonLink>
         </div>
       </div>
@@ -236,18 +241,23 @@ function NextRaceCard({ item }: { item: EventWithStatus }) {
             <RaceStatusBadge raceStatus={raceStatus} />
             <h2 className="mt-5 text-4xl font-black leading-tight">{event.name}</h2>
             <p className="mt-3 text-sm leading-6 text-foreground/[0.62]">
-              Official calendar dates. Exact start time is shown only when verified.
+              <Tx
+                text={
+                  "Official calendar dates. Exact start time is shown only when verified."
+                }
+              />
             </p>
           </div>
           <div className="grid gap-3 text-sm text-foreground/[0.68] sm:grid-cols-2">
             <EventMeta icon={MapPin}>{formatEventLocation(event)}</EventMeta>
             <EventMeta icon={CalendarDays}>
-              {formatDateRange(event.startDate, event.endDate)}
+              <Tx text={formatDateRange(event.startDate, event.endDate)} />
             </EventMeta>
             <EventMeta icon={Clock}>{formatEventTime(event.startDate)}</EventMeta>
           </div>
           <ButtonLink href={`/events/${event.slug}`} className="w-full">
-            Open Event <ArrowRight className="ml-2 h-4 w-4" />
+            <Tx text={"Open Event "} />
+            <ArrowRight className="ml-2 h-4 w-4" />
           </ButtonLink>
         </div>
       </div>
@@ -287,9 +297,11 @@ function OfficialMediaPanel({ eventName }: { eventName: string }) {
       <div className="mt-5 flex flex-wrap gap-3">
         <ButtonLink href="/videos" variant="secondary">
           <Youtube className="mr-2 h-4 w-4" />
-          Video archive
+          <Tx text={"Video archive"} />
         </ButtonLink>
-        <ButtonLink href={officialVideoChannel}>Official YouTube channel</ButtonLink>
+        <ButtonLink href={officialVideoChannel}>
+          <Tx text={"Official YouTube channel"} />
+        </ButtonLink>
       </div>
     </section>
   );
@@ -301,10 +313,12 @@ function LiveInfoCard({ label, value }: { label: string; value: string }) {
       <div className="flex items-center gap-2">
         <Radio className="h-4 w-4 text-red-300" aria-hidden="true" />
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/[0.48]">
-          {label}
+          <Tx text={label} />
         </p>
       </div>
-      <p className="mt-2 text-sm leading-6 text-white/[0.72]">{value}</p>
+      <p className="mt-2 text-sm leading-6 text-white/[0.72]">
+        <Tx text={value} />
+      </p>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { Tx } from "@/components/i18n/language-provider";
 import { Card } from "@/components/ui/card";
 import { getOfficialSource } from "@/data/verified/source-registry";
 import type { VerifiedEventFact } from "@/data/verified/types";
@@ -13,7 +14,7 @@ export function SourceStatusCard({ eventFact }: { eventFact: VerifiedEventFact }
   return (
     <Card className="p-5">
       <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
-        Source status
+        <Tx text={"Source status"} />
       </p>
       <div className="mt-4 grid gap-3 sm:grid-cols-4">
         <DetailRow label="Primary source" value={primarySource} compact />

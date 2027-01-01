@@ -1,3 +1,4 @@
+import { Tx } from "@/components/i18n/language-provider";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
@@ -46,7 +47,9 @@ export default async function GalleryPage() {
             </section>
           ))
         ) : (
-          <p>No licensed photos have been published yet.</p>
+          <p>
+            <Tx text={"No licensed photos have been published yet."} />
+          </p>
         )}
       </Container>
     </main>

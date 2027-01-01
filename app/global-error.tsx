@@ -1,5 +1,6 @@
 "use client";
 
+import { Tx } from "@/components/i18n/language-provider";
 import { AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
@@ -23,7 +24,7 @@ export default function GlobalError({
             />
             <div className="mt-6 flex justify-center">
               <Button type="button" onClick={reset}>
-                Try again
+                <Tx text={"Try again"} />
               </Button>
             </div>
           </Container>

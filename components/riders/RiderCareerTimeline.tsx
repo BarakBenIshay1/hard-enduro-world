@@ -1,3 +1,4 @@
+import { Tx } from "@/components/i18n/language-provider";
 import { Bike, Trophy, Users } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { SectionTitle } from "@/components/ui/section-title";
@@ -60,5 +61,9 @@ export function RiderCareerTimeline({ items }: { items: RiderCareerTimelineItem[
 }
 
 function CompactPlaceholder({ text }: { text: string }) {
-  return <Card className="p-4 text-sm font-semibold text-foreground/[0.62]">{text}</Card>;
+  return (
+    <Card className="p-4 text-sm font-semibold text-foreground/[0.62]">
+      <Tx text={text} />
+    </Card>
+  );
 }

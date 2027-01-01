@@ -1,3 +1,4 @@
+import { Tx } from "@/components/i18n/language-provider";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -115,15 +116,19 @@ export default async function SeasonHistoryPage({ params }: SeasonHistoryPagePro
           <div className="flex flex-wrap gap-3 text-sm text-white/[0.68]">
             <span className="inline-flex items-center gap-2">
               <Trophy className="h-4 w-4 text-accent" />
-              Champion: {championName}
+              <Tx text={"Champion: "} />
+              {championName}
             </span>
             <span className="inline-flex items-center gap-2">
               <Medal className="h-4 w-4 text-accent" />
-              Runner-up: {runnerUpName}
+              <Tx text={"Runner-up: "} />
+              {runnerUpName}
             </span>
             <span className="inline-flex items-center gap-2">
               <CalendarDays className="h-4 w-4 text-accent" />
-              {season.events.length} round{season.events.length === 1 ? "" : "s"}
+              {season.events.length}
+              <Tx text={" round"} />
+              <Tx text={season.events.length === 1 ? "" : "s"} />
             </span>
           </div>
         </div>
@@ -195,7 +200,7 @@ export default async function SeasonHistoryPage({ params }: SeasonHistoryPagePro
               description="Top standings rows link directly to rider profiles and prepare the page for complete historical standings."
             />
             <ButtonLink href="/standings" variant="secondary">
-              Open Standings
+              <Tx text={"Open Standings"} />
             </ButtonLink>
           </div>
           <Card className="overflow-hidden bg-white/[0.045] text-white">
@@ -214,7 +219,7 @@ export default async function SeasonHistoryPage({ params }: SeasonHistoryPagePro
                       "Podiums",
                     ].map((heading) => (
                       <th key={heading} className="px-5 py-4 font-semibold">
-                        {heading}
+                        <Tx text={heading} />
                       </th>
                     ))}
                   </tr>
@@ -230,7 +235,7 @@ export default async function SeasonHistoryPage({ params }: SeasonHistoryPagePro
                     return (
                       <tr key={standing.id} className="border-t border-white/10">
                         <td className="px-5 py-4 font-black text-accent">
-                          {formatOptional(standing.position)}
+                          <Tx text={formatOptional(standing.position)} />
                         </td>
                         <td className="px-5 py-4">
                           <Link
@@ -241,15 +246,21 @@ export default async function SeasonHistoryPage({ params }: SeasonHistoryPagePro
                           </Link>
                         </td>
                         <td className="px-5 py-4 text-white/[0.64]">
-                          {standing.rider.country?.name ?? "Country not verified"}
+                          <Tx
+                            text={standing.rider.country?.name ?? "Country not verified"}
+                          />
                         </td>
                         <td className="px-5 py-4 text-white/[0.64]">
-                          {standing.rider.teamMemberships[0]?.team.name ??
-                            career?.team?.name ??
-                            "Independent"}
+                          <Tx
+                            text={
+                              standing.rider.teamMemberships[0]?.team.name ??
+                              career?.team?.name ??
+                              "Independent"
+                            }
+                          />
                         </td>
                         <td className="px-5 py-4">
-                          {manufacturer?.name ?? "Manufacturer not verified"}
+                          <Tx text={manufacturer?.name ?? "Manufacturer not verified"} />
                         </td>
                         <td className="px-5 py-4 font-mono">{standing.points}</td>
                         <td className="px-5 py-4">{standing.wins}</td>
@@ -278,17 +289,17 @@ export default async function SeasonHistoryPage({ params }: SeasonHistoryPagePro
                   <div className="grid gap-4 md:grid-cols-[90px_1fr_140px] md:items-center">
                     <div>
                       <p className="text-xs uppercase tracking-[0.18em] text-foreground/[0.48]">
-                        Round
+                        <Tx text={"Round"} />
                       </p>
                       <p className="mt-1 text-2xl font-black">
-                        {event.roundNumber ?? "Not verified"}
+                        <Tx text={event.roundNumber ?? "Not verified"} />
                       </p>
                     </div>
                     <div>
                       <h3 className="font-semibold">{event.name}</h3>
                       <p className="mt-1 text-sm text-foreground/[0.58]">
-                        {event.country?.name ?? "Location not verified"} •{" "}
-                        {formatDateRange(event.startDate, event.endDate)}
+                        <Tx text={event.country?.name ?? "Location not verified"} /> •{" "}
+                        <Tx text={formatDateRange(event.startDate, event.endDate)} />
                       </p>
                     </div>
                     <RaceStatusBadge raceStatus={getRaceStatus(event)} />
@@ -312,10 +323,14 @@ export default async function SeasonHistoryPage({ params }: SeasonHistoryPagePro
                   {event.name}
                 </p>
                 <h3 className="mt-2 text-xl font-semibold">
-                  {winner ? `${winner.firstName} ${winner.lastName}` : "Winner pending"}
+                  <Tx
+                    text={
+                      winner ? `${winner.firstName} ${winner.lastName}` : "Winner pending"
+                    }
+                  />
                 </h3>
                 <p className="mt-2 text-sm text-foreground/[0.62]">
-                  {manufacturer?.name ?? "Manufacturer not verified"}{" "}
+                  <Tx text={manufacturer?.name ?? "Manufacturer not verified"} />{" "}
                   {motorcycle?.model ?? ""}
                 </p>
               </Card>
@@ -337,15 +352,19 @@ export default async function SeasonHistoryPage({ params }: SeasonHistoryPagePro
                 <Card className="p-5">
                   <div className="grid gap-4 md:grid-cols-[130px_1fr] md:items-start">
                     <p className="text-2xl font-black text-accent">
-                      {index === season.events.length - 1
-                        ? "Final round"
-                        : `Round ${event.roundNumber ?? index + 1}`}
+                      <Tx
+                        text={
+                          index === season.events.length - 1
+                            ? "Final round"
+                            : `Round ${event.roundNumber ?? index + 1}`
+                        }
+                      />
                     </p>
                     <div>
                       <h3 className="text-lg font-semibold">{event.name}</h3>
                       <p className="mt-2 text-sm leading-6 text-foreground/[0.64]">
-                        {formatDateRange(event.startDate, event.endDate)} •{" "}
-                        {event.country?.name ?? "Location not verified"}
+                        <Tx text={formatDateRange(event.startDate, event.endDate)} /> •{" "}
+                        <Tx text={event.country?.name ?? "Location not verified"} />
                       </p>
                     </div>
                   </div>
@@ -354,12 +373,18 @@ export default async function SeasonHistoryPage({ params }: SeasonHistoryPagePro
             ))}
             <Card className="p-5">
               <div className="grid gap-4 md:grid-cols-[130px_1fr] md:items-start">
-                <p className="text-2xl font-black text-accent">Crowned</p>
+                <p className="text-2xl font-black text-accent">
+                  <Tx text={"Crowned"} />
+                </p>
                 <div>
                   <h3 className="text-lg font-semibold">{championName}</h3>
                   <p className="mt-2 text-sm leading-6 text-foreground/[0.64]">
-                    Champion will be shown after final standings are officially published
-                    for {season.year}.
+                    <Tx
+                      text={
+                        "Champion will be shown after final standings are officially published for "
+                      }
+                    />
+                    {season.year}.
                   </p>
                 </div>
               </div>
@@ -400,22 +425,22 @@ export default async function SeasonHistoryPage({ params }: SeasonHistoryPagePro
           />
           <div className="mt-8 grid gap-3 sm:grid-cols-2">
             <ButtonLink href="/results" variant="secondary">
-              Results
+              <Tx text={"Results"} />
             </ButtonLink>
             <ButtonLink href="/events" variant="secondary">
-              Events
+              <Tx text={"Events"} />
             </ButtonLink>
             <ButtonLink href="/riders" variant="secondary">
-              Riders
+              <Tx text={"Riders"} />
             </ButtonLink>
             <ButtonLink href="/manufacturers" variant="secondary">
-              Manufacturers
+              <Tx text={"Manufacturers"} />
             </ButtonLink>
             <ButtonLink href="/motorcycles" variant="secondary">
-              Motorcycles
+              <Tx text={"Motorcycles"} />
             </ButtonLink>
             <ButtonLink href="/records" variant="secondary">
-              Records
+              <Tx text={"Records"} />
             </ButtonLink>
           </div>
         </section>
@@ -460,13 +485,17 @@ function RecordRow({
 }) {
   return (
     <Card className="flex items-center justify-between gap-4 p-5">
-      <p className="font-semibold">{label}</p>
+      <p className="font-semibold">
+        <Tx text={label} />
+      </p>
       {href ? (
         <Link href={href} className="font-mono text-accent hover:text-accent-hot">
-          {value}
+          <Tx text={value} />
         </Link>
       ) : (
-        <p className="font-mono text-accent">{value}</p>
+        <p className="font-mono text-accent">
+          <Tx text={value} />
+        </p>
       )}
     </Card>
   );

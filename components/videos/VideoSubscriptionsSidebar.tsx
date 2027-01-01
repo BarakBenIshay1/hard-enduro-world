@@ -1,5 +1,6 @@
 "use client";
 
+import { Tx } from "@/components/i18n/language-provider";
 import { BadgeCheck, Bell, Radio } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/cn";
@@ -28,9 +29,11 @@ export function VideoSubscriptionsSidebar({
       <div className="mb-5 flex items-center justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
-            Sources
+            <Tx text={"Sources"} />
           </p>
-          <h2 className="mt-1 text-2xl font-black">Official & Trusted Sources</h2>
+          <h2 className="mt-1 text-2xl font-black">
+            <Tx text={"Official & Trusted Sources"} />
+          </h2>
         </div>
         <Bell className="h-5 w-5 text-accent" aria-hidden="true" />
       </div>
@@ -48,9 +51,11 @@ export function VideoSubscriptionsSidebar({
             <Radio className="h-5 w-5 text-accent" aria-hidden="true" />
           </span>
           <span className="min-w-0">
-            <span className="block text-sm font-black">All Sources</span>
+            <span className="block text-sm font-black">
+              <Tx text={"All Sources"} />
+            </span>
             <span className="block text-xs text-foreground/52">
-              Official and trusted channels
+              <Tx text={"Official and trusted channels"} />
             </span>
           </span>
         </button>
@@ -77,7 +82,7 @@ export function VideoSubscriptionsSidebar({
                 {source.featured ? (
                   <Badge className="border-emerald-400/30 bg-emerald-400/10 px-2 py-0.5 text-[10px] text-emerald-200">
                     <BadgeCheck className="mr-1 h-3 w-3" aria-hidden="true" />
-                    Featured
+                    <Tx text={"Featured"} />
                   </Badge>
                 ) : null}
               </span>

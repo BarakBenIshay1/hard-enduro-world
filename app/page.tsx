@@ -1,3 +1,4 @@
+import { Tx } from "@/components/i18n/language-provider";
 import type { Metadata } from "next";
 import {
   CalendarDays,
@@ -47,7 +48,7 @@ function VisualPlaceholder({ label, className }: { label: string; className?: st
       <div className="absolute inset-0 bg-[linear-gradient(135deg,hsl(0_0%_8%),hsl(24_92%_18%)_48%,hsl(42_70%_28%))]" />
       <div className="absolute inset-0 bg-[linear-gradient(120deg,transparent,rgba(255,255,255,0.16),transparent)] opacity-[0.45]" />
       <div className="absolute bottom-4 left-4 rounded-sm border border-white/[0.14] bg-black/[0.42] px-3 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-white/[0.72] backdrop-blur">
-        {label}
+        <Tx text={label} />
       </div>
     </div>
   );
@@ -149,26 +150,31 @@ export default async function HomePage() {
         <Container className="relative z-10 pb-12 pt-36 sm:pb-16 lg:pb-20">
           <Reveal>
             <Badge className="border-white/[0.18] bg-white/10 text-white">
-              Hard Enduro World Championship
+              <Tx text={"Hard Enduro World Championship"} />
             </Badge>
             <h1 className="mt-6 max-w-6xl text-5xl font-black uppercase leading-[0.9] tracking-tight sm:text-7xl lg:text-8xl xl:text-9xl">
-              The global home of Hard Enduro.
+              <Tx text={"The global home of Hard Enduro."} />
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-8 text-white/[0.72] sm:text-xl">
-              Events, riders, machines, timing, records, and stories built into one
-              definitive championship platform.
+              <Tx
+                text={
+                  "Events, riders, machines, timing, records, and stories built into one definitive championship platform."
+                }
+              />
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href="/championship">Explore Championship</ButtonLink>
+              <ButtonLink href="/championship">
+                <Tx text={"Explore Championship"} />
+              </ButtonLink>
               <ButtonLink href={nextEvent?.href ?? "/events"} variant="secondary">
-                {nextEvent?.label ?? "Browse Events"}
+                <Tx text={nextEvent?.label ?? "Browse Events"} />
               </ButtonLink>
             </div>
           </Reveal>
 
           <div className="mt-14 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.24em] text-white/[0.48]">
             <span className="h-px w-10 bg-accent" />
-            Scroll
+            <Tx text={"Scroll"} />
             <span className="h-8 w-px animate-pulse bg-white/30" />
           </div>
         </Container>
@@ -177,15 +183,20 @@ export default async function HomePage() {
       {archiveUnavailable && (
         <Container className="py-6">
           <Card className="border-amber-500/50 p-5" role="status">
-            The archive is temporarily unavailable. Live event details and totals will
-            return when the data service is restored.
+            <Tx
+              text={
+                "The archive is temporarily unavailable. Live event details and totals will return when the data service is restored."
+              }
+            />
           </Card>
         </Container>
       )}
       <section className="border-y border-border bg-black text-white">
         <Container className="grid gap-8 py-10 lg:grid-cols-[1fr_520px] lg:items-center">
           <Reveal>
-            <Badge>{nextEvent?.label ?? "Events"}</Badge>
+            <Badge>
+              <Tx text={nextEvent?.label ?? "Events"} />
+            </Badge>
             <h2 className="mt-4 text-3xl font-semibold sm:text-5xl">
               {nextEvent?.name ??
                 (archiveUnavailable
@@ -195,11 +206,11 @@ export default async function HomePage() {
             <div className="mt-5 flex flex-wrap gap-4 text-sm text-white/[0.64]">
               <span className="inline-flex items-center gap-2">
                 <Flag className="h-4 w-4 text-accent" />
-                {nextEvent?.country ?? "Public calendar"}
+                <Tx text={nextEvent?.country ?? "Public calendar"} />
               </span>
               <span className="inline-flex items-center gap-2">
                 <Clock className="h-4 w-4 text-accent" />
-                {nextEvent?.dateLabel ?? "No date available"}
+                <Tx text={nextEvent?.dateLabel ?? "No date available"} />
               </span>
             </div>
           </Reveal>
@@ -209,22 +220,30 @@ export default async function HomePage() {
             ) : (
               <Card className="bg-white/[0.045] p-6 text-white">
                 <p className="text-sm leading-6 text-white/[0.68]">
-                  {nextEvent
-                    ? nextEvent.label !== "Current Event"
-                      ? "Official calendar announced. Exact race start time is not yet confirmed."
-                      : "Follow the active event in the Race Live Center."
-                    : archiveUnavailable
-                      ? "Please try again later."
-                      : "Browse completed rounds in the event archive."}
+                  <Tx
+                    text={
+                      nextEvent
+                        ? nextEvent.label !== "Current Event"
+                          ? "Official calendar announced. Exact race start time is not yet confirmed."
+                          : "Follow the active event in the Race Live Center."
+                        : archiveUnavailable
+                          ? "Please try again later."
+                          : "Browse completed rounds in the event archive."
+                    }
+                  />
                 </p>
               </Card>
             )}
             <ButtonLink href={nextEvent?.href ?? "/events"} className="mt-5 w-full">
-              {nextEvent
-                ? nextEvent.href === "/future-events"
-                  ? "View Race Calendar"
-                  : "Open Event"
-                : "Browse Events"}
+              <Tx
+                text={
+                  nextEvent
+                    ? nextEvent.href === "/future-events"
+                      ? "View Race Calendar"
+                      : "Open Event"
+                    : "Browse Events"
+                }
+              />
             </ButtonLink>
           </Reveal>
         </Container>
@@ -247,17 +266,21 @@ export default async function HomePage() {
           <div className="mt-6 grid gap-3 text-sm text-foreground/[0.68]">
             <span className="inline-flex items-center gap-2">
               <MapPin className="h-4 w-4 text-accent" />
-              {nextEvent?.country ?? "Location pending verified event data"}
+              <Tx text={nextEvent?.country ?? "Location pending verified event data"} />
             </span>
             <span className="inline-flex items-center gap-2">
               <Trophy className="h-4 w-4 text-accent" />
-              Official results appear only after review and apply
+              <Tx text={"Official results appear only after review and apply"} />
             </span>
           </div>
           <ButtonLink href={nextEvent?.href ?? "/events"} className="mt-8">
-            {nextEvent?.href === "/future-events"
-              ? "View Race Calendar"
-              : "Explore Event"}
+            <Tx
+              text={
+                nextEvent?.href === "/future-events"
+                  ? "View Race Calendar"
+                  : "Explore Event"
+              }
+            />
           </ButtonLink>
         </Reveal>
       </Container>
@@ -268,42 +291,60 @@ export default async function HomePage() {
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             <Card className="flex flex-col gap-4 p-6">
               <Trophy className="h-6 w-6 text-accent" />
-              <h3 className="text-xl font-semibold">Standings</h3>
+              <h3 className="text-xl font-semibold">
+                <Tx text={"Standings"} />
+              </h3>
               <p className="flex-1 text-sm leading-6 text-foreground/70">
-                {publishedStandingsCount === undefined
-                  ? "Standings temporarily unavailable."
-                  : publishedStandingsCount > 0
-                    ? `${publishedStandingsCount} published classification rows.`
-                    : "Official standings will appear after review and publication."}
+                <Tx
+                  text={
+                    publishedStandingsCount === undefined
+                      ? "Standings temporarily unavailable."
+                      : publishedStandingsCount > 0
+                        ? `${publishedStandingsCount} published classification rows.`
+                        : "Official standings will appear after review and publication."
+                  }
+                />
               </p>
               <ButtonLink href="/standings" variant="secondary">
-                View Standings
+                <Tx text={"View Standings"} />
               </ButtonLink>
             </Card>
             <Card className="flex flex-col gap-4 p-6">
               <Users className="h-6 w-6 text-accent" />
-              <h3 className="text-xl font-semibold">Riders</h3>
+              <h3 className="text-xl font-semibold">
+                <Tx text={"Riders"} />
+              </h3>
               <p className="flex-1 text-sm leading-6 text-foreground/70">
-                {summary
-                  ? `${summary.riderCount} public rider profiles.`
-                  : "Rider totals temporarily unavailable."}
+                <Tx
+                  text={
+                    summary
+                      ? `${summary.riderCount} public rider profiles.`
+                      : "Rider totals temporarily unavailable."
+                  }
+                />
               </p>
               <ButtonLink href="/riders" variant="secondary">
-                Explore Riders
+                <Tx text={"Explore Riders"} />
               </ButtonLink>
             </Card>
             <Card className="flex flex-col gap-4 p-6">
               <Mountain className="h-6 w-6 text-accent" />
-              <h3 className="text-xl font-semibold">Official and approved videos</h3>
+              <h3 className="text-xl font-semibold">
+                <Tx text={"Official and approved videos"} />
+              </h3>
               <p className="flex-1 text-sm leading-6 text-foreground/70">
-                {videos === null
-                  ? "Videos temporarily unavailable."
-                  : videos.length > 0
-                    ? `${videos.length} approved videos in the media archive.`
-                    : "No approved videos available yet."}
+                <Tx
+                  text={
+                    videos === null
+                      ? "Videos temporarily unavailable."
+                      : videos.length > 0
+                        ? `${videos.length} approved videos in the media archive.`
+                        : "No approved videos available yet."
+                  }
+                />
               </p>
               <ButtonLink href="/videos" variant="secondary">
-                View Videos
+                <Tx text={"View Videos"} />
               </ButtonLink>
             </Card>
           </div>
@@ -322,8 +363,12 @@ export default async function HomePage() {
               <Reveal key={stat.label} delay={index * 0.04}>
                 <Card className="p-5">
                   <Icon className="h-5 w-5 text-accent" />
-                  <p className="mt-8 text-3xl font-black">{stat.value}</p>
-                  <p className="mt-1 text-sm text-foreground/60">{stat.label}</p>
+                  <p className="mt-8 text-3xl font-black">
+                    <Tx text={stat.value} />
+                  </p>
+                  <p className="mt-1 text-sm text-foreground/60">
+                    <Tx text={stat.label} />
+                  </p>
                 </Card>
               </Reveal>
             );
@@ -343,7 +388,7 @@ export default async function HomePage() {
             ["Records", "/records"],
           ].map(([label, href]) => (
             <ButtonLink key={href} href={href} variant="secondary">
-              {label}
+              <Tx text={label} />
             </ButtonLink>
           ))}
         </div>
@@ -353,14 +398,15 @@ export default async function HomePage() {
         <Container className="py-20 text-center">
           <Medal className="mx-auto h-8 w-8 text-accent" />
           <h2 className="mx-auto mt-6 max-w-4xl text-4xl font-black uppercase leading-tight sm:text-6xl">
-            Enter the championship archive.
+            <Tx text={"Enter the championship archive."} />
           </h2>
           <p className="mx-auto mt-5 max-w-2xl text-white/60">
-            Browse recorded events, championship results and past seasons.
+            <Tx text={"Browse recorded events, championship results and past seasons."} />
           </p>
           <div className="mt-8 flex justify-center">
             <ButtonLink href="/events">
-              Explore Championship <Zap className="ml-2 h-4 w-4" />
+              <Tx text={"Explore Championship "} />
+              <Zap className="ml-2 h-4 w-4" />
             </ButtonLink>
           </div>
         </Container>

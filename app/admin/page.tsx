@@ -120,6 +120,20 @@ export default async function AdminDashboardPage() {
         </div>
       </section>
 
+      <Link
+        href="/admin/content"
+        className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-accent/50 bg-card p-5 hover:border-accent"
+      >
+        <div>
+          <h2 className="text-xl font-black">Site content editor</h2>
+          <p className="mt-1 text-sm text-foreground/70">
+            Add, replace or remove images and edit website records.
+          </p>
+        </div>
+        <span className="rounded-md bg-accent px-4 py-2 font-bold text-black">
+          Open editor
+        </span>
+      </Link>
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         {cards.map((card) => (
           <AdminStatCard key={card.label} {...card} />

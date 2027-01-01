@@ -1,3 +1,4 @@
+import { Tx, LocalizedElement } from "@/components/i18n/language-provider";
 import type { MediaItem } from "@prisma/client";
 import { safeHttpsUrl } from "@/lib/admin/media-rights";
 
@@ -15,7 +16,7 @@ export function LicensedPhotoGrid({ items }: { items: MediaItem[] }) {
   if (!photos.length)
     return (
       <p className="text-sm text-foreground/70">
-        No licensed photos available for this event yet.
+        <Tx text={"No licensed photos available for this event yet."} />
       </p>
     );
   return (
@@ -35,8 +36,8 @@ export function LicensedPhotoGrid({ items }: { items: MediaItem[] }) {
               className="block bg-black"
             >
               {/* Licensed source preview; retain aspect ratio and do not generate derivatives. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <LocalizedElement
+                as="img"
                 src={photo.url}
                 alt={photo.altText ?? photo.title ?? "Hard Enduro race photo"}
                 loading="lazy"
@@ -46,7 +47,9 @@ export function LicensedPhotoGrid({ items }: { items: MediaItem[] }) {
               />
             </a>
             <figcaption className="grid gap-2 p-4">
-              <span className="font-bold">{photo.title}</span>
+              <span className="font-bold">
+                <Tx text={photo.title} />
+              </span>
               <span className="text-xs text-foreground/70">{photo.creditText}</span>
               <div className="flex flex-wrap gap-3 text-xs">
                 <a
@@ -55,7 +58,7 @@ export function LicensedPhotoGrid({ items }: { items: MediaItem[] }) {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Original and attribution
+                  <Tx text={"Original and attribution"} />
                 </a>
                 {license && (
                   <a
@@ -64,7 +67,7 @@ export function LicensedPhotoGrid({ items }: { items: MediaItem[] }) {
                     target="_blank"
                     rel="noreferrer"
                   >
-                    License
+                    <Tx text={"License"} />
                   </a>
                 )}
               </div>

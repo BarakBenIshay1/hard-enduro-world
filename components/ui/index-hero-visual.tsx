@@ -1,3 +1,4 @@
+import { Tx } from "@/components/i18n/language-provider";
 import {
   Bike,
   CalendarDays,
@@ -106,9 +107,11 @@ export function IndexHeroVisual({ kind }: { kind: IndexHeroVisualKind }) {
             <Icon className="h-12 w-12 text-accent" aria-hidden="true" />
           </div>
           <div className="text-center">
-            <h2 className="text-2xl font-black">{config.title}</h2>
+            <h2 className="text-2xl font-black">
+              <Tx text={config.title} />
+            </h2>
             <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-white/62">
-              {config.subtitle}
+              <Tx text={config.subtitle} />
             </p>
           </div>
         </div>
@@ -148,8 +151,12 @@ function VisualCard({
       )}
     >
       <Icon className="h-4 w-4 text-accent" aria-hidden="true" />
-      <p className="mt-3 text-sm font-black">{label}</p>
-      <p className="mt-1 text-xs leading-5 text-white/54">{detail}</p>
+      <p className="mt-3 text-sm font-black">
+        <Tx text={label} />
+      </p>
+      <p className="mt-1 text-xs leading-5 text-white/54">
+        <Tx text={detail} />
+      </p>
     </div>
   );
 }

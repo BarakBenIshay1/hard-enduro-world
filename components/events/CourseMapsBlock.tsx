@@ -1,5 +1,6 @@
 "use client";
 
+import { Tx, LocalizedElement } from "@/components/i18n/language-provider";
 import { useMemo, useState } from "react";
 import { Check, Map as MapIcon } from "lucide-react";
 import { Card } from "@/components/ui/card";
@@ -31,17 +32,22 @@ export function CourseMapsBlock({ stages, racePhase }: CourseMapsBlockProps) {
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
-              Course Maps
+              <Tx text={"Course Maps"} />
             </p>
-            <h3 className="mt-1 text-xl font-black">Course Maps</h3>
+            <h3 className="mt-1 text-xl font-black">
+              <Tx text={"Course Maps"} />
+            </h3>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-foreground/[0.62]">
-              Browse the official stages of this event. Official course maps will appear
-              here after verification.
+              <Tx
+                text={
+                  "Browse the official stages of this event. Official course maps will appear here after verification."
+                }
+              />
             </p>
           </div>
         </div>
         <div className="mt-5 rounded-md border border-border bg-surface-muted px-4 py-3 text-sm font-semibold text-foreground/[0.66]">
-          Course maps will appear once official stage data is verified.
+          <Tx text={"Course maps will appear once official stage data is verified."} />
         </div>
       </Card>
     );
@@ -60,17 +66,26 @@ export function CourseMapsBlock({ stages, racePhase }: CourseMapsBlockProps) {
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
-            Course Maps
+            <Tx text={"Course Maps"} />
           </p>
-          <h3 className="mt-1 text-xl font-black">Course Maps</h3>
+          <h3 className="mt-1 text-xl font-black">
+            <Tx text={"Course Maps"} />
+          </h3>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-foreground/[0.62]">
-            Browse the official stages of this event. Official course maps will appear
-            here after verification.
+            <Tx
+              text={
+                "Browse the official stages of this event. Official course maps will appear here after verification."
+              }
+            />
           </p>
         </div>
       </div>
 
-      <div className="mt-5 overflow-x-auto pb-1" aria-label="Stage progress">
+      <LocalizedElement
+        as="div"
+        className="mt-5 overflow-x-auto pb-1"
+        aria-label="Stage progress"
+      >
         <div className="flex min-w-max items-center gap-2">
           {stages.map((stage, index) => (
             <StageProgressItem
@@ -81,9 +96,10 @@ export function CourseMapsBlock({ stages, racePhase }: CourseMapsBlockProps) {
             />
           ))}
         </div>
-      </div>
+      </LocalizedElement>
 
-      <div
+      <LocalizedElement
+        as="div"
         className="mt-4 flex gap-2 overflow-x-auto pb-1"
         role="tablist"
         aria-label="Course map stages"
@@ -106,7 +122,8 @@ export function CourseMapsBlock({ stages, racePhase }: CourseMapsBlockProps) {
               )}
             >
               <span className="block text-xs font-semibold uppercase tracking-[0.14em]">
-                Stage {stage.order}
+                <Tx text={"Stage "} />
+                {stage.order}
               </span>
               <span className="mt-1 block truncate text-sm font-black">{stage.name}</span>
               {hasVerifiedValue(stage.distance) ? (
@@ -117,7 +134,7 @@ export function CourseMapsBlock({ stages, racePhase }: CourseMapsBlockProps) {
             </button>
           );
         })}
-      </div>
+      </LocalizedElement>
 
       <div
         className={cn(
@@ -130,7 +147,9 @@ export function CourseMapsBlock({ stages, racePhase }: CourseMapsBlockProps) {
           <div className="absolute inset-0 opacity-70 [background-image:radial-gradient(circle_at_24%_24%,hsl(24_94%_52%/0.22),transparent_28%),linear-gradient(145deg,transparent_0_44%,hsl(0_0%_100%/0.08)_44%_45%,transparent_45%)]" />
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/72 to-transparent p-5">
             <MapIcon className="h-5 w-5 text-accent" aria-hidden="true" />
-            <h4 className="mt-4 text-2xl font-black">Official course map coming soon</h4>
+            <h4 className="mt-4 text-2xl font-black">
+              <Tx text={"Official course map coming soon"} />
+            </h4>
             <p className="mt-2 max-w-md text-sm leading-6 text-white/[0.64]">
               {selectedStage.name}
             </p>
@@ -152,8 +171,12 @@ export function CourseMapsBlock({ stages, racePhase }: CourseMapsBlockProps) {
 function RouteDetail({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-3 rounded-md border border-border bg-surface-muted px-3 py-2 text-sm">
-      <span className="text-foreground/[0.56]">{label}</span>
-      <span className="text-right font-semibold">{value}</span>
+      <span className="text-foreground/[0.56]">
+        <Tx text={label} />
+      </span>
+      <span className="text-right font-semibold">
+        <Tx text={value} />
+      </span>
     </div>
   );
 }

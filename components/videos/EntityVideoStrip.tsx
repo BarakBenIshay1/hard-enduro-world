@@ -1,5 +1,6 @@
 "use client";
 
+import { Tx } from "@/components/i18n/language-provider";
 import { EmptyState } from "@/components/ui/empty-state";
 import { VideoCard } from "./VideoCard";
 import type { VideoFeedItem } from "./types";
@@ -23,14 +24,14 @@ export function EntityVideoStrip({
     <section aria-labelledby={titleId(title)} className="grid gap-5">
       <div>
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
-          Video
+          <Tx text={"Video"} />
         </p>
         <h2 id={titleId(title)} className="mt-2 text-2xl font-black md:text-3xl">
-          {title}
+          <Tx text={title} />
         </h2>
         {description ? (
           <p className="mt-2 max-w-2xl text-sm leading-6 text-foreground/62">
-            {description}
+            <Tx text={description} />
           </p>
         ) : null}
       </div>

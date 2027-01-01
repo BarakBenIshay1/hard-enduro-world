@@ -1,5 +1,6 @@
 "use client";
 
+import { Tx, LocalizedElement } from "@/components/i18n/language-provider";
 import { useMemo, useState } from "react";
 import { ArrowRight, Bike, Factory, Flag, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -175,8 +176,8 @@ function ManufacturerCard({ manufacturer }: { manufacturer: ManufacturerCardData
         <div className="absolute inset-0 bg-[linear-gradient(135deg,hsl(0_0%_4%),hsl(220_10%_12%)_44%,hsl(20_86%_18%))]" />
         <div className="absolute left-5 top-5 flex h-16 w-16 items-center justify-center rounded-md border border-white/[0.16] bg-white/[0.08] text-white backdrop-blur">
           {manufacturer.logoUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element -- CMS logos are stored in approved media storage.
-            <img
+            <LocalizedElement
+              as="img"
               src={manufacturer.logoUrl}
               alt={`${manufacturer.name} logo`}
               className="h-full w-full object-contain p-2"
@@ -184,18 +185,20 @@ function ManufacturerCard({ manufacturer }: { manufacturer: ManufacturerCardData
           ) : (
             <>
               <Factory className="h-7 w-7 text-accent" aria-hidden="true" />
-              <span className="sr-only">Manufacturer brand badge placeholder</span>
+              <span className="sr-only">
+                <Tx text={"Manufacturer brand badge placeholder"} />
+              </span>
             </>
           )}
         </div>
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/62 to-transparent p-5 text-white">
           <Badge className="border-white/[0.16] bg-white/10 text-white">
-            {manufacturer.status}
+            <Tx text={manufacturer.status} />
           </Badge>
           <h2 className="mt-4 text-2xl font-semibold">{manufacturer.name}</h2>
           <p className="mt-2 inline-flex items-center gap-2 text-sm text-white/[0.64]">
             <Flag className="h-4 w-4 text-accent" />
-            {manufacturer.country}{" "}
+            <Tx text={manufacturer.country} />{" "}
             <span className="text-white/[0.42]">({manufacturer.countryCode})</span>
           </p>
         </div>
@@ -205,19 +208,22 @@ function ManufacturerCard({ manufacturer }: { manufacturer: ManufacturerCardData
         <div className="grid gap-2 text-sm text-foreground/[0.68]">
           <span className="inline-flex items-center gap-2">
             <Bike className="h-4 w-4 text-accent" />
-            {manufacturer.motorcycleModels.length} active model
-            {manufacturer.motorcycleModels.length === 1 ? "" : "s"}
+            {manufacturer.motorcycleModels.length}
+            <Tx text={" active model"} />
+            <Tx text={manufacturer.motorcycleModels.length === 1 ? "" : "s"} />
           </span>
           <span className="inline-flex items-center gap-2">
             <Users className="h-4 w-4 text-accent" />
-            {manufacturer.activeRiders} rider
-            {manufacturer.activeRiders === 1 ? "" : "s"}
-            {" using the brand"}
+            {manufacturer.activeRiders}
+            <Tx text={" rider"} />
+            <Tx text={manufacturer.activeRiders === 1 ? "" : "s"} />
+            <Tx text={" using the brand"} />
           </span>
           <span className="inline-flex items-center gap-2">
             <Factory className="h-4 w-4 text-accent" />
-            {manufacturer.activeTeams} factory connection
-            {manufacturer.activeTeams === 1 ? "" : "s"}
+            {manufacturer.activeTeams}
+            <Tx text={" factory connection"} />
+            <Tx text={manufacturer.activeTeams === 1 ? "" : "s"} />
           </span>
         </div>
 
@@ -228,11 +234,11 @@ function ManufacturerCard({ manufacturer }: { manufacturer: ManufacturerCardData
         {manufacturer.motorcycleModels.length > 0 ? (
           <div className="rounded-md border border-border bg-surface-muted p-3">
             <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-foreground/[0.48]">
-              Models
+              <Tx text={"Models"} />
             </p>
             <p className="mt-2 text-sm font-semibold text-foreground/[0.74]">
               {manufacturer.motorcycleModels.slice(0, 3).join(" / ")}
-              {manufacturer.motorcycleModels.length > 3 ? " / more" : ""}
+              <Tx text={manufacturer.motorcycleModels.length > 3 ? " / more" : ""} />
             </p>
           </div>
         ) : null}
@@ -240,7 +246,8 @@ function ManufacturerCard({ manufacturer }: { manufacturer: ManufacturerCardData
         <PerformanceSummary />
 
         <ButtonLink href={`/manufacturers/${manufacturer.slug}`} className="w-full">
-          Explore Manufacturer <ArrowRight className="ml-2 h-4 w-4" />
+          <Tx text={"Explore Manufacturer "} />
+          <ArrowRight className="ml-2 h-4 w-4" />
         </ButtonLink>
       </div>
     </Card>
@@ -250,7 +257,7 @@ function ManufacturerCard({ manufacturer }: { manufacturer: ManufacturerCardData
 function PerformanceSummary() {
   return (
     <div className="rounded-md border border-border bg-surface-muted p-3 text-sm font-semibold text-foreground/[0.62]">
-      Verified performance data coming soon
+      <Tx text={"Verified performance data coming soon"} />
     </div>
   );
 }
@@ -272,7 +279,9 @@ function FilterSelect({
 }) {
   return (
     <label className="grid gap-2 text-sm">
-      <span className="font-semibold text-foreground/[0.64]">{label}</span>
+      <span className="font-semibold text-foreground/[0.64]">
+        <Tx text={label} />
+      </span>
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
@@ -281,10 +290,14 @@ function FilterSelect({
           "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
         )}
       >
-        {includeAll ? <option value="all">All</option> : null}
+        {includeAll ? (
+          <option value="all">
+            <Tx text={"All"} />
+          </option>
+        ) : null}
         {options.map((option) => (
           <option key={option} value={option}>
-            {labels?.[option] ?? option}
+            <Tx text={labels?.[option] ?? option} />
           </option>
         ))}
       </select>

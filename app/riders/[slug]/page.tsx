@@ -1,3 +1,4 @@
+import { Tx } from "@/components/i18n/language-provider";
 import type { Metadata } from "next";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
@@ -165,7 +166,7 @@ export default async function RiderProfilePage({ params }: RiderProfilePageProps
         {rider.galleryPhotos.length > 0 && (
           <section aria-labelledby="rider-gallery-title">
             <h2 id="rider-gallery-title" className="mb-4 text-2xl font-bold">
-              Race gallery
+              <Tx text={"Race gallery"} />
             </h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {rider.galleryPhotos.map((photo) => (
@@ -194,7 +195,7 @@ export default async function RiderProfilePage({ params }: RiderProfilePageProps
 
         <div className="flex justify-start">
           <ButtonLink href="/riders" variant="secondary">
-            Back to Riders
+            <Tx text={"Back to Riders"} />
           </ButtonLink>
         </div>
       </Container>

@@ -1,3 +1,4 @@
+import { Tx } from "@/components/i18n/language-provider";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -39,15 +40,17 @@ export default async function LoginPage({ searchParams }: PageProps) {
         <div className="grid w-full gap-8 lg:grid-cols-[1fr_460px] lg:items-center">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-accent">
-              Admin Access
+              <Tx text={"Admin Access"} />
             </p>
             <h1 className="mt-4 text-4xl font-black leading-tight lg:text-6xl">
-              Authorized administrators only.
+              <Tx text={"Authorized administrators only."} />
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-7 text-foreground/[0.68]">
-              The public Hard Enduro World website remains open to everyone. This sign-in
-              area is only for internal source review, imports, audits, and
-              administration.
+              <Tx
+                text={
+                  "The public Hard Enduro World website remains open to everyone. This sign-in area is only for internal source review, imports, audits, and administration."
+                }
+              />
             </p>
           </div>
 
@@ -55,10 +58,15 @@ export default async function LoginPage({ searchParams }: PageProps) {
             <div className="flex h-12 w-12 items-center justify-center rounded-full border border-accent/30 bg-accent/10">
               <ShieldCheck className="h-6 w-6 text-accent" aria-hidden="true" />
             </div>
-            <h2 className="mt-5 text-2xl font-black">Sign in with Supabase</h2>
+            <h2 className="mt-5 text-2xl font-black">
+              <Tx text={"Sign in with Supabase"} />
+            </h2>
             <p className="mt-3 text-sm leading-6 text-foreground/[0.64]">
-              Continue with the configured Google account. Access is granted only after
-              Supabase authentication and server-side role verification.
+              <Tx
+                text={
+                  "Continue with the configured Google account. Access is granted only after Supabase authentication and server-side role verification."
+                }
+              />
             </p>
 
             {params?.error ? <LoginError code={params.error} /> : null}
@@ -69,7 +77,7 @@ export default async function LoginPage({ searchParams }: PageProps) {
                 type="submit"
                 className="inline-flex h-11 w-full items-center justify-center rounded-md bg-accent px-5 text-sm font-black uppercase tracking-[0.12em] text-black transition hover:bg-gold focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 focus:ring-offset-surface"
               >
-                Continue with Google
+                <Tx text={"Continue with Google"} />
               </button>
             </form>
 
@@ -78,10 +86,10 @@ export default async function LoginPage({ searchParams }: PageProps) {
                 href="/"
                 className="font-semibold text-foreground/[0.62] hover:text-accent"
               >
-                Return to public site
+                <Tx text={"Return to public site"} />
               </Link>
               <span className="text-xs uppercase tracking-[0.16em] text-foreground/[0.42]">
-                Protected
+                <Tx text={"Protected"} />
               </span>
             </div>
           </Card>
@@ -103,7 +111,7 @@ function LoginError({ code }: { code: string }) {
 
   return (
     <div className="mt-5 rounded-md border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-200">
-      {message}
+      <Tx text={message} />
     </div>
   );
 }

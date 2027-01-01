@@ -1,5 +1,6 @@
 "use client";
 
+import { Tx, LocalizedElement } from "@/components/i18n/language-provider";
 import { useState } from "react";
 import { cn } from "@/lib/cn";
 import {
@@ -39,7 +40,8 @@ export function EventCover({
     priority ? "text-3xl sm:text-5xl lg:text-7xl" : "text-2xl sm:text-3xl",
   );
   return (
-    <figure
+    <LocalizedElement
+      as="figure"
       className="w-full overflow-hidden bg-black text-white"
       aria-label={name + " event cover"}
     >
@@ -54,8 +56,8 @@ export function EventCover({
         )}
       >
         {image && (
-          // eslint-disable-next-line @next/next/no-img-element -- approved licensed photos are locally hosted or explicitly provided.
-          <img
+          <LocalizedElement
+            as="img"
             src={image.url}
             alt={image.context}
             loading={priority ? "eager" : "lazy"}
@@ -75,7 +77,7 @@ export function EventCover({
               aria-hidden="true"
             />
             <div
-              className="absolute inset-y-0 left-0 w-[80%] bg-gradient-to-r from-black/50 to-transparent"
+              className="absolute inset-y-0 start-0 w-[80%] bg-gradient-to-r rtl:bg-gradient-to-l from-black/50 to-transparent"
               aria-hidden="true"
             />
             <div className="absolute inset-0 flex flex-col justify-between p-4 sm:p-6 lg:p-8">
@@ -99,11 +101,15 @@ export function EventCover({
               </div>
               <div>
                 <p className="mb-2 text-xs font-bold uppercase tracking-[.18em] text-orange-200">
-                  {country}
+                  <Tx text={country} />
                 </p>
-                <Heading className={headingClass}>{title}</Heading>
+                <Heading className={headingClass}>
+                  <Tx text={title} />
+                </Heading>
                 {dateLabel && (
-                  <p className="mt-2 text-sm font-bold text-white/90">{dateLabel}</p>
+                  <p className="mt-2 text-sm font-bold text-white/90">
+                    <Tx text={dateLabel} />
+                  </p>
                 )}
               </div>
             </div>
@@ -113,7 +119,7 @@ export function EventCover({
       {poster && (
         <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-3">
           <Heading className="text-xl font-black">
-            {title} {year}
+            <Tx text={title} /> {year}
           </Heading>
           {raceStatus && <RaceStatusBadge raceStatus={raceStatus} />}
         </div>
@@ -121,10 +127,18 @@ export function EventCover({
       <figcaption className="flex flex-wrap items-center gap-x-1.5 gap-y-1 border-t border-white/10 bg-black px-3 py-2 text-[11px] leading-snug text-white/75">
         {image ? (
           <>
-            <span className="font-semibold">{eventCoverCaption(image, year)}</span>
-            {image.kind === "region" && <span>· {image.context}</span>}
+            <span className="font-semibold">
+              <Tx text={eventCoverCaption(image, year)} />
+            </span>
+            {image.kind === "region" && (
+              <span>
+                · <Tx text={image.context} />
+              </span>
+            )}
             {image.kind !== "poster" && image.kind !== "manual" && (
-              <span>· Independent event cover</span>
+              <span>
+                <Tx text={"· Independent event cover"} />
+              </span>
             )}
             {image.sourceUrl && image.credit && (
               <>
@@ -148,18 +162,22 @@ export function EventCover({
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  {image.licenseLabel ?? "License"}
+                  <Tx text={image.licenseLabel ?? "License"} />
                 </a>
               </>
             )}
             {image.credit && image.kind !== "poster" && (
-              <span>· Display crop / WebP preview</span>
+              <span>
+                <Tx text={"· Display crop / WebP preview"} />
+              </span>
             )}
           </>
         ) : (
-          <span>Independent event cover · Official poster not available</span>
+          <span>
+            <Tx text={"Independent event cover · Official poster not available"} />
+          </span>
         )}
       </figcaption>
-    </figure>
+    </LocalizedElement>
   );
 }

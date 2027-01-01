@@ -1,3 +1,4 @@
+import { Tx, LocalizedElement } from "@/components/i18n/language-provider";
 import type { Metadata } from "next";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -128,11 +129,13 @@ export default async function TeamProfilePage({ params }: TeamProfilePageProps) 
           <div className="flex flex-wrap gap-3 text-sm text-white/[0.68]">
             <span className="inline-flex items-center gap-2">
               <Flag className="h-4 w-4 text-accent" />
-              {team.country?.name ?? "International"} ({team.country?.isoCode ?? "TBC"})
+              <Tx text={team.country?.name ?? "International"} /> (
+              <Tx text={team.country?.isoCode ?? "TBC"} />)
             </span>
             <span className="inline-flex items-center gap-2">
               <Building2 className="h-4 w-4 text-accent" />
-              Founded {foundationYear}
+              <Tx text={"Founded "} />
+              {foundationYear}
             </span>
             <span className="inline-flex items-center gap-2">
               <Bike className="h-4 w-4 text-accent" />
@@ -148,8 +151,8 @@ export default async function TeamProfilePage({ params }: TeamProfilePageProps) 
             <div className="absolute inset-0 bg-[linear-gradient(135deg,hsl(0_0%_4%),hsl(220_10%_12%)_46%,hsl(18_82%_20%))]" />
             <div className="absolute left-6 top-6 flex h-24 w-24 items-center justify-center rounded-md border border-white/[0.16] bg-white/[0.08] text-white backdrop-blur">
               {team.logoUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element -- CMS logos are stored in approved media storage.
-                <img
+                <LocalizedElement
+                  as="img"
                   src={team.logoUrl}
                   alt={`${team.name} logo`}
                   className="h-full w-full object-contain p-3"
@@ -157,13 +160,15 @@ export default async function TeamProfilePage({ params }: TeamProfilePageProps) 
               ) : (
                 <>
                   <Building2 className="h-10 w-10 text-accent" aria-hidden="true" />
-                  <span className="sr-only">Team logo placeholder</span>
+                  <span className="sr-only">
+                    <Tx text={"Team logo placeholder"} />
+                  </span>
                 </>
               )}
             </div>
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/64 to-transparent p-6 text-white">
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-white/[0.52]">
-                Team profile
+                <Tx text={"Team profile"} />
               </p>
               <h2 className="mt-2 text-3xl font-black">{team.name}</h2>
             </div>
@@ -234,19 +239,19 @@ export default async function TeamProfilePage({ params }: TeamProfilePageProps) 
                   <div className="absolute inset-0 bg-[linear-gradient(135deg,hsl(0_0%_5%),hsl(220_10%_13%)_48%,hsl(24_92%_18%))]" />
                   <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/60 to-transparent p-5 text-white">
                     <p className="text-xs uppercase tracking-[0.2em] text-white/[0.46]">
-                      Rider photo placeholder
+                      <Tx text={"Rider photo placeholder"} />
                     </p>
                     <h3 className="mt-2 text-2xl font-semibold">
                       {rider.firstName} {rider.lastName}
                     </h3>
                     <p className="mt-2 text-sm text-white/[0.64]">
-                      {rider.country?.name ?? "Country TBC"}
+                      <Tx text={rider.country?.name ?? "Country TBC"} />
                     </p>
                   </div>
                 </div>
                 <div className="grid gap-4 p-5">
                   <p className="text-sm text-foreground/[0.64]">
-                    {manufacturer?.name ?? "TBC"} {motorcycle?.model ?? ""}
+                    <Tx text={manufacturer?.name ?? "TBC"} /> {motorcycle?.model ?? ""}
                   </p>
                   <div className="grid grid-cols-2 gap-2">
                     <MiniMetric
@@ -259,7 +264,7 @@ export default async function TeamProfilePage({ params }: TeamProfilePageProps) 
                     />
                   </div>
                   <ButtonLink href={`/riders/${rider.slug}`} variant="secondary">
-                    Open Rider
+                    <Tx text={"Open Rider"} />
                   </ButtonLink>
                 </div>
               </Card>
@@ -293,7 +298,7 @@ export default async function TeamProfilePage({ params }: TeamProfilePageProps) 
                         "Podiums",
                       ].map((heading) => (
                         <th key={heading} className="px-5 py-4 font-semibold">
-                          {heading}
+                          <Tx text={heading} />
                         </th>
                       ))}
                     </tr>
@@ -305,13 +310,13 @@ export default async function TeamProfilePage({ params }: TeamProfilePageProps) 
                           {career.rider.firstName} {career.rider.lastName}
                         </td>
                         <td className="px-5 py-4 text-white/[0.64]">
-                          {career.manufacturer?.name ?? "TBC"}
+                          <Tx text={career.manufacturer?.name ?? "TBC"} />
                         </td>
                         <td className="px-5 py-4 text-white/[0.64]">
-                          {career.motorcycle?.model ?? "TBC"}
+                          <Tx text={career.motorcycle?.model ?? "TBC"} />
                         </td>
                         <td className="px-5 py-4 text-accent">
-                          {formatOptional(career.championshipPosition)}
+                          <Tx text={formatOptional(career.championshipPosition)} />
                         </td>
                         <td className="px-5 py-4 font-mono">{career.points}</td>
                         <td className="px-5 py-4">{career.wins}</td>
@@ -332,12 +337,12 @@ export default async function TeamProfilePage({ params }: TeamProfilePageProps) 
             />
             <Card className="mt-8 p-6">
               <p className="text-sm uppercase tracking-[0.18em] text-white/[0.48]">
-                Current manufacturer
+                <Tx text={"Current manufacturer"} />
               </p>
               <p className="mt-3 text-3xl font-black">{currentManufacturer}</p>
               <div className="mt-8 border-t border-white/10 pt-6">
                 <p className="text-sm uppercase tracking-[0.18em] text-white/[0.48]">
-                  Previous partnerships
+                  <Tx text={"Previous partnerships"} />
                 </p>
                 <div className="mt-4 flex flex-wrap gap-2">
                   {(previousManufacturers.length > 0
@@ -373,7 +378,7 @@ export default async function TeamProfilePage({ params }: TeamProfilePageProps) 
                     {["Event", "Date", "Rider", "Position", "Status", "Points"].map(
                       (heading) => (
                         <th key={heading} className="px-5 py-4 font-semibold">
-                          {heading}
+                          <Tx text={heading} />
                         </th>
                       ),
                     )}
@@ -384,17 +389,19 @@ export default async function TeamProfilePage({ params }: TeamProfilePageProps) 
                     <tr key={result.id} className="border-t border-border">
                       <td className="px-5 py-4 font-semibold">{result.event.name}</td>
                       <td className="px-5 py-4 text-foreground/[0.62]">
-                        {formatDate(result.event.startDate)}
+                        <Tx text={formatDate(result.event.startDate)} />
                       </td>
                       <td className="px-5 py-4">
                         {result.rider.firstName} {result.rider.lastName}
                       </td>
                       <td className="px-5 py-4 text-accent">
-                        {formatOptional(result.overallPosition)}
+                        <Tx text={formatOptional(result.overallPosition)} />
                       </td>
-                      <td className="px-5 py-4">{result.status}</td>
+                      <td className="px-5 py-4">
+                        <Tx text={result.status} />
+                      </td>
                       <td className="px-5 py-4 font-mono">
-                        {formatOptional(result.points)}
+                        <Tx text={formatOptional(result.points)} />
                       </td>
                     </tr>
                   ))}
@@ -417,16 +424,24 @@ export default async function TeamProfilePage({ params }: TeamProfilePageProps) 
                   <div>
                     <p className="text-2xl font-black">{row.year}</p>
                     <p className="text-sm text-foreground/[0.56]">
-                      {row.riders} rider{row.riders === 1 ? "" : "s"}
+                      {row.riders}
+                      <Tx text={" rider"} />
+                      <Tx text={row.riders === 1 ? "" : "s"} />
                     </p>
                   </div>
                   <div>
                     <h3 className="font-semibold">{row.manufacturers.join(", ")}</h3>
                     <p className="mt-1 text-sm text-foreground/[0.58]">
-                      {row.wins} wins • {row.podiums} podiums
+                      {row.wins}
+                      <Tx text={" wins • "} />
+                      {row.podiums}
+                      <Tx text={" podiums"} />
                     </p>
                   </div>
-                  <div className="font-mono text-sm">{row.points} pts</div>
+                  <div className="font-mono text-sm">
+                    {row.points}
+                    <Tx text={" pts"} />
+                  </div>
                 </div>
               </Card>
             ))}
@@ -447,9 +462,11 @@ export default async function TeamProfilePage({ params }: TeamProfilePageProps) 
                 <div className="grid gap-4 md:grid-cols-[110px_1fr] md:items-start">
                   <p className="text-2xl font-black text-accent">{item.year}</p>
                   <div>
-                    <h3 className="text-lg font-semibold">{item.title}</h3>
+                    <h3 className="text-lg font-semibold">
+                      <Tx text={item.title} />
+                    </h3>
                     <p className="mt-2 text-sm leading-6 text-foreground/[0.64]">
-                      {item.description}
+                      <Tx text={item.description} />
                     </p>
                   </div>
                 </div>
@@ -484,7 +501,7 @@ export default async function TeamProfilePage({ params }: TeamProfilePageProps) 
 
       <Container className="py-12">
         <ButtonLink href="/teams" variant="secondary">
-          Back to Teams
+          <Tx text={"Back to Teams"} />
         </ButtonLink>
       </Container>
     </main>
@@ -503,8 +520,12 @@ function InfoCard({
   return (
     <Card className="p-5">
       <Icon className="h-5 w-5 text-accent" aria-hidden="true" />
-      <p className="mt-5 text-sm text-foreground/[0.56]">{label}</p>
-      <p className="mt-1 font-semibold">{value}</p>
+      <p className="mt-5 text-sm text-foreground/[0.56]">
+        <Tx text={label} />
+      </p>
+      <p className="mt-1 font-semibold">
+        <Tx text={value} />
+      </p>
     </Card>
   );
 }
@@ -522,9 +543,11 @@ function SummaryCard({
     <Card className="p-5">
       <Icon className="h-5 w-5 text-accent" aria-hidden="true" />
       <p className="mt-6 text-xs uppercase tracking-[0.16em] text-foreground/[0.48]">
-        {label}
+        <Tx text={label} />
       </p>
-      <p className="mt-2 text-2xl font-black">{value}</p>
+      <p className="mt-2 text-2xl font-black">
+        <Tx text={value} />
+      </p>
     </Card>
   );
 }
@@ -532,9 +555,11 @@ function SummaryCard({
 function MiniMetric({ label, value }: { label: string; value: number }) {
   return (
     <div className="rounded-md border border-border bg-surface-muted p-3">
-      <p className="text-xl font-black">{value}</p>
+      <p className="text-xl font-black">
+        <Tx text={value} />
+      </p>
       <p className="mt-1 text-[0.68rem] uppercase tracking-[0.16em] text-foreground/[0.48]">
-        {label}
+        <Tx text={label} />
       </p>
     </div>
   );

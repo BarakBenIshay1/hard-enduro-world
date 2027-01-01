@@ -1,3 +1,4 @@
+import { Tx } from "@/components/i18n/language-provider";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
@@ -16,22 +17,29 @@ export default function AboutPage() {
       />
       <Container className="grid gap-6 py-12">
         <Card className="p-6">
-          <h2 className="text-2xl font-semibold">How the archive works</h2>
+          <h2 className="text-2xl font-semibold">
+            <Tx text={"How the archive works"} />
+          </h2>
           <p className="mt-3 max-w-3xl leading-7 text-foreground/70">
-            Public records are maintained through a review process. Missing results,
-            timing, biographies and media are shown as unavailable rather than filled with
-            estimates. Published records may be updated as more official evidence becomes
-            available.
+            <Tx
+              text={
+                "Public records are maintained through a review process. Missing results, timing, biographies and media are shown as unavailable rather than filled with estimates. Published records may be updated as more official evidence becomes available."
+              }
+            />
           </p>
           <p className="mt-3 max-w-3xl leading-7 text-foreground/70">
-            Hard Enduro World is an independent data platform, not an official timing or
-            governing-body service. For authoritative announcements, use the official
-            source links on event pages.
+            <Tx
+              text={
+                "Hard Enduro World is an independent data platform, not an official timing or governing-body service. For authoritative announcements, use the official source links on event pages."
+              }
+            />
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <ButtonLink href="/events">Browse events</ButtonLink>
+            <ButtonLink href="/events">
+              <Tx text={"Browse events"} />
+            </ButtonLink>
             <ButtonLink href="/history" variant="secondary">
-              Season archive
+              <Tx text={"Season archive"} />
             </ButtonLink>
           </div>
         </Card>

@@ -1,3 +1,4 @@
+import { Tx, LocalizedElement } from "@/components/i18n/language-provider";
 import type { Metadata } from "next";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -142,12 +143,14 @@ export default async function MotorcycleProfilePage({
             </span>
             <span className="inline-flex items-center gap-2">
               <Gauge className="h-4 w-4 text-accent" />
-              {formatOptional(motorcycle.engineCc)} cc •{" "}
-              {formatStrokeType(motorcycle.strokeType)}
+              <Tx text={formatOptional(motorcycle.engineCc)} />
+              <Tx text={" cc •"} /> {formatStrokeType(motorcycle.strokeType)}
             </span>
             <span className="inline-flex items-center gap-2">
               <Users className="h-4 w-4 text-accent" />
-              {riders.length} rider{riders.length === 1 ? "" : "s"}
+              {riders.length}
+              <Tx text={" rider"} />
+              <Tx text={riders.length === 1 ? "" : "s"} />
             </span>
           </div>
         </div>
@@ -157,8 +160,8 @@ export default async function MotorcycleProfilePage({
         <Card className="overflow-hidden">
           <div className="relative min-h-[460px] bg-black">
             {motorcycle.heroImage ? (
-              // eslint-disable-next-line @next/next/no-img-element -- CMS media uses approved Supabase Storage URLs.
-              <img
+              <LocalizedElement
+                as="img"
                 src={motorcycle.heroImage}
                 alt={name}
                 className="absolute inset-0 h-full w-full object-cover"
@@ -168,14 +171,20 @@ export default async function MotorcycleProfilePage({
                 <div className="absolute inset-0 bg-[linear-gradient(135deg,hsl(0_0%_4%),hsl(220_10%_12%)_46%,hsl(22_88%_18%))]" />
                 <div className="absolute left-6 top-6 flex h-24 w-24 items-center justify-center rounded-md border border-white/[0.16] bg-white/[0.08] text-white backdrop-blur">
                   <Bike className="h-10 w-10 text-accent" aria-hidden="true" />
-                  <span className="sr-only">Motorcycle image placeholder</span>
+                  <span className="sr-only">
+                    <Tx text={"Motorcycle image placeholder"} />
+                  </span>
                 </div>
               </>
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-black via-black/38 to-transparent" />
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/64 to-transparent p-6 text-white">
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-white/[0.52]">
-                {motorcycle.heroImage ? "Motorcycle hero image" : "Motorcycle profile"}
+                <Tx
+                  text={
+                    motorcycle.heroImage ? "Motorcycle hero image" : "Motorcycle profile"
+                  }
+                />
               </p>
               <h2 className="mt-2 text-3xl font-black">{name}</h2>
             </div>
@@ -256,9 +265,11 @@ export default async function MotorcycleProfilePage({
                   {specRows.map(([label, value]) => (
                     <tr key={label} className="border-t border-border first:border-t-0">
                       <th className="w-56 bg-surface-muted px-5 py-4 font-semibold">
-                        {label}
+                        <Tx text={label} />
                       </th>
-                      <td className="px-5 py-4 text-foreground/[0.68]">{value}</td>
+                      <td className="px-5 py-4 text-foreground/[0.68]">
+                        <Tx text={value} />
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -277,16 +288,19 @@ export default async function MotorcycleProfilePage({
             <Factory className="h-8 w-8 text-accent" aria-hidden="true" />
             <h3 className="mt-5 text-3xl font-black">{motorcycle.manufacturer.name}</h3>
             <p className="mt-3 text-sm leading-6 text-foreground/[0.64]">
-              {motorcycle.manufacturer.country?.name ?? "Country TBC"} manufacturer
-              profile connected to this motorcycle through the Prisma manufacturer
-              relation.
+              <Tx text={motorcycle.manufacturer.country?.name ?? "Country TBC"} />
+              <Tx
+                text={
+                  " manufacturer profile connected to this motorcycle through the Prisma manufacturer relation."
+                }
+              />
             </p>
             <ButtonLink
               href={`/manufacturers/${motorcycle.manufacturer.slug}`}
               variant="secondary"
               className="mt-6"
             >
-              Open Manufacturer
+              <Tx text={"Open Manufacturer"} />
             </ButtonLink>
           </Card>
         </section>
@@ -307,20 +321,21 @@ export default async function MotorcycleProfilePage({
                 return (
                   <Card key={rider.id} className="bg-white/[0.045] p-5 text-white">
                     <p className="text-xs uppercase tracking-[0.18em] text-white/[0.48]">
-                      {rider.country?.name ?? "Country TBC"}
+                      <Tx text={rider.country?.name ?? "Country TBC"} />
                     </p>
                     <h3 className="mt-2 text-xl font-semibold">
                       {rider.firstName} {rider.lastName}
                     </h3>
                     <p className="mt-2 text-sm text-white/[0.62]">
-                      {standing?.points ?? 0} points
+                      {standing?.points ?? 0}
+                      <Tx text={" points"} />
                     </p>
                     <ButtonLink
                       href={`/riders/${rider.slug}`}
                       variant="secondary"
                       className="mt-5"
                     >
-                      Open Rider
+                      <Tx text={"Open Rider"} />
                     </ButtonLink>
                   </Card>
                 );
@@ -336,11 +351,15 @@ export default async function MotorcycleProfilePage({
             />
             <Card className="mt-8 bg-white/[0.045] p-6 text-white">
               <SlidersHorizontal className="h-8 w-8 text-accent" aria-hidden="true" />
-              <h3 className="mt-5 text-2xl font-black">Comparison engine reserved</h3>
+              <h3 className="mt-5 text-2xl font-black">
+                <Tx text={"Comparison engine reserved"} />
+              </h3>
               <p className="mt-3 text-sm leading-6 text-white/[0.64]">
-                Prepared for comparisons such as KTM 300 EXC vs Husqvarna TE 300, GASGAS
-                EC 300 vs Beta RR 300, finish rate, DNF rate, wins, podiums, and rider
-                usage.
+                <Tx
+                  text={
+                    "Prepared for comparisons such as KTM 300 EXC vs Husqvarna TE 300, GASGAS EC 300 vs Beta RR 300, finish rate, DNF rate, wins, podiums, and rider usage."
+                  }
+                />
               </p>
             </Card>
           </section>
@@ -362,7 +381,7 @@ export default async function MotorcycleProfilePage({
                     {["Event", "Date", "Rider", "Position", "Status", "Points"].map(
                       (heading) => (
                         <th key={heading} className="px-5 py-4 font-semibold">
-                          {heading}
+                          <Tx text={heading} />
                         </th>
                       ),
                     )}
@@ -373,17 +392,19 @@ export default async function MotorcycleProfilePage({
                     <tr key={result.id} className="border-t border-border">
                       <td className="px-5 py-4 font-semibold">{result.event.name}</td>
                       <td className="px-5 py-4 text-foreground/[0.62]">
-                        {formatDate(result.event.startDate)}
+                        <Tx text={formatDate(result.event.startDate)} />
                       </td>
                       <td className="px-5 py-4">
                         {result.rider.firstName} {result.rider.lastName}
                       </td>
                       <td className="px-5 py-4 text-accent">
-                        {formatOptional(result.overallPosition)}
+                        <Tx text={formatOptional(result.overallPosition)} />
                       </td>
-                      <td className="px-5 py-4">{result.status}</td>
+                      <td className="px-5 py-4">
+                        <Tx text={result.status} />
+                      </td>
                       <td className="px-5 py-4 font-mono">
-                        {formatOptional(result.points)}
+                        <Tx text={formatOptional(result.points)} />
                       </td>
                     </tr>
                   ))}
@@ -443,7 +464,7 @@ export default async function MotorcycleProfilePage({
 
       <Container className="py-12">
         <ButtonLink href="/motorcycles" variant="secondary">
-          Back to Motorcycles
+          <Tx text={"Back to Motorcycles"} />
         </ButtonLink>
       </Container>
     </main>
@@ -462,8 +483,12 @@ function InfoCard({
   return (
     <Card className="p-5">
       <Icon className="h-5 w-5 text-accent" aria-hidden="true" />
-      <p className="mt-5 text-sm text-foreground/[0.56]">{label}</p>
-      <p className="mt-1 font-semibold">{value}</p>
+      <p className="mt-5 text-sm text-foreground/[0.56]">
+        <Tx text={label} />
+      </p>
+      <p className="mt-1 font-semibold">
+        <Tx text={value} />
+      </p>
     </Card>
   );
 }
@@ -481,9 +506,11 @@ function SummaryCard({
     <Card className="p-5">
       <Icon className="h-5 w-5 text-accent" aria-hidden="true" />
       <p className="mt-6 text-xs uppercase tracking-[0.16em] text-foreground/[0.48]">
-        {label}
+        <Tx text={label} />
       </p>
-      <p className="mt-2 text-2xl font-black">{value}</p>
+      <p className="mt-2 text-2xl font-black">
+        <Tx text={value} />
+      </p>
     </Card>
   );
 }
@@ -491,8 +518,12 @@ function SummaryCard({
 function PerformanceRow({ label, value }: { label: string; value: number | string }) {
   return (
     <Card className="flex items-center justify-between gap-4 p-5">
-      <p className="font-semibold">{label}</p>
-      <p className="font-mono text-lg text-accent">{value}</p>
+      <p className="font-semibold">
+        <Tx text={label} />
+      </p>
+      <p className="font-mono text-lg text-accent">
+        <Tx text={value} />
+      </p>
     </Card>
   );
 }

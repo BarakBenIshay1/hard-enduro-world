@@ -74,3 +74,31 @@ a {
     animation-iteration-count: 1 !important;
   }
 }
+
+/* Public Hebrew layout: logical flex/grid order, readable Hebrew and mirrored direction arrows.
+   The original wordmark, images, race times and numeric values themselves are not flipped. */
+html[lang="he"] body {
+  font-family: Arial, "Noto Sans Hebrew", sans-serif;
+}
+html[dir="rtl"] .text-left {
+  text-align: right;
+}
+html[dir="rtl"] .text-right {
+  text-align: left;
+}
+html[dir="rtl"] .lucide-arrow-right,
+html[dir="rtl"] .lucide-arrow-left,
+html[dir="rtl"] .lucide-chevron-right,
+html[dir="rtl"] .lucide-chevron-left {
+  transform: scaleX(-1);
+}
+html[dir="rtl"] .uppercase {
+  letter-spacing: normal;
+}
+html[dir="rtl"] .tabular-nums {
+  unicode-bidi: isolate;
+}
+html[dir="rtl"] input[type="search"],
+html[dir="rtl"] input[type="text"] {
+  text-align: start;
+}

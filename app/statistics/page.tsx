@@ -1,3 +1,4 @@
+import { Tx } from "@/components/i18n/language-provider";
 import type { Metadata } from "next";
 import { Bike, Factory, Flag, ListChecks, Trophy, Users } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
@@ -42,9 +43,11 @@ export default async function StatisticsPage() {
         description="Explore result-driven championship statistics across riders, countries, teams, manufacturers, motorcycles, finishes, DNFs, and points leaders."
       >
         <div className="flex flex-wrap gap-3">
-          <ButtonLink href="/results">Open Results</ButtonLink>
+          <ButtonLink href="/results">
+            <Tx text={"Open Results"} />
+          </ButtonLink>
           <ButtonLink href="/standings" variant="secondary">
-            Open Standings
+            <Tx text={"Open Standings"} />
           </ButtonLink>
         </div>
       </PageHero>

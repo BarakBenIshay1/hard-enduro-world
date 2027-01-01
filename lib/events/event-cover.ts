@@ -79,7 +79,6 @@ export function chooseEventCover(
   const poster = eligible.find(
     (cover) => cover.kind === "poster" && cover.photoYear === editionYear,
   );
-  if (poster) return poster;
   const manual = safeEventCoverUrl(heroImage);
   if (manual) {
     return {
@@ -93,6 +92,7 @@ export function chooseEventCover(
       licenseLabel: null,
     };
   }
+  if (poster) return poster;
   return (
     eligible.sort(
       (a, b) => eventCoverPriority(b, editionYear) - eventCoverPriority(a, editionYear),

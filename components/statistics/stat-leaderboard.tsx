@@ -1,3 +1,4 @@
+import { Tx } from "@/components/i18n/language-provider";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Card } from "@/components/ui/card";
@@ -20,9 +21,13 @@ export function StatLeaderboard({ title, description, rows }: StatLeaderboardPro
   return (
     <Card className="overflow-hidden">
       <div className="border-b border-border p-5">
-        <h3 className="text-xl font-black">{title}</h3>
+        <h3 className="text-xl font-black">
+          <Tx text={title} />
+        </h3>
         {description ? (
-          <p className="mt-2 text-sm leading-6 text-foreground/[0.62]">{description}</p>
+          <p className="mt-2 text-sm leading-6 text-foreground/[0.62]">
+            <Tx text={description} />
+          </p>
         ) : null}
       </div>
       <div className="divide-y divide-border">
@@ -40,17 +45,23 @@ export function StatLeaderboard({ title, description, rows }: StatLeaderboardPro
                   href={row.href}
                   className="inline-flex items-center gap-2 font-semibold transition hover:text-accent"
                 >
-                  {row.label}
+                  <Tx text={row.label} />
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               ) : (
-                <p className="font-semibold">{row.label}</p>
+                <p className="font-semibold">
+                  <Tx text={row.label} />
+                </p>
               )}
               {row.detail ? (
-                <p className="mt-1 text-xs text-foreground/[0.52]">{row.detail}</p>
+                <p className="mt-1 text-xs text-foreground/[0.52]">
+                  <Tx text={row.detail} />
+                </p>
               ) : null}
             </div>
-            <span className="font-mono text-lg font-black text-accent">{row.value}</span>
+            <span className="font-mono text-lg font-black text-accent">
+              <Tx text={row.value} />
+            </span>
           </div>
         ))}
       </div>

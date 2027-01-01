@@ -1,3 +1,4 @@
+import { Tx } from "@/components/i18n/language-provider";
 import {
   getReportedResultTeam,
   getReportedResultCountryCode,
@@ -130,7 +131,7 @@ export default async function ResultsPage() {
           />
           <Card className="p-5">
             <p className="text-xs uppercase tracking-[0.18em] text-foreground/[0.48]">
-              Rows loaded
+              <Tx text={"Rows loaded"} />
             </p>
             <p className="mt-2 text-3xl font-black text-accent">{rows.length}</p>
           </Card>

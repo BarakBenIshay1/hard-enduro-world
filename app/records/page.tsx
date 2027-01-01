@@ -1,3 +1,4 @@
+import { Tx } from "@/components/i18n/language-provider";
 import type { Metadata } from "next";
 import { Clock, Trophy } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
@@ -44,9 +45,11 @@ export default async function RecordsPage() {
         description="Explore record cards and ranking tables derived from reviewed public results and standings data."
       >
         <div className="flex flex-wrap gap-3">
-          <ButtonLink href="/statistics">Open Statistics</ButtonLink>
+          <ButtonLink href="/statistics">
+            <Tx text={"Open Statistics"} />
+          </ButtonLink>
           <ButtonLink href="/results" variant="secondary">
-            Open Results
+            <Tx text={"Open Results"} />
           </ButtonLink>
         </div>
       </PageHero>

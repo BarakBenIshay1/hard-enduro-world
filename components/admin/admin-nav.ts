@@ -53,6 +53,12 @@ export const adminNavGroups: AdminNavGroup[] = [
     label: "Content",
     items: [
       {
+        label: "Site content editor",
+        href: "/admin/content",
+        description: "Manage text and photos",
+        icon: LayoutDashboard,
+      },
+      {
         label: "Events",
         href: "/admin/events",
         description: "Create and edit events",

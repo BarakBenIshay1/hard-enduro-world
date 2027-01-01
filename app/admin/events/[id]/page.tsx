@@ -9,6 +9,7 @@ import { EventAlert } from "@/components/admin/events/event-alert";
 import { EventEditorForm } from "@/components/admin/events/event-editor-form";
 import { EventSubmitButton } from "@/components/admin/events/event-submit-button";
 import { PermanentDeleteForm } from "@/components/admin/events/permanent-delete-form";
+import { LinkedPhotosPanel } from "@/components/admin/media/linked-photos-panel";
 import { ImageUploadField } from "@/components/admin/media/image-upload-field";
 import { Card } from "@/components/ui/card";
 import { getAdminAccessContext } from "@/lib/admin/access";
@@ -35,7 +36,7 @@ export const dynamic = "force-dynamic";
 
 type PageProps = {
   params: Promise<{ id: string }>;
-  searchParams?: Promise<{ error?: string; saved?: string }>;
+  searchParams?: Promise<{ error?: string; saved?: string; photo?: string }>;
 };
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -251,7 +252,7 @@ export default async function AdminEventDetailPage({ params, searchParams }: Pag
               name="galleryImages"
               defaultValue={event.galleryImages.join("\n")}
               disabled={!canManage}
-              help="Add one approved image URL per line."
+              help="Legacy gallery URLs are stored for review. To publish or hide a gallery image, use the Linked photos panel."
             />
 
             {canManage ? (
@@ -266,7 +267,14 @@ export default async function AdminEventDetailPage({ params, searchParams }: Pag
           </EventEditorForm>
         </Card>
 
-        <aside className="grid min-w-0 gap-4 self-start 2xl:sticky 2xl:top-6">
+        <aside className="grid min-w-0 gap-4 self-start">
+          <LinkedPhotosPanel
+            entityType="EVENT"
+            entityId={event.id}
+            canManage={canManage && !event.archivedAt}
+            feedback={query?.photo}
+            eventYear={event.season.year}
+          />
           <Card className="min-w-0 p-4">
             <h2 className="text-xl font-black">Stored information</h2>
             <div className="mt-5 grid gap-3 text-sm">
