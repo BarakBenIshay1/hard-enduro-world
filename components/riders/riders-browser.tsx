@@ -8,7 +8,10 @@ import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/cn";
 
 import { RiderProfilePortrait } from "@/components/riders/RiderProfilePortrait";
-import type { RiderPhoto } from "@/lib/riders/profile-image";
+import {
+  shouldRenderRiderProfileImage,
+  type RiderPhoto,
+} from "@/lib/riders/profile-image";
 
 export type RiderCardData = {
   id: string;
@@ -34,6 +37,7 @@ type RidersBrowserProps = {
 };
 
 const sortOptions = [
+  { label: "Photos first", value: "photos" },
   { label: "Name", value: "name" },
   { label: "Wins", value: "wins" },
   { label: "Podiums", value: "podiums" },
@@ -48,7 +52,8 @@ export function RidersBrowser({ riders }: RidersBrowserProps) {
   const [manufacturer, setManufacturer] = useState("all");
   const [motorcycle, setMotorcycle] = useState("all");
   const [status, setStatus] = useState("all");
-  const [sort, setSort] = useState<(typeof sortOptions)[number]["value"]>("name");
+  const [photoFilter, setPhotoFilter] = useState("all");
+  const [sort, setSort] = useState<(typeof sortOptions)[number]["value"]>("photos");
 
   const countries = useMemo(() => unique(riders.map((rider) => rider.country)), [riders]);
   const teams = useMemo(() => unique(riders.map((rider) => rider.team)), [riders]);
@@ -62,6 +67,8 @@ export function RidersBrowser({ riders }: RidersBrowserProps) {
   );
   const statuses = useMemo(() => unique(riders.map((rider) => rider.status)), [riders]);
 
+  const photoCount = riders.filter(hasRiderPhoto).length;
+
   const visibleRiders = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
 
@@ -74,14 +81,25 @@ export function RidersBrowser({ riders }: RidersBrowserProps) {
       .filter((rider) => manufacturer === "all" || rider.manufacturer === manufacturer)
       .filter((rider) => motorcycle === "all" || rider.motorcycle === motorcycle)
       .filter((rider) => status === "all" || rider.status === status)
+      .filter(
+        (rider) =>
+          photoFilter === "all" ||
+          (photoFilter === "available" ? hasRiderPhoto(rider) : !hasRiderPhoto(rider)),
+      )
       .sort((a, b) => {
+        if (sort === "photos") {
+          return (
+            Number(hasRiderPhoto(b)) - Number(hasRiderPhoto(a)) ||
+            a.name.localeCompare(b.name)
+          );
+        }
         if (sort === "name") {
           return a.name.localeCompare(b.name);
         }
 
         return b[sort] - a[sort];
       });
-  }, [country, manufacturer, motorcycle, query, riders, sort, status, team]);
+  }, [country, manufacturer, motorcycle, photoFilter, query, riders, sort, status, team]);
 
   return (
     <div className="grid gap-8">
@@ -128,7 +146,14 @@ export function RidersBrowser({ riders }: RidersBrowserProps) {
             options={statuses}
           />
         </div>
-        <div className="mt-3 max-w-xs">
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:max-w-xl">
+          <FilterSelect
+            label="Photos"
+            value={photoFilter}
+            onChange={setPhotoFilter}
+            options={["available", "pending"]}
+            labels={{ available: "With photo", pending: "Photo pending" }}
+          />
           <FilterSelect
             label="Sort"
             value={sort}
@@ -139,6 +164,10 @@ export function RidersBrowser({ riders }: RidersBrowserProps) {
             )}
           />
         </div>
+        <p className="mt-3 text-sm text-foreground/70" aria-live="polite">
+          {visibleRiders.length} riders shown · {photoCount} of {riders.length} have
+          photos
+        </p>
       </Card>
 
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -147,6 +176,12 @@ export function RidersBrowser({ riders }: RidersBrowserProps) {
         ))}
       </div>
     </div>
+  );
+}
+
+function hasRiderPhoto(rider: RiderCardData) {
+  return Boolean(
+    rider.profilePhoto || shouldRenderRiderProfileImage(rider.profileImageUrl),
   );
 }
 

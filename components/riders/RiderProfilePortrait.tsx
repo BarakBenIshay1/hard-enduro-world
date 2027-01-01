@@ -20,15 +20,15 @@ export function RiderProfilePortrait({
   profilePhoto: RiderPhoto | null;
   variant?: "profile" | "card";
 }) {
-  const [failedUrl, setFailedUrl] = useState<string | null>(null);
-  const candidate =
-    getSafeRiderProfileImageUrl(profileImageUrl) ??
-    (variant === "card"
-      ? (profilePhoto?.thumbnailUrl ?? profilePhoto?.url)
-      : profilePhoto?.url);
-  const safeUrl = candidate && candidate !== failedUrl ? candidate : null;
-  const licensedPhoto =
-    safeUrl && !getSafeRiderProfileImageUrl(profileImageUrl) ? profilePhoto : null;
+  const [failedUrls, setFailedUrls] = useState<string[]>([]);
+  const manualUrl = getSafeRiderProfileImageUrl(profileImageUrl);
+  const candidates = [
+    manualUrl,
+    variant === "card" ? profilePhoto?.thumbnailUrl : profilePhoto?.url,
+    profilePhoto?.url,
+  ].filter((url): url is string => Boolean(url));
+  const safeUrl = candidates.find((url) => !failedUrls.includes(url)) ?? null;
+  const licensedPhoto = safeUrl && safeUrl !== manualUrl ? profilePhoto : null;
   return (
     <figure className="w-full text-white">
       <div
@@ -47,7 +47,11 @@ export function RiderProfilePortrait({
             loading={variant === "profile" ? "eager" : "lazy"}
             decoding="async"
             referrerPolicy="no-referrer"
-            onError={() => setFailedUrl(safeUrl)}
+            onError={() =>
+              setFailedUrls((previous) =>
+                previous.includes(safeUrl) ? previous : [...previous, safeUrl],
+              )
+            }
           />
         ) : (
           <div className="grid justify-items-center gap-3 p-5">
@@ -57,7 +61,9 @@ export function RiderProfilePortrait({
             >
               {initials}
             </div>
-            <span className="text-xs text-white/65">Photo not available</span>
+            <span className="text-xs text-white/65">
+              {candidates.length ? "Photo could not load" : "Photo pending"}
+            </span>
             {variant === "profile" && (
               <a
                 className="text-sm font-semibold text-accent underline underline-offset-4"
