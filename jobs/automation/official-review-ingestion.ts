@@ -32,9 +32,20 @@ import { persistOverallResultsReviewRun } from "@/jobs/connectors/results/overal
 export const officialReviewTargets = [
   "fim-calendar",
   "standings",
-  ...officialTimingTargets.map((target) => "timing-" + target.eventSlug),
+  ...officialTimingTargets.map(
+    (target) => "timing-" + (target.scheduleKey ?? target.eventSlug),
+  ),
   ...championshipHtmlTargets.map((target) => "championship-" + target.eventSlug),
-  ...getHistoricalResultInputs().map(({ config }) => "history-" + config.eventSlug),
+  // Hixpania 2023/2024 immutable evidence is already staged; reserve Hobby cron
+  // slots for the current official timing sources. Manual archival import remains available.
+  ...getHistoricalResultInputs()
+    .filter(
+      ({ config }) =>
+        !["hixpania-hard-enduro-2024", "hixpania-hard-enduro-2023"].includes(
+          config.eventSlug,
+        ),
+    )
+    .map(({ config }) => "history-" + config.eventSlug),
 ];
 
 export async function runOfficialReviewTarget(source: string) {
@@ -60,7 +71,7 @@ export async function runOfficialReviewTarget(source: string) {
       if (existing) return { source, status: "already-staged", snapshotId: existing.id };
     }
     const target = officialTimingTargets.find(
-      (item) => source === "timing-" + item.eventSlug,
+      (item) => source === "timing-" + (item.scheduleKey ?? item.eventSlug),
     );
     const championship = championshipHtmlTargets.find(
       (item) => source === "championship-" + item.eventSlug,

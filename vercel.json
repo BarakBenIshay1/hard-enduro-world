@@ -33,11 +33,11 @@
       "schedule": "20 5 * * *"
     },
     {
-      "path": "/api/cron/official/history-hixpania-hard-enduro-2023",
+      "path": "/api/cron/official/timing-hixpania-hixpanos-2026",
       "schedule": "25 5 * * *"
     },
     {
-      "path": "/api/cron/official/history-hixpania-hard-enduro-2024",
+      "path": "/api/cron/official/timing-hixpania-hard-enduro-2026",
       "schedule": "30 5 * * *"
     },
     {

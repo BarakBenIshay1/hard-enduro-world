@@ -1,4 +1,7 @@
-import { getReportedResultTeam } from "@/lib/results/reported-team";
+import {
+  getReportedResultTeam,
+  getReportedResultCountryCode,
+} from "@/lib/results/reported-team";
 import type { Metadata } from "next";
 import { ResultsTable, type ResultRowData } from "@/components/competition/results-table";
 import { Card } from "@/components/ui/card";
@@ -43,6 +46,7 @@ export default async function ResultsPage() {
     // Race classification attributes must come from the result, not a rider's current career.
     const motorcycle = result.motorcycle;
     const manufacturer = result.manufacturer ?? motorcycle?.manufacturer;
+    const raceCountry = getReportedResultCountryCode(result.officialRawRow);
 
     return {
       id: `overall-${result.id}`,
@@ -51,17 +55,22 @@ export default async function ResultsPage() {
       eventId: result.eventId,
       eventName: result.event.name,
       eventSlug: result.event.slug,
-      stageLabel: result.className ? `Overall · ${result.className}` : "Overall",
+      stageLabel: result.className
+        ? `${result.className === "Hixpanos" ? "Class" : "Overall"} · ${result.className}`
+        : "Overall",
       riderName: `${result.rider.firstName} ${result.rider.lastName}`,
       riderSlug: result.rider.slug,
-      country: result.rider.country?.name ?? "Unknown",
-      countryCode: result.rider.country?.isoCode ?? "TBC",
+      country: raceCountry
+        ? (new Intl.DisplayNames(["en"], { type: "region" }).of(raceCountry) ??
+          raceCountry)
+        : (result.rider.country?.name ?? "Unknown"),
+      countryCode: raceCountry ?? result.rider.country?.isoCode ?? "TBC",
       team: getReportedResultTeam(result.officialRawRow) ?? "Not reported",
       manufacturer: manufacturer?.name ?? "TBC",
       motorcycle: motorcycle
         ? `${motorcycle.model}${motorcycle.year ? ` ${motorcycle.year}` : ""}`
         : "TBC",
-      position: result.overallPosition,
+      position: result.overallPosition ?? result.classPosition,
       time: result.totalTimeText,
       gapToLeader: result.gapToLeaderText,
       gapToPrevious: result.gapToPreviousText,

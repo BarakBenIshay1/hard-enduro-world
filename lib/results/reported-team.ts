@@ -13,3 +13,16 @@ export function getReportedResultTeam(raw: unknown): string | null {
   }
   return null;
 }
+
+// The entrant's race flag may differ from the profile country. Prefer the
+// official timing row when rendering a race result, without rewriting profiles.
+export function getReportedResultCountryCode(raw: unknown): string | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const source = raw as Record<string, unknown>;
+  if (!Array.isArray(source.fields) || !Array.isArray(source.values)) return null;
+  const index = source.fields.findIndex((field) => field === "NATION.FLAG");
+  const flag = source.values[index];
+  return typeof flag === "string"
+    ? (flag.match(/flags\/([A-Z]{2})\.svg/i)?.[1]?.toUpperCase() ?? null)
+    : null;
+}

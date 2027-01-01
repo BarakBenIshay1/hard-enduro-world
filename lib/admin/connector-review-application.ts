@@ -140,6 +140,7 @@ const allowedResultProposalFields = new Set([
   "classificationScope",
   "className",
   "overallPosition",
+  "classPosition",
   "points",
   "status",
   "totalTimeText",
@@ -196,6 +197,7 @@ const allowedResultChangedFields = new Set([
   "manufacturerId",
   "className",
   "overallPosition",
+  "classPosition",
   "points",
   "status",
   "totalTimeText",
@@ -1453,6 +1455,7 @@ function buildResultCreateData(
     motorcycleId: getString(context.proposed, "motorcycleId"),
     className: getString(context.proposed, "className"),
     overallPosition: getNumber(context.proposed, "overallPosition"),
+    classPosition: getNumber(context.proposed, "classPosition"),
     status: mapResultStatus(getString(context.proposed, "status")),
     totalTimeText: getString(context.proposed, "totalTimeText"),
     gapToLeaderText: getString(context.proposed, "gapToLeaderText"),
@@ -1479,6 +1482,8 @@ function buildResultUpdateData(context: ApplicationContext): Prisma.ResultUpdate
     if (field === "overallPosition") {
       data.overallPosition = getNumber(context.proposed, "overallPosition");
     }
+    if (field === "classPosition")
+      data.classPosition = getNumber(context.proposed, "classPosition");
     if (field === "points") data.points = getNumber(context.proposed, "points");
     if (field === "status")
       data.status = mapResultStatus(getString(context.proposed, "status"));
@@ -2960,6 +2965,7 @@ function toAuditedResultState(result: {
   manufacturerId: string | null;
   className: string | null;
   overallPosition: number | null;
+  classPosition?: number | null;
   points?: number | null;
   status: ResultStatus;
   totalTimeText: string | null;
@@ -2974,6 +2980,7 @@ function toAuditedResultState(result: {
     manufacturerId: result.manufacturerId,
     className: result.className,
     overallPosition: result.overallPosition,
+    classPosition: result.classPosition ?? null,
     points: result.points ?? null,
     status: result.status,
     totalTimeText: result.totalTimeText,

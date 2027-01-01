@@ -13,6 +13,8 @@ export type OfficialTimingTarget = {
   className: string | null;
   riderNameOrder: "first-last" | "last-first";
   requireFimEntry: boolean;
+  format?: "hixpania-caballeros" | "hixpania-hixpanos";
+  scheduleKey?: string;
 };
 
 type TimingListResponse = {
@@ -22,6 +24,29 @@ type TimingListResponse = {
 };
 
 export const officialTimingTargets: OfficialTimingTarget[] = [
+  {
+    eventId: "430868",
+    tab: "results",
+    listName: "02_Sunday|02_Caballeros_Main_Details",
+    eventSlug: "hixpania-hard-enduro-2026",
+    eventName: "Hixpania Hard Enduro 2026",
+    className: "Caballeros",
+    riderNameOrder: "last-first",
+    requireFimEntry: false,
+    format: "hixpania-caballeros",
+  },
+  {
+    eventId: "430868",
+    tab: "results",
+    listName: "02_Sunday|04_Hixpanos_Main_Details",
+    eventSlug: "hixpania-hard-enduro-2026",
+    eventName: "Hixpania Hard Enduro 2026",
+    className: "Hixpanos",
+    riderNameOrder: "last-first",
+    requireFimEntry: false,
+    format: "hixpania-hixpanos",
+    scheduleKey: "hixpania-hixpanos-2026",
+  },
   {
     eventId: "385311",
     tab: "main",
@@ -97,8 +122,8 @@ export async function fetchOfficialTimingOverallResults(target: OfficialTimingTa
     throw new Error("Official timing source returned no usable rows.");
   return {
     config: {
-      sourceId: `official-raceresult-${target.eventId}`,
-      sourceName: `Official race result timing - ${target.eventName}`,
+      sourceId: timingSourceId(target),
+      sourceName: `Official race result timing - ${target.eventName}${target.format === "hixpania-hixpanos" ? " Hixpanos" : ""}`,
       sourceUrl: pageUrl,
       eventSlug: target.eventSlug,
       seasonYear: 2026,
@@ -130,26 +155,43 @@ export function normalizeOfficialTimingRows(
 
     const rawName = stringValueByPattern(row, /DisplayName|DisplayEventStartNr/i);
     const riderName = normalizeRiderName(rawName, target.riderNameOrder);
-    const position = integerValueByPattern(row, /RANK/i);
-    if (!riderName || !position) return [];
+    const hixpania = target.format !== undefined;
+    const classOnly = target.format === "hixpania-hixpanos";
+    const position = integerValueByPattern(
+      row,
+      hixpania ? /^if\(\[RANK2000\]>0;/i : /RANK/i,
+    );
+    const raceTime = stringValueByPattern(
+      row,
+      hixpania
+        ? /^switch\(\[TIME2000\.TEXT\]>1;/i
+        : /TIME1000\.TEXT|TIME4000\.TEXT|Race Time/i,
+    );
+    const dns = hixpania && raceTime === "NOT STARTED";
+    if (!riderName || (!position && !dns)) return [];
 
     const identity = `${target.eventId}:${target.listName}:${sourceRowId}`;
     if (seen.has(identity)) return [];
     seen.add(identity);
 
     const sourceClass = stringValueByPattern(row, /^Category$/i);
-    const className = normalizeClassName(target.className ?? sourceClass);
+    const className = hixpania
+      ? target.className
+      : normalizeClassName(target.className ?? sourceClass);
     const finishMarker = stringValueByPattern(row, /TIME1219|Last CP/i);
-    const status = normalizeStatus(
-      stringValueByPattern(row, /Status|Info/i),
-      finishMarker,
-    );
+    const status = hixpania
+      ? dns
+        ? "DNS"
+        : !classOnly && stringValueByPattern(row, /^TIME2299$/i)
+          ? "FINISHED"
+          : "UNKNOWN"
+      : normalizeStatus(stringValueByPattern(row, /Status|Info/i), finishMarker);
     const manufacturer = normalizeManufacturer(stringValueByPattern(row, /^Bike$/i));
 
     return [
       {
         sourceRowId: identity,
-        sourceId: `official-raceresult-${target.eventId}`,
+        sourceId: timingSourceId(target),
         eventSlug: target.eventSlug,
         eventName: target.eventName,
         seasonYear: 2026,
@@ -157,14 +199,12 @@ export function normalizeOfficialTimingRows(
         riderName,
         countryCode: normalizeCountryCode(stringValueByPattern(row, /NATION\.FLAG/i)),
         position,
+        ...(classOnly ? { positionScope: "class" as const } : {}),
         status,
         manufacturer,
         motorcycle: null,
         team: stringValueByPattern(row, /^(Club|Team)$|Club>0;Club;Team/i),
-        totalTimeText: stringValueByPattern(
-          row,
-          /TIME1000\.TEXT|TIME4000\.TEXT|Race Time/i,
-        ),
+        totalTimeText: dns ? null : raceTime,
         gapToLeaderText: stringValueByPattern(row, /GapTimeTop|Gap.*P1/i),
         gapToPreviousText: null,
         className,
@@ -181,6 +221,9 @@ export function normalizeOfficialTimingRows(
   });
 }
 
+function timingSourceId(target: OfficialTimingTarget) {
+  return `official-raceresult-${target.eventId}${target.format === "hixpania-hixpanos" ? "-hixpanos" : ""}`;
+}
 function flattenResultRows(value: unknown): string[][] {
   if (!value || typeof value !== "object") return [];
   if (Array.isArray(value)) {

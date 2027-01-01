@@ -57,6 +57,7 @@ export type MatchableResultIdentity = {
 };
 
 export type NormalizedOverallResultProposal = {
+  positionScope?: "class";
   sourceRowId: string;
   sourceId: string;
   eventSlug: string | null;

@@ -18,7 +18,8 @@ export const officialCurrentResultLinks: Record<
     timing: "https://my.raceresult.com/427077/",
   },
   "hixpania-hard-enduro-2026": {
-    label: "Lost Road main race (manufacturer's provisional report)",
-    url: "https://www.ktm.com/en-int/racing/racing-news/mani-lettenbichler-crowned-five-time-consecutive-fim-hard-enduro.html",
+    label: "Official Lost Road Caballeros and Hixpanos classifications",
+    url: "https://hixpania.es/resultados/",
+    timing: "https://my.raceresult.com/430868/results#0_B3F28E",
   },
 };

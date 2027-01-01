@@ -169,7 +169,10 @@ assert.throws(() => parseChampionshipHtml(sea, championshipHtmlTargets[1]), /Une
 console.log("Championship website classification parser tests passed.");
 
 // A six-round table must remain evidence rather than an eight-round publication.
-import { getReportedResultTeam } from "@/lib/results/reported-team";
+import {
+  getReportedResultTeam,
+  getReportedResultCountryCode,
+} from "@/lib/results/reported-team";
 import { parseStandingEvidence } from "@/jobs/connectors/standings/official-standings-monitor";
 const standingFixture =
   "<h1>Final Standings</h1><p>Final 2026 standings</p><h2>FIM Hard Enduro World Championship</h2><table><thead><tr><th>Pos</th><th>#</th><th>Rider</th><th>Nation</th><th>Total</th><th>Round 1</th></tr><tr><th>P</th><th>S</th><th>M</th><th>Tot</th></tr></thead><tbody><tr><td>1</td><td>304</td><td>Rider</td><td>GER</td><td>28</td><td>3</td><td>5</td><td>20</td><td>28</td></tr></tbody></table>";
@@ -190,3 +193,79 @@ assert.equal(
   "Race Team",
 );
 assert.equal(getReportedResultTeam({ coverage: "partial" }), null);
+
+// Hixpania's second classification is not the race overall podium.
+import {
+  normalizeOfficialTimingRows,
+  officialTimingTargets,
+} from "@/jobs/connectors/results/official-raceresult-overall";
+const timingFixture = {
+  DataFields: [
+    "BIB",
+    'if([RANK2000]=1;elapsedtime();"")',
+    'if([RANK2000]>0;[RANK2000.p];"-")',
+    "[DisplayName]",
+    "NATION.FLAG",
+    'switch([TIME2000.TEXT]>1;[TIME2000.TEXT];1;"NOT STARTED")',
+    "TIME2299",
+  ],
+  data: {
+    result: {
+      completed: [
+        [
+          "74",
+          "",
+          "1.",
+          "74 - Román, Mario",
+          "[img:/graphics/flags/ES.svg]",
+          "2:11:18,43",
+          "8:00,32",
+        ],
+      ],
+      missing: [
+        [
+          "43",
+          "",
+          "-",
+          "43 - Gomez, Eki",
+          "[img:/graphics/flags/ES.svg]",
+          "NOT STARTED",
+          "",
+        ],
+      ],
+    },
+  },
+};
+const knight = officialTimingTargets.find((t) => t.format === "hixpania-caballeros")!;
+const hixpano = officialTimingTargets.find((t) => t.format === "hixpania-hixpanos")!;
+const knightRows = normalizeOfficialTimingRows(
+  timingFixture,
+  knight,
+  "https://my.raceresult.com/430868/results",
+);
+assert.equal(knightRows.length, 2);
+assert.equal(knightRows[0].position, 1);
+assert.equal(knightRows[0].status, "FINISHED");
+assert.equal(knightRows[0].totalTimeText, "2:11:18,43");
+assert.equal(knightRows[1].status, "DNS");
+assert.equal(knightRows[1].position, null);
+assert.equal(knightRows[1].totalTimeText, null);
+const hixpanoRows = normalizeOfficialTimingRows(
+  timingFixture,
+  hixpano,
+  "https://my.raceresult.com/430868/results",
+);
+assert.equal(hixpanoRows[0].positionScope, "class");
+assert.equal(hixpanoRows[0].className, "Hixpanos");
+assert.equal(hixpanoRows[0].status, "UNKNOWN");
+assert.notEqual(hixpanoRows[0].sourceId, knightRows[0].sourceId);
+console.log("Hixpania timing classification separation tests passed.");
+
+assert.equal(
+  getReportedResultCountryCode({
+    fields: ["NATION.FLAG"],
+    values: ["[img:/graphics/flags/AD.svg]"],
+  }),
+  "AD",
+);
+assert.equal(getReportedResultCountryCode({ fields: ["country"], values: ["AD"] }), null);

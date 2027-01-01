@@ -27,7 +27,11 @@ export async function getResultsPageData() {
     }),
     prisma.result.findMany({
       where: publicResultWhere,
-      orderBy: [{ event: { startDate: "desc" } }, { overallPosition: "asc" }],
+      orderBy: [
+        { event: { startDate: "desc" } },
+        { overallPosition: "asc" },
+        { classPosition: "asc" },
+      ],
       include: {
         event: {
           include: {

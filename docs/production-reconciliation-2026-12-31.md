@@ -21,3 +21,10 @@
 - Authenticated administrator acceptance and physical-device acceptance are not represented by the automated tests.
 
 The production code preserves reviewed records and source lineage. All public pages and the protected cron route must continue to be checked following deployment.
+
+## Follow-up — 2027-01-01
+
+- Hixpania's organizer publishes two official Lost Road timing classifications. The adapter recognizes the published rank expression rather than the earlier hidden rank expression and retains explicitly unstarted rows.
+- Caballeros is the race's main ranking; Hixpanos ranks are class-only and must never contribute to the overall podium. The public result views and controlled application pipeline support class-only positions; race-specific flags take precedence over profile nationality in result tables.
+- Two previously staged immutable Hixpania archival excerpts have been replaced in the 20-slot daily cron schedule by the two current official timing lists. Their historical import remains available manually.
+- All 24 non-E2E test suites, TypeScript and ESLint passed. The first observed scheduled production import on January 1 fetched Silver Kings and created no pending review rows. This confirms one scheduled run, not complete execution of every target.

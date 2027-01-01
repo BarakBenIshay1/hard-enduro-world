@@ -11,6 +11,8 @@ const verifiedRiderAliases: Record<string, string> = {
   "Martínez Eneko": "eneko-martinez",
   "Alfredo Gomez Cantero": "alfredo-gomez",
   "Francesc Moret Clota": "francesc-moret",
+  "Carlos Rivero": "carlos-rivero-gutierrez",
+  "Miquel Font Torres": "miquel-miquel-font-torres",
   "Aston Brightmore": "ashton-brightmore",
   "Damon Garrell": "damon-robert-garrell",
   "Brandon Swanepoel": "branden-swanepoel",
@@ -128,7 +130,8 @@ function buildProposedValues(
     manufacturerId: resolved.manufacturerId,
     motorcycleId: resolved.motorcycleId,
     className: proposal.className,
-    overallPosition: proposal.position,
+    overallPosition: proposal.positionScope === "class" ? null : proposal.position,
+    ...(proposal.positionScope === "class" ? { classPosition: proposal.position } : {}),
     status: proposal.status,
     totalTimeText: proposal.totalTimeText,
     gapToLeaderText: proposal.gapToLeaderText,
@@ -331,6 +334,7 @@ function toResultState(result: {
   manufacturerId: string | null;
   className: string | null;
   overallPosition: number | null;
+  classPosition?: number | null;
   status: string;
   totalTimeText: string | null;
   gapToLeaderText: string | null;
@@ -344,6 +348,7 @@ function toResultState(result: {
     manufacturerId: result.manufacturerId,
     className: result.className,
     overallPosition: result.overallPosition,
+    classPosition: result.classPosition ?? null,
     status: result.status,
     totalTimeText: result.totalTimeText,
     gapToLeaderText: result.gapToLeaderText,
@@ -362,6 +367,9 @@ function diffResultFields(
     "manufacturerId",
     "className",
     "overallPosition",
+    ...(Object.prototype.hasOwnProperty.call(proposed, "classPosition")
+      ? ["classPosition"]
+      : []),
     "status",
     "totalTimeText",
     "gapToLeaderText",
