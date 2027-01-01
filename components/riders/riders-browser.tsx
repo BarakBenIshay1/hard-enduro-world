@@ -10,6 +10,8 @@ import { cn } from "@/lib/cn";
 import { RiderProfilePortrait } from "@/components/riders/RiderProfilePortrait";
 import {
   shouldRenderRiderProfileImage,
+  riderPhotoPriority,
+  getOfficialRiderPortraitUrl,
   type RiderPhoto,
 } from "@/lib/riders/profile-image";
 
@@ -37,7 +39,7 @@ type RidersBrowserProps = {
 };
 
 const sortOptions = [
-  { label: "Photos first", value: "photos" },
+  { label: "Portraits first", value: "photos" },
   { label: "Name", value: "name" },
   { label: "Wins", value: "wins" },
   { label: "Podiums", value: "podiums" },
@@ -68,6 +70,7 @@ export function RidersBrowser({ riders }: RidersBrowserProps) {
   const statuses = useMemo(() => unique(riders.map((rider) => rider.status)), [riders]);
 
   const photoCount = riders.filter(hasRiderPhoto).length;
+  const portraitCount = riders.filter((rider) => photoPriority(rider) === 3).length;
 
   const visibleRiders = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -84,14 +87,15 @@ export function RidersBrowser({ riders }: RidersBrowserProps) {
       .filter(
         (rider) =>
           photoFilter === "all" ||
-          (photoFilter === "available" ? hasRiderPhoto(rider) : !hasRiderPhoto(rider)),
+          (photoFilter === "portrait"
+            ? photoPriority(rider) === 3
+            : photoFilter === "available"
+              ? hasRiderPhoto(rider)
+              : !hasRiderPhoto(rider)),
       )
       .sort((a, b) => {
         if (sort === "photos") {
-          return (
-            Number(hasRiderPhoto(b)) - Number(hasRiderPhoto(a)) ||
-            a.name.localeCompare(b.name)
-          );
+          return photoPriority(b) - photoPriority(a) || a.name.localeCompare(b.name);
         }
         if (sort === "name") {
           return a.name.localeCompare(b.name);
@@ -151,8 +155,12 @@ export function RidersBrowser({ riders }: RidersBrowserProps) {
             label="Photos"
             value={photoFilter}
             onChange={setPhotoFilter}
-            options={["available", "pending"]}
-            labels={{ available: "With photo", pending: "Photo pending" }}
+            options={["portrait", "available", "pending"]}
+            labels={{
+              portrait: "Portraits only",
+              available: "With photo",
+              pending: "Photo pending",
+            }}
           />
           <FilterSelect
             label="Sort"
@@ -165,8 +173,8 @@ export function RidersBrowser({ riders }: RidersBrowserProps) {
           />
         </div>
         <p className="mt-3 text-sm text-foreground/70" aria-live="polite">
-          {visibleRiders.length} riders shown · {photoCount} of {riders.length} have
-          photos
+          {visibleRiders.length} riders shown · {portraitCount} portraits · {photoCount}{" "}
+          of {riders.length} have photos
         </p>
       </Card>
 
@@ -177,6 +185,12 @@ export function RidersBrowser({ riders }: RidersBrowserProps) {
       </div>
     </div>
   );
+}
+
+function photoPriority(rider: RiderCardData) {
+  return shouldRenderRiderProfileImage(rider.profileImageUrl)
+    ? 3
+    : riderPhotoPriority(rider.profilePhoto);
 }
 
 function hasRiderPhoto(rider: RiderCardData) {
@@ -200,6 +214,7 @@ function RiderCard({ rider }: { rider: RiderCardData }) {
             .toUpperCase()}
           profileImageUrl={rider.profileImageUrl}
           profilePhoto={rider.profilePhoto}
+          officialPortraitUrl={getOfficialRiderPortraitUrl(rider.slug)}
           variant="card"
         />
         <div className="bg-[linear-gradient(135deg,hsl(0_0%_5%),hsl(220_10%_12%)_42%,hsl(24_92%_18%))] p-5 text-white">

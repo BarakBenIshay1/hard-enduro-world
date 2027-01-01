@@ -19,6 +19,7 @@ export type RiderHeroProps = {
   bio: string;
   profileImageUrl: string | null;
   profilePhoto: RiderPhoto | null;
+  officialPortraitUrl?: string | null;
 };
 
 export function RiderHero({
@@ -33,6 +34,7 @@ export function RiderHero({
   bio,
   profileImageUrl,
   profilePhoto,
+  officialPortraitUrl,
 }: RiderHeroProps) {
   return (
     <section className="relative overflow-hidden bg-black pt-28 text-white">
@@ -67,6 +69,7 @@ export function RiderHero({
             initials={initials}
             profileImageUrl={profileImageUrl}
             profilePhoto={profilePhoto}
+            officialPortraitUrl={officialPortraitUrl}
           />
         </Card>
       </Container>

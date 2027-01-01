@@ -7,6 +7,8 @@ import { formatDate, formatOptional } from "@/lib/format";
 import { RiderCareerHighlights } from "@/components/riders/RiderCareerHighlights";
 import { RiderCareerTimeline } from "@/components/riders/RiderCareerTimeline";
 import { RiderCurrentSetup } from "@/components/riders/RiderCurrentSetup";
+import { RiderProfilePortrait } from "@/components/riders/RiderProfilePortrait";
+import { getOfficialRiderPortraitUrl } from "@/lib/riders/profile-image";
 import { RiderHero } from "@/components/riders/RiderHero";
 import { RiderRelatedLinks } from "@/components/riders/RiderRelatedLinks";
 import { RiderResultsHistory } from "@/components/riders/RiderResultsHistory";
@@ -90,6 +92,7 @@ export default async function RiderProfilePage({ params }: RiderProfilePageProps
         bio="Verified biography coming soon."
         profileImageUrl={rider.profileImageUrl}
         profilePhoto={rider.profilePhoto}
+        officialPortraitUrl={getOfficialRiderPortraitUrl(rider.slug)}
       />
 
       <Container className="grid gap-10 py-12">
@@ -158,6 +161,27 @@ export default async function RiderProfilePage({ params }: RiderProfilePageProps
                 : "Verified data coming soon",
           }))}
         />
+
+        {rider.galleryPhotos.length > 0 && (
+          <section aria-labelledby="rider-gallery-title">
+            <h2 id="rider-gallery-title" className="mb-4 text-2xl font-bold">
+              Race gallery
+            </h2>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {rider.galleryPhotos.map((photo) => (
+                <div key={photo.url} className="overflow-hidden rounded-md bg-black">
+                  <RiderProfilePortrait
+                    name={name}
+                    initials={getInitials(rider.firstName, rider.lastName)}
+                    profileImageUrl={null}
+                    profilePhoto={photo}
+                    variant="gallery"
+                  />
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         <RiderRelatedLinks
           links={buildRelatedLinks({

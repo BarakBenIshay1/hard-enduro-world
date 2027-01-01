@@ -19,6 +19,7 @@ export type RiderPhoto = {
   sourceUrl: string;
   credit: string;
   licenseUrl: string | null;
+  kind: "portrait" | "closeup" | "race";
 };
 
 function httpsUrl(value: string | null | undefined) {
@@ -37,6 +38,7 @@ export function toVerifiedRiderPhoto(media: {
   creditText: string | null;
   copyrightOwner: string | null;
   license: string | null;
+  tags?: string[];
 }): RiderPhoto | null {
   const url = httpsUrl(media.url);
   const sourceUrl = httpsUrl(media.sourcePageUrl);
@@ -48,13 +50,44 @@ export function toVerifiedRiderPhoto(media: {
     sourceUrl,
     credit,
     licenseUrl: httpsUrl(media.license),
+    kind: media.tags?.includes("rider-portrait")
+      ? "portrait"
+      : media.tags?.includes("rider-closeup")
+        ? "closeup"
+        : "race",
   };
 }
 
 export function riderPhotoSearchUrl(name: string) {
   const query = new URLSearchParams({
     tbm: "isch",
-    q: '"' + name.trim() + '" hard enduro motorcycle rider',
+    q: '"' + name.trim() + '" hard enduro rider portrait',
   });
   return "https://www.google.com/search?" + query.toString();
+}
+
+export function riderPhotoPriority(photo: RiderPhoto | null | undefined) {
+  return photo?.kind === "portrait" ? 3 : photo?.kind === "closeup" ? 2 : photo ? 1 : 0;
+}
+
+export function compactRiderPhotoCredit(photo: RiderPhoto) {
+  const first = photo.credit.split(" · ")[0];
+  const cc = photo.credit.match(
+    /\bCC (?:BY(?:-SA|-NC|-ND|-NC-SA|-NC-ND)?|0) [0-9.]+/i,
+  )?.[0];
+  const licenseLabel = cc ?? (photo.licenseUrl ? "License" : null);
+  return {
+    attribution: first,
+    licenseLabel,
+    changes: /WebP/i.test(photo.credit) ? "Resized / WebP" : null,
+  };
+}
+
+const officialPortraitSources: Record<string, string> = {
+  "billy-bolt":
+    "https://www.husqvarna-motorcycles.com/en-se/motorsport/our-riders/billy-bolt.html",
+};
+
+export function getOfficialRiderPortraitUrl(slug: string) {
+  return officialPortraitSources[slug] ?? null;
 }

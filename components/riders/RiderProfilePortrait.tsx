@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import {
+  compactRiderPhotoCredit,
   getSafeRiderProfileImageUrl,
   riderPhotoSearchUrl,
   type RiderPhoto,
@@ -12,13 +13,15 @@ export function RiderProfilePortrait({
   initials,
   profileImageUrl,
   profilePhoto,
+  officialPortraitUrl = null,
   variant = "profile",
 }: {
   name: string;
   initials: string;
   profileImageUrl: string | null;
   profilePhoto: RiderPhoto | null;
-  variant?: "profile" | "card";
+  officialPortraitUrl?: string | null;
+  variant?: "profile" | "card" | "gallery";
 }) {
   const [failedUrls, setFailedUrls] = useState<string[]>([]);
   const manualUrl = getSafeRiderProfileImageUrl(profileImageUrl);
@@ -29,20 +32,26 @@ export function RiderProfilePortrait({
   ].filter((url): url is string => Boolean(url));
   const safeUrl = candidates.find((url) => !failedUrls.includes(url)) ?? null;
   const licensedPhoto = safeUrl && safeUrl !== manualUrl ? profilePhoto : null;
+  const credit = licensedPhoto ? compactRiderPhotoCredit(licensedPhoto) : null;
+  const isPortrait = Boolean(
+    safeUrl && (safeUrl === manualUrl || licensedPhoto?.kind === "portrait"),
+  );
+  const isRaceFallback = variant !== "gallery" && !isPortrait;
+  const imageAlt = isPortrait ? name + " portrait" : name + " rider photograph";
   return (
     <figure className="w-full text-white">
       <div
         className={
-          variant === "profile"
-            ? "flex aspect-square w-full items-center justify-center overflow-hidden rounded-md bg-black/40"
-            : "flex aspect-[4/3] w-full items-center justify-center overflow-hidden bg-black/40"
+          variant === "gallery"
+            ? "flex aspect-[4/3] w-full items-center justify-center overflow-hidden bg-black/40"
+            : "flex aspect-[4/5] w-full items-center justify-center overflow-hidden rounded-sm bg-black/40"
         }
       >
         {safeUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element -- External licensed images have individual source attribution.
+          // eslint-disable-next-line @next/next/no-img-element -- Licensed images have individual source attribution.
           <img
             src={safeUrl}
-            alt={name + " rider photograph"}
+            alt={imageAlt}
             className="h-full w-full object-contain"
             loading={variant === "profile" ? "eager" : "lazy"}
             decoding="async"
@@ -62,45 +71,59 @@ export function RiderProfilePortrait({
               {initials}
             </div>
             <span className="text-xs text-white/65">
-              {candidates.length ? "Photo could not load" : "Photo pending"}
+              {candidates.length ? "Photo could not load" : "Portrait pending"}
             </span>
-            {variant === "profile" && (
-              <a
-                className="text-sm font-semibold text-accent underline underline-offset-4"
-                href={riderPhotoSearchUrl(name)}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Find photos of {name}
-              </a>
-            )}
           </div>
         )}
       </div>
-      {licensedPhoto && (
-        <figcaption className="break-words px-3 py-2 text-xs leading-relaxed text-white/70">
-          {licensedPhoto.credit} ·{" "}
-          <a
-            className="underline underline-offset-2"
-            href={licensedPhoto.sourceUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Source
-          </a>
-          {licensedPhoto.licenseUrl && (
+      {(credit ||
+        (isRaceFallback && safeUrl) ||
+        (isRaceFallback && (officialPortraitUrl || variant === "profile"))) && (
+        <figcaption
+          className="flex flex-wrap items-center gap-x-1.5 gap-y-1 px-3 py-2 text-[11px] leading-snug text-white/70"
+          title={licensedPhoto?.credit}
+        >
+          {credit && licensedPhoto && (
             <>
-              {" "}
-              ·{" "}
               <a
                 className="underline underline-offset-2"
-                href={licensedPhoto.licenseUrl}
+                href={licensedPhoto.sourceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                License
+                {credit.attribution}
               </a>
+              {credit.licenseLabel && licensedPhoto.licenseUrl && (
+                <>
+                  ·{" "}
+                  <a
+                    className="underline underline-offset-2"
+                    href={licensedPhoto.licenseUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {credit.licenseLabel}
+                  </a>
+                </>
+              )}
+              {credit.changes && <>· {credit.changes}</>}
             </>
+          )}
+          {isRaceFallback && safeUrl && (
+            <span className="w-full">
+              {licensedPhoto?.kind === "closeup" ? "Rider close-up" : "Race photo"} ·
+              Portrait pending
+            </span>
+          )}
+          {isRaceFallback && (officialPortraitUrl || variant === "profile") && (
+            <a
+              className="w-full font-semibold text-accent underline underline-offset-2"
+              href={officialPortraitUrl ?? riderPhotoSearchUrl(name)}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {officialPortraitUrl ? "Official portrait" : "Find a portrait"}
+            </a>
           )}
         </figcaption>
       )}

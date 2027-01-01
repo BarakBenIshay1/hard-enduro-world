@@ -10,16 +10,19 @@ import {
   publicStageResultWhere,
 } from "@/lib/results/public-filters";
 
-import { toVerifiedRiderPhoto, type RiderPhoto } from "@/lib/riders/profile-image";
+import {
+  riderPhotoPriority,
+  toVerifiedRiderPhoto,
+  type RiderPhoto,
+} from "@/lib/riders/profile-image";
 
-async function getRiderProfilePhotos(riderIds: string[]) {
-  const photos = new Map<string, RiderPhoto>();
-  if (!riderIds.length) return photos;
-  const links = await prisma.mediaEntityLink.findMany({
+async function getPublicRiderPhotos(riderIds: string[], role: "PROFILE" | "GALLERY") {
+  if (!riderIds.length) return [];
+  return prisma.mediaEntityLink.findMany({
     where: {
       entityType: "RIDER",
       entityId: { in: riderIds },
-      role: "PROFILE",
+      role,
       visibility: "PUBLIC",
       archivedAt: null,
       mediaItem: {
@@ -47,13 +50,23 @@ async function getRiderProfilePhotos(riderIds: string[]) {
           creditText: true,
           copyrightOwner: true,
           license: true,
+          tags: true,
         },
       },
     },
   });
+}
+
+async function getRiderProfilePhotos(riderIds: string[]) {
+  const photos = new Map<string, RiderPhoto>();
+  const links = await getPublicRiderPhotos(riderIds, "PROFILE");
   for (const link of links) {
     const photo = toVerifiedRiderPhoto(link.mediaItem);
-    if (photo && !photos.has(link.entityId)) photos.set(link.entityId, photo);
+    if (
+      photo &&
+      riderPhotoPriority(photo) > riderPhotoPriority(photos.get(link.entityId))
+    )
+      photos.set(link.entityId, photo);
   }
   return photos;
 }
@@ -201,13 +214,22 @@ export async function getRiderDetail(slug: string) {
     notFound();
   }
 
-  const [published, photos] = await Promise.all([
+  const [published, photos, gallery] = await Promise.all([
     getPublishedOverallStandingMap(),
     getRiderProfilePhotos([rider.id]),
+    getPublicRiderPhotos([rider.id], "GALLERY"),
   ]);
   return {
     ...rider,
     profilePhoto: photos.get(rider.id) ?? null,
+    galleryPhotos: [
+      ...new Map(
+        gallery
+          .map((link) => toVerifiedRiderPhoto(link.mediaItem))
+          .filter((photo): photo is RiderPhoto => photo !== null)
+          .map((photo) => [photo.url, photo]),
+      ).values(),
+    ],
     standings: overlayPublishedStandings(rider.standings, published).sort(
       (a, b) => b.season.year - a.season.year,
     ),

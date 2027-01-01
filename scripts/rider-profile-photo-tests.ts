@@ -1,5 +1,10 @@
 import assert from "node:assert/strict";
-import { toVerifiedRiderPhoto, riderPhotoSearchUrl } from "../lib/riders/profile-image";
+import {
+  toVerifiedRiderPhoto,
+  riderPhotoSearchUrl,
+  riderPhotoPriority,
+  compactRiderPhotoCredit,
+} from "../lib/riders/profile-image";
 
 const media = {
   url: "https://example.com/rider.jpg",
@@ -15,6 +20,7 @@ assert.deepEqual(toVerifiedRiderPhoto(media), {
   sourceUrl: media.sourcePageUrl,
   credit: media.creditText,
   licenseUrl: media.license,
+  kind: "race",
 });
 for (const invalid of [
   { url: "javascript:alert(1)" },
@@ -34,8 +40,19 @@ assert.equal(
 const search = new URL(riderPhotoSearchUrl("Alfredo Gómez"));
 assert.equal(search.hostname, "www.google.com");
 assert.equal(search.searchParams.get("tbm"), "isch");
-assert.equal(
-  search.searchParams.get("q"),
-  '"Alfredo Gómez" hard enduro motorcycle rider',
-);
+assert.equal(search.searchParams.get("q"), '"Alfredo Gómez" hard enduro rider portrait');
+const portrait = toVerifiedRiderPhoto({
+  ...media,
+  tags: ["rider-portrait"],
+  creditText: "Photographer · CC BY 4.0 · resized and converted to WebP",
+});
+assert.equal(portrait?.kind, "portrait");
+assert.equal(riderPhotoPriority(portrait), 3);
+assert.equal(riderPhotoPriority(toVerifiedRiderPhoto(media)), 1);
+assert.ok(portrait);
+assert.deepEqual(compactRiderPhotoCredit(portrait), {
+  attribution: "Photographer",
+  licenseLabel: "CC BY 4.0",
+  changes: "Resized / WebP",
+});
 console.log("Rider profile photo tests passed");
