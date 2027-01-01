@@ -7,9 +7,6 @@ import { Container } from "@/components/ui/container";
 import { EventCover } from "@/components/events/EventCover";
 import { Card } from "@/components/ui/card";
 import { ButtonLink } from "@/components/ui/button";
-import { IndexHeroVisual } from "@/components/ui/index-hero-visual";
-import { PageHero } from "@/components/ui/page-hero";
-import { SectionTitle } from "@/components/ui/section-title";
 import { getEventsList } from "@/db/events";
 import { formatDateRange } from "@/lib/format";
 
@@ -50,15 +47,11 @@ export default async function EventsPage() {
 
   return (
     <main className="min-h-screen bg-surface text-foreground">
-      <PageHero
-        compact
-        eyebrow="Events"
-        title="The championship calendar, built like a race control room."
-        description="Browse the Hard Enduro World Championship calendar, then explore previous seasons through the championship archive."
-        visual={<IndexHeroVisual kind="events" />}
-      />
-
-      <Container className="grid gap-10 py-12">
+      <Container className="grid gap-5 pb-12 pt-24 sm:gap-6 sm:pt-28">
+        <h1 className="text-3xl font-black tracking-tight sm:text-4xl">
+          <Tx text="Events" />
+        </h1>
+        <EventsBrowser events={eventCards} />
         <AnnouncedCalendar rounds={getUnlistedAnnouncedRounds(events)} />
         {!events.some((event) => event.slug === "red-bull-romaniacs-2027") &&
           new Date() < new Date("2027-08-01T00:00:00Z") && (
@@ -93,14 +86,6 @@ export default async function EventsPage() {
               </Card>
             </section>
           )}
-        <div>
-          <SectionTitle
-            eyebrow="Event Index"
-            title="Filter the calendar"
-            description="The current season is shown first. Older championship seasons remain available through the year selector."
-          />
-        </div>
-        <EventsBrowser events={eventCards} />
       </Container>
     </main>
   );

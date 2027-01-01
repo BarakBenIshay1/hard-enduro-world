@@ -25,6 +25,18 @@ import { readFileSync } from "node:fs";
 const fixture =
   '<h1>The 2027 Calendar</h1><ol><li><div><span class="font-display">1</span><span><span class="font-display uppercase">Tong Hard Enduro</span><span class="tracking-widest">United Kingdom</span><span class="font-mono">17–18 April</span></span></div></li><li><a href="https://extremelagares.com/"><span class="font-display">2</span><span class="font-display uppercase">Extreme XL Lagares</span><span class="tracking-widest">Portugal</span><span class="font-mono">30 April – 2 May</span></a></li></ol>';
 async function main() {
+  const eventsPage = readFileSync("app/events/page.tsx", "utf8");
+  assert.doesNotMatch(eventsPage, /<PageHero|<IndexHeroVisual/);
+  assert.ok(
+    eventsPage.indexOf("<EventsBrowser") < eventsPage.indexOf("<AnnouncedCalendar"),
+    "Public race cards must precede supplemental announcements.",
+  );
+  const browser = readFileSync("components/events/events-browser.tsx", "utf8");
+  assert.match(browser, /useState\(false\)/);
+  assert.match(browser, /aria-controls="event-additional-filters"/);
+  assert.match(browser, /hidden md:grid/);
+  assert.match(browser, /label="Year"/);
+
   const race = {
     startDate: new Date("2027-04-17"),
     endDate: new Date("2027-04-18"),

@@ -69,7 +69,7 @@ export function SiteHeader({
     <header
       className={cn(
         "fixed inset-x-0 top-0 z-50 transition duration-300",
-        isScrolled
+        isScrolled || pathname === "/events"
           ? "border-b border-border bg-surface/[0.92] text-foreground shadow-[0_18px_70px_hsl(0_0%_0%/0.18)] backdrop-blur-xl"
           : "border-b border-white/10 bg-black/[0.14] text-white backdrop-blur-sm",
       )}

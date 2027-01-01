@@ -1,8 +1,16 @@
 "use client";
 
-import { Tx } from "@/components/i18n/language-provider";
+import { Tx, useLanguage } from "@/components/i18n/language-provider";
 import { useMemo, useState } from "react";
-import { ArrowRight, CalendarDays, Flag, Mountain, Trophy } from "lucide-react";
+import {
+  ArrowRight,
+  CalendarDays,
+  ChevronDown,
+  Flag,
+  Mountain,
+  SlidersHorizontal,
+  Trophy,
+} from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Card } from "@/components/ui/card";
@@ -48,6 +56,11 @@ export function EventsBrowser({ events }: EventsBrowserProps) {
   const [country, setCountry] = useState("all");
   const [season, setSeason] = useState("all");
   const [status, setStatus] = useState("all");
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const { t } = useLanguage();
+  const activeFilters = [country, season, status].filter(
+    (value) => value !== "all",
+  ).length;
 
   const years = useMemo(
     () => unique(events.map((event) => String(event.year))),
@@ -76,28 +89,53 @@ export function EventsBrowser({ events }: EventsBrowserProps) {
   }, [country, events, season, status, year]);
 
   return (
-    <div className="grid gap-8">
-      <Card className="p-4">
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+    <div className="grid gap-3 sm:gap-5">
+      <Card className="p-3">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,3fr)]">
           <FilterSelect label="Year" value={year} onChange={setYear} options={years} />
-          <FilterSelect
-            label="Country"
-            value={country}
-            onChange={setCountry}
-            options={countries}
-          />
-          <FilterSelect
-            label="Season"
-            value={season}
-            onChange={setSeason}
-            options={seasons}
-          />
-          <FilterSelect
-            label="Status"
-            value={status}
-            onChange={setStatus}
-            options={statuses}
-          />
+          <button
+            type="button"
+            onClick={() => setFiltersOpen((previous) => !previous)}
+            aria-expanded={filtersOpen}
+            aria-controls="event-additional-filters"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-border bg-surface px-3 text-sm font-semibold text-foreground hover:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent md:hidden"
+          >
+            <SlidersHorizontal className="h-4 w-4 text-accent" aria-hidden="true" />
+            <span>
+              {t("Filters")}
+              {activeFilters ? " (" + activeFilters + ")" : ""}
+            </span>
+            <ChevronDown
+              className={cn("h-4 w-4 transition", filtersOpen && "rotate-180")}
+              aria-hidden="true"
+            />
+          </button>
+          <div
+            id="event-additional-filters"
+            className={cn(
+              "col-span-2 grid grid-cols-1 gap-3 sm:grid-cols-3 md:col-span-1",
+              !filtersOpen && "hidden md:grid",
+            )}
+          >
+            <FilterSelect
+              label="Country"
+              value={country}
+              onChange={setCountry}
+              options={countries}
+            />
+            <FilterSelect
+              label="Season"
+              value={season}
+              onChange={setSeason}
+              options={seasons}
+            />
+            <FilterSelect
+              label="Status"
+              value={status}
+              onChange={setStatus}
+              options={statuses}
+            />
+          </div>
         </div>
       </Card>
 
@@ -196,7 +234,7 @@ function FilterSelect({
   labels?: Record<string, string>;
 }) {
   return (
-    <label className="grid gap-2 text-sm">
+    <label className="grid min-w-0 gap-1.5 text-sm">
       <span className="font-semibold text-foreground/[0.64]">
         <Tx text={label} />
       </span>
@@ -204,7 +242,7 @@ function FilterSelect({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         className={cn(
-          "h-11 rounded-md border border-border bg-surface px-3 text-sm font-semibold",
+          "h-11 min-w-0 w-full rounded-md border border-border bg-surface px-3 text-sm font-semibold",
           "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
         )}
       >
