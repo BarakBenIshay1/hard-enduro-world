@@ -7,9 +7,14 @@ import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/cn";
 
+import { RiderProfilePortrait } from "@/components/riders/RiderProfilePortrait";
+import type { RiderPhoto } from "@/lib/riders/profile-image";
+
 export type RiderCardData = {
   id: string;
   slug: string;
+  profileImageUrl: string | null;
+  profilePhoto: RiderPhoto | null;
   name: string;
   country: string;
   countryCode: string;
@@ -148,9 +153,21 @@ export function RidersBrowser({ riders }: RidersBrowserProps) {
 function RiderCard({ rider }: { rider: RiderCardData }) {
   return (
     <Card className="overflow-hidden">
-      <div className="relative min-h-72 bg-black">
-        <div className="absolute inset-0 bg-[linear-gradient(135deg,hsl(0_0%_5%),hsl(220_10%_12%)_42%,hsl(24_92%_18%))]" />
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/60 to-transparent p-5 text-white">
+      <div className="bg-black">
+        <RiderProfilePortrait
+          name={rider.name}
+          initials={rider.name
+            .split(/\s+/)
+            .filter(Boolean)
+            .slice(0, 2)
+            .map((part) => part[0])
+            .join("")
+            .toUpperCase()}
+          profileImageUrl={rider.profileImageUrl}
+          profilePhoto={rider.profilePhoto}
+          variant="card"
+        />
+        <div className="bg-[linear-gradient(135deg,hsl(0_0%_5%),hsl(220_10%_12%)_42%,hsl(24_92%_18%))] p-5 text-white">
           <Badge className="border-white/[0.16] bg-white/10 text-white">
             {rider.status}
           </Badge>

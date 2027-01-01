@@ -89,6 +89,7 @@ export default async function RiderProfilePage({ params }: RiderProfilePageProps
         status={status}
         bio="Verified biography coming soon."
         profileImageUrl={rider.profileImageUrl}
+        profilePhoto={rider.profilePhoto}
       />
 
       <Container className="grid gap-10 py-12">

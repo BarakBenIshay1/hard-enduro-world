@@ -10,6 +10,54 @@ import {
   publicStageResultWhere,
 } from "@/lib/results/public-filters";
 
+import { toVerifiedRiderPhoto, type RiderPhoto } from "@/lib/riders/profile-image";
+
+async function getRiderProfilePhotos(riderIds: string[]) {
+  const photos = new Map<string, RiderPhoto>();
+  if (!riderIds.length) return photos;
+  const links = await prisma.mediaEntityLink.findMany({
+    where: {
+      entityType: "RIDER",
+      entityId: { in: riderIds },
+      role: "PROFILE",
+      visibility: "PUBLIC",
+      archivedAt: null,
+      mediaItem: {
+        is: {
+          type: "IMAGE",
+          archivedAt: null,
+          publicDisplayAllowed: true,
+          rightsStatus: { in: ["OWNED", "LICENSED", "OFFICIAL_PRESS", "USER_PROVIDED"] },
+        },
+      },
+    },
+    orderBy: [
+      { featured: "desc" },
+      { displayOrder: "asc" },
+      { createdAt: "desc" },
+      { id: "asc" },
+    ],
+    select: {
+      entityId: true,
+      mediaItem: {
+        select: {
+          url: true,
+          thumbnailUrl: true,
+          sourcePageUrl: true,
+          creditText: true,
+          copyrightOwner: true,
+          license: true,
+        },
+      },
+    },
+  });
+  for (const link of links) {
+    const photo = toVerifiedRiderPhoto(link.mediaItem);
+    if (photo && !photos.has(link.entityId)) photos.set(link.entityId, photo);
+  }
+  return photos;
+}
+
 export async function getRidersList() {
   const riders = await prisma.rider.findMany({
     where: publicRiderWhere,
@@ -59,9 +107,13 @@ export async function getRidersList() {
       },
     },
   });
-  const published = await getPublishedOverallStandingMap();
+  const [published, photos] = await Promise.all([
+    getPublishedOverallStandingMap(),
+    getRiderProfilePhotos(riders.map((rider) => rider.id)),
+  ]);
   return riders.map((rider) => ({
     ...rider,
+    profilePhoto: photos.get(rider.id) ?? null,
     standings: overlayPublishedStandings(rider.standings, published)
       .sort((a, b) => b.points - a.points)
       .slice(0, 1),
@@ -149,9 +201,13 @@ export async function getRiderDetail(slug: string) {
     notFound();
   }
 
-  const published = await getPublishedOverallStandingMap();
+  const [published, photos] = await Promise.all([
+    getPublishedOverallStandingMap(),
+    getRiderProfilePhotos([rider.id]),
+  ]);
   return {
     ...rider,
+    profilePhoto: photos.get(rider.id) ?? null,
     standings: overlayPublishedStandings(rider.standings, published).sort(
       (a, b) => b.season.year - a.season.year,
     ),

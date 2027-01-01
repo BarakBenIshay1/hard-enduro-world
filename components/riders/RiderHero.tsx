@@ -5,6 +5,8 @@ import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
 import { RiderProfilePortrait } from "@/components/riders/RiderProfilePortrait";
 
+import type { RiderPhoto } from "@/lib/riders/profile-image";
+
 export type RiderHeroProps = {
   name: string;
   initials: string;
@@ -16,6 +18,7 @@ export type RiderHeroProps = {
   status: string;
   bio: string;
   profileImageUrl: string | null;
+  profilePhoto: RiderPhoto | null;
 };
 
 export function RiderHero({
@@ -29,6 +32,7 @@ export function RiderHero({
   status,
   bio,
   profileImageUrl,
+  profilePhoto,
 }: RiderHeroProps) {
   return (
     <section className="relative overflow-hidden bg-black pt-28 text-white">
@@ -57,15 +61,13 @@ export function RiderHero({
           </div>
         </div>
 
-        <Card className="relative mx-auto aspect-square w-full max-w-[340px] overflow-hidden border-white/[0.14] bg-white/[0.06] p-5 text-white backdrop-blur">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_34%,hsl(24_94%_52%/0.22),transparent_34%)]" />
-          <div className="flex h-full items-center justify-center rounded-full border border-white/[0.16] bg-black/40">
-            <RiderProfilePortrait
-              name={name}
-              initials={initials}
-              profileImageUrl={profileImageUrl}
-            />
-          </div>
+        <Card className="relative mx-auto w-full max-w-[380px] overflow-hidden border-white/[0.14] bg-white/[0.06] p-3 text-white backdrop-blur">
+          <RiderProfilePortrait
+            name={name}
+            initials={initials}
+            profileImageUrl={profileImageUrl}
+            profilePhoto={profilePhoto}
+          />
         </Card>
       </Container>
     </section>

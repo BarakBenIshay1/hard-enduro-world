@@ -24,6 +24,8 @@ export default async function RidersPage() {
     return {
       id: rider.id,
       slug: rider.slug,
+      profileImageUrl: rider.profileImageUrl,
+      profilePhoto: rider.profilePhoto,
       name: `${rider.firstName} ${rider.lastName}`,
       country: rider.country?.name ?? "Unknown",
       countryCode: rider.country?.isoCode ?? "TBC",
