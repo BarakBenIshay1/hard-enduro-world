@@ -2,6 +2,11 @@ import { notFound } from "next/navigation";
 import { getRaceStatus, getRaceStatusPriority } from "@/components/events/race-status";
 import { prisma } from "@/lib/prisma";
 import {
+  chooseEventCover,
+  eventCoverFromMedia,
+  type EventCover,
+} from "@/lib/events/event-cover";
+import {
   publicEventWhere,
   publicMediaItemWhere,
   publicMotorcycleWhere,
@@ -9,6 +14,50 @@ import {
   publicResultWhere,
   publicStageResultWhere,
 } from "@/lib/results/public-filters";
+
+async function getEventCoverMap(eventIds: string[]) {
+  const covers = new Map<string, EventCover[]>();
+  if (!eventIds.length) return covers;
+  const links = await prisma.mediaEntityLink.findMany({
+    where: {
+      entityType: "EVENT",
+      entityId: { in: eventIds },
+      role: { in: ["HERO", "COVER"] },
+      visibility: "PUBLIC",
+      archivedAt: null,
+      mediaItem: {
+        is: {
+          type: "IMAGE",
+          archivedAt: null,
+          publicDisplayAllowed: true,
+          rightsStatus: { in: ["OWNED", "LICENSED", "OFFICIAL_PRESS", "USER_PROVIDED"] },
+        },
+      },
+    },
+    orderBy: [{ featured: "desc" }, { displayOrder: "asc" }, { createdAt: "desc" }],
+    select: {
+      entityId: true,
+      mediaItem: {
+        select: {
+          url: true,
+          tags: true,
+          title: true,
+          caption: true,
+          photographer: true,
+          copyrightOwner: true,
+          sourcePageUrl: true,
+          license: true,
+          creditText: true,
+        },
+      },
+    },
+  });
+  for (const link of links) {
+    const cover = eventCoverFromMedia(link.mediaItem);
+    if (cover) covers.set(link.entityId, [...(covers.get(link.entityId) ?? []), cover]);
+  }
+  return covers;
+}
 
 export async function getHomeSummary() {
   const [
@@ -145,9 +194,15 @@ export async function getEventsList() {
     _count: { _all: true },
   });
   const finisherCounts = new Map(finishers.map((row) => [row.eventId, row._count._all]));
+  const covers = await getEventCoverMap(events.map((event) => event.id));
   return events.map((event) => ({
     ...event,
     finisherCount: finisherCounts.get(event.id) ?? 0,
+    eventCover: chooseEventCover(
+      covers.get(event.id) ?? [],
+      event.season.year,
+      event.heroImage,
+    ),
   }));
 }
 
@@ -264,8 +319,14 @@ export async function getEventDetail(slug: string) {
     },
   });
 
+  const coverMap = await getEventCoverMap([event.id]);
   return {
     ...sanitizePublicEventContent(event),
+    eventCover: chooseEventCover(
+      coverMap.get(event.id) ?? [],
+      event.season.year,
+      event.heroImage,
+    ),
     previousEditions: previousEditions.map(sanitizePublicEventContent),
   };
 }

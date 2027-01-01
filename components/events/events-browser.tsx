@@ -6,7 +6,8 @@ import { ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/cn";
-import { RaceStatusBadge } from "./RaceStatusBadge";
+import { EventCover } from "./EventCover";
+import type { EventCover as EventCoverData } from "@/lib/events/event-cover";
 import {
   getRaceStatusPriority,
   type RacePhase,
@@ -24,6 +25,7 @@ export type EventCardData = {
   dateLabel: string;
   startTimestamp: number;
   status: RaceStatusView["label"];
+  cover: EventCoverData | null;
   statusPhase: RacePhase;
   elevation: string | null;
   winner: string | null;
@@ -121,25 +123,14 @@ function EventCard({ event }: { event: EventCardData }) {
 
   return (
     <Card className="group overflow-hidden">
-      <div className="relative min-h-64 overflow-hidden bg-black">
-        <div className="absolute inset-0 bg-[linear-gradient(135deg,hsl(0_0%_5%),hsl(24_82%_18%)_50%,hsl(42_70%_24%))]" />
-        <div className="absolute left-5 top-5 rounded-md border border-white/[0.14] bg-black/[0.45] px-4 py-3 text-white backdrop-blur">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-white/50">
-            Event logo
-          </p>
-          <p className="mt-1 font-black uppercase tracking-[0.16em]">
-            {event.countryCode}
-          </p>
-        </div>
-        <RaceStatusBadge raceStatus={raceStatus} className="absolute right-5 top-5" />
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/60 to-transparent p-5 text-white">
-          <p className="text-sm text-white/58">
-            {event.season} • {event.dateLabel}
-          </p>
-          <h2 className="mt-2 text-3xl font-semibold">{event.name}</h2>
-        </div>
-      </div>
-
+      <EventCover
+        cover={event.cover}
+        name={event.name}
+        year={event.year}
+        country={event.country}
+        dateLabel={event.statusPhase === "coming-soon" ? event.dateLabel : undefined}
+        raceStatus={raceStatus}
+      />
       <div className="grid gap-5 p-5">
         <div className="grid gap-3 text-sm text-foreground/[0.68] sm:grid-cols-2">
           <span className="inline-flex items-center gap-2">

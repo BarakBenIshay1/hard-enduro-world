@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
 import { buildOverview, VERIFIED_DATA_UNAVAILABLE, winnerName } from "./helpers";
 import { RaceStatusBadge } from "./RaceStatusBadge";
+import { EventCover } from "./EventCover";
 import type { RaceStatusView } from "./race-status";
 import type { EventDetail, EventResult } from "./types";
 
@@ -23,13 +24,29 @@ export function EventHero({
     <section className="relative overflow-hidden border-b border-border bg-black text-white">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_12%,hsl(24_92%_48%/0.34),transparent_34%),linear-gradient(135deg,hsl(0_0%_2%),hsl(0_0%_8%)_48%,hsl(24_80%_18%))]" />
       <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black to-transparent" />
-      <Container className="relative grid min-h-[720px] items-end gap-10 pb-12 pt-32 lg:grid-cols-[1.05fr_0.95fr]">
+      <Container className="relative grid gap-6 pb-12 pt-24 lg:grid-cols-[1.05fr_0.95fr]">
+        <div className="lg:col-span-2">
+          <Breadcrumb
+            items={[{ label: "Events", href: "/events" }, { label: event.name }]}
+          />
+        </div>
+        <Card className="overflow-hidden border-white/14 bg-black text-white lg:col-span-2">
+          <EventCover
+            cover={event.eventCover}
+            name={event.name}
+            year={event.season.year}
+            country={event.country?.name ?? "Location not verified"}
+            dateLabel={
+              raceStatus.phase === "coming-soon"
+                ? formatHeroDateRange(event.startDate, event.endDate)
+                : undefined
+            }
+            raceStatus={raceStatus}
+            heading="h1"
+            priority
+          />
+        </Card>
         <div>
-          <div className="mb-8">
-            <Breadcrumb
-              items={[{ label: "Events", href: "/events" }, { label: event.name }]}
-            />
-          </div>
           <div className="flex flex-wrap gap-2">
             <RaceStatusBadge raceStatus={raceStatus} />
             <Badge className="border-white/20 bg-white/10 text-white">
@@ -39,9 +56,16 @@ export function EventHero({
               {event.season.year}
             </Badge>
           </div>
-          <h1 className="mt-6 max-w-5xl text-5xl font-black leading-[0.92] tracking-normal md:text-7xl lg:text-8xl">
-            {event.name}
-          </h1>
+          {event.slug === "red-bull-romaniacs-2026" && (
+            <a
+              href="https://www.redbullromaniacs.com/visitors/2026-event-poster/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-block text-sm font-semibold text-accent underline"
+            >
+              View the official 2026 event poster
+            </a>
+          )}
           <p className="mt-6 max-w-3xl text-base leading-7 text-white/[0.72] md:text-lg">
             {buildOverview(event)}
           </p>
@@ -55,21 +79,6 @@ export function EventHero({
         </div>
 
         <div className="grid gap-4">
-          <Card className="overflow-hidden border-white/14 bg-white/[0.06] text-white shadow-2xl shadow-black/30">
-            {event.heroImage ? (
-              <div className="relative aspect-[4/3] overflow-hidden bg-black">
-                {/* eslint-disable-next-line @next/next/no-img-element -- Event CMS images can be approved external or storage URLs. */}
-                <img
-                  src={event.heroImage}
-                  alt={`${event.name} hero image`}
-                  className="h-full w-full object-cover"
-                />
-                <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 to-transparent" />
-              </div>
-            ) : (
-              <RaceImagePlaceholder eventName={event.name} />
-            )}
-          </Card>
           {raceStatus.phase === "race-completed" ? (
             <HeroPodiumBlock podium={podium} />
           ) : (
@@ -137,30 +146,6 @@ function HeroPhaseFact({ label, value }: { label: string; value: string }) {
         {label}
       </p>
       <p className="mt-1 text-sm font-semibold text-white">{value}</p>
-    </div>
-  );
-}
-
-function RaceImagePlaceholder({ eventName }: { eventName: string }) {
-  return (
-    <div className="relative aspect-[4/3] overflow-hidden bg-black">
-      <div className="absolute inset-0 bg-[linear-gradient(155deg,hsl(0_0%_4%),hsl(0_0%_13%)_34%,hsl(28_30%_18%)_57%,hsl(24_74%_24%)_100%)]" />
-      <div className="absolute inset-0 opacity-80 [background-image:radial-gradient(circle_at_24%_18%,hsl(24_94%_52%/0.26),transparent_26%),radial-gradient(circle_at_72%_24%,hsl(0_0%_96%/0.11),transparent_18%),linear-gradient(153deg,transparent_0_44%,hsl(0_0%_0%/0.5)_44%_52%,transparent_52%)]" />
-      <div className="absolute inset-x-0 bottom-0 h-[58%] bg-[linear-gradient(170deg,transparent_0_30%,hsl(0_0%_0%/0.68)_31%),repeating-linear-gradient(108deg,hsl(0_0%_80%/0.12)_0_1px,transparent_1px_16px)]" />
-      <div className="absolute bottom-[18%] left-[12%] h-[20%] w-[34%] -skew-x-12 rounded-sm bg-white/[0.08] blur-[1px]" />
-      <div className="absolute bottom-[20%] left-[38%] h-[26%] w-[22%] -skew-x-12 rounded-sm bg-accent/20 blur-[2px]" />
-      <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black via-black/70 to-transparent" />
-      <div className="absolute bottom-5 left-5 right-5">
-        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">
-          Event image
-        </p>
-        <h2 className="mt-2 max-w-md text-2xl font-black leading-none">
-          {eventName.replace(/\s+\d{4}$/, "")}
-        </h2>
-        <p className="mt-2 max-w-sm text-sm leading-6 text-white/[0.62]">
-          Approved race photography has not been attached yet.
-        </p>
-      </div>
     </div>
   );
 }

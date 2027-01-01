@@ -40,6 +40,14 @@ export async function generateMetadata({
       url: new URL(canonical, siteConfig.url).toString(),
       siteName: siteConfig.name,
       type: "article",
+      images: event.eventCover
+        ? [
+            {
+              url: new URL(event.eventCover.url, siteConfig.url).toString(),
+              alt: event.eventCover.context,
+            },
+          ]
+        : undefined,
     },
   };
 }

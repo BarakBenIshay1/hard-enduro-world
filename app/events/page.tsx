@@ -3,6 +3,9 @@ import { getUnlistedAnnouncedRounds } from "@/lib/announced-calendar";
 import { EventsBrowser, type EventCardData } from "@/components/events/events-browser";
 import { getRaceStatus } from "@/components/events/race-status";
 import { Container } from "@/components/ui/container";
+import { EventCover } from "@/components/events/EventCover";
+import { Card } from "@/components/ui/card";
+import { ButtonLink } from "@/components/ui/button";
 import { IndexHeroVisual } from "@/components/ui/index-hero-visual";
 import { PageHero } from "@/components/ui/page-hero";
 import { SectionTitle } from "@/components/ui/section-title";
@@ -34,6 +37,7 @@ export default async function EventsPage() {
       dateLabel: formatDateRange(event.startDate, event.endDate),
       startTimestamp: event.startDate.getTime(),
       status: raceStatus.label,
+      cover: event.eventCover,
       statusPhase: raceStatus.phase,
       elevation: null,
       winner: winner ? `${winner.firstName} ${winner.lastName}` : null,
@@ -55,6 +59,34 @@ export default async function EventsPage() {
 
       <Container className="grid gap-10 py-12">
         <AnnouncedCalendar rounds={getUnlistedAnnouncedRounds(events)} />
+        {!events.some((event) => event.slug === "red-bull-romaniacs-2027") &&
+          new Date() < new Date("2027-08-01T00:00:00Z") && (
+            <section className="grid gap-4">
+              <h2 className="text-2xl font-black">Independent event announcement</h2>
+              <Card className="overflow-hidden lg:max-w-2xl">
+                <EventCover
+                  cover={
+                    events.find((event) => event.slug === "red-bull-romaniacs-2026")
+                      ?.eventCover ?? null
+                  }
+                  name="Red Bull Romaniacs"
+                  year={2027}
+                  country="Sibiu, Romania"
+                  dateLabel="27–31 July 2027"
+                  heading="h3"
+                />
+                <div className="grid gap-3 p-5">
+                  <p className="text-sm text-foreground/70">
+                    Edition 24 · Confirmed by the race organizer. Listed separately from
+                    the FIM championship calendar.
+                  </p>
+                  <ButtonLink href="https://www.redbullromaniacs.com/">
+                    Official race website
+                  </ButtonLink>
+                </div>
+              </Card>
+            </section>
+          )}
         <div>
           <SectionTitle
             eyebrow="Event Index"

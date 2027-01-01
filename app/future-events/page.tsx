@@ -6,6 +6,7 @@ import {
 } from "@/components/events/announced-calendar";
 import { getUnlistedAnnouncedRounds } from "@/lib/announced-calendar";
 import { officialVideoChannel } from "@/data/verified/official-video-links";
+import { EventCover } from "@/components/events/EventCover";
 import { RaceStatusBadge } from "@/components/events/RaceStatusBadge";
 import {
   getRaceStatus,
@@ -261,33 +262,17 @@ function RaceImagePlaceholder({
   event: EventListItem;
   raceStatus: RaceStatusView;
 }) {
-  const live = raceStatus.phase === "live-now";
-
   return (
-    <div className="relative min-h-[360px] overflow-hidden bg-black">
-      <div className="absolute inset-0 bg-[linear-gradient(135deg,hsl(0_0%_4%),hsl(203_70%_16%)_46%,hsl(24_82%_20%))]" />
-      <div className="absolute inset-0 opacity-80 [background-image:radial-gradient(circle_at_28%_22%,hsl(199_89%_48%/0.22),transparent_28%),radial-gradient(circle_at_78%_20%,hsl(24_94%_52%/0.18),transparent_20%),linear-gradient(155deg,transparent_0_42%,hsl(0_0%_0%/0.45)_43%_52%,transparent_53%)]" />
-      <div className="absolute bottom-[18%] left-[12%] h-[18%] w-[36%] -skew-x-12 rounded-sm bg-white/[0.08] blur-[1px]" />
-      <div className="absolute bottom-[20%] left-[40%] h-[24%] w-[22%] -skew-x-12 rounded-sm bg-accent/20 blur-[2px]" />
-      <div className="absolute left-5 top-5 rounded-md border border-white/[0.14] bg-black/[0.45] px-4 py-3 text-white backdrop-blur">
-        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-white/50">
-          {live
-            ? "Live event"
-            : `Round ${event.roundNumber ?? "—"} · ${event.season.year}`}
-        </p>
-        <p className="mt-1 font-black uppercase tracking-[0.16em]">
-          {event.country?.isoCode ?? "-"}
-        </p>
-      </div>
-      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/70 to-transparent p-6 text-white">
-        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">
-          Championship calendar
-        </p>
-        <h3 className="mt-2 text-3xl font-black leading-tight">
-          {event.name.replace(/\s+\d{4}$/, "")}
-        </h3>
-      </div>
-    </div>
+    <EventCover
+      cover={event.eventCover}
+      name={event.name}
+      year={event.season.year}
+      country={event.country?.name ?? "Location not verified"}
+      dateLabel={formatDateRange(event.startDate, event.endDate)}
+      raceStatus={raceStatus}
+      heading="h3"
+      priority
+    />
   );
 }
 
