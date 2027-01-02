@@ -1,5 +1,6 @@
 import { Tx } from "@/components/i18n/language-provider";
 import type { Metadata } from "next";
+import { cache } from "react";
 import Link from "next/link";
 import { LicensedPhotoGrid } from "@/components/media/licensed-photo-grid";
 import { HistoricalResultReference } from "@/components/events/historical-result-reference";
@@ -13,6 +14,10 @@ import { cn } from "@/lib/cn";
 
 export const dynamic = "force-dynamic";
 
+// Share the expensive event read between metadata and the page for this request.
+// React cache is request-scoped, so newly approved media remains fresh.
+const getPageEvent = cache(getEventDetail);
+
 type EventDetailPageProps = {
   params: Promise<{
     slug: string;
@@ -23,7 +28,7 @@ export async function generateMetadata({
   params,
 }: EventDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const event = await getEventDetail(slug);
+  const event = await getPageEvent(slug);
   const description =
     event.description ??
     `${event.name} event center with stages, riders, results, media, and history.`;
@@ -55,7 +60,7 @@ export async function generateMetadata({
 
 export default async function EventDetailPage({ params }: EventDetailPageProps) {
   const { slug } = await params;
-  const event = await getEventDetail(slug);
+  const event = await getPageEvent(slug);
   const raceStatus = getRaceStatus(event);
   const finalWinner = event.results.find((result) => result.overallPosition === 1)?.rider;
   const fastestStage = event.stages

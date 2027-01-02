@@ -77,7 +77,7 @@ export function getRaceStatus(
 }
 
 export function getRaceDashboardTabs() {
-  return ["Results", "Route Maps", "Race Overview", "History"];
+  return ["Route Maps", "Results", "Race Overview", "History"];
 }
 
 export function getRaceStatusPriority(phase: RacePhase) {
