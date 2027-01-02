@@ -205,27 +205,27 @@ export default async function HomePage() {
               </span>
             </div>
           </Reveal>
-          <Reveal delay={0.08}>
+          <Reveal delay={0.08} className="grid gap-5">
             {nextEvent && nextEvent.label === "Next Event" && nextEvent.targetDate ? (
               <Countdown targetDate={nextEvent.targetDate} />
             ) : (
-              <Card className="bg-white/[0.045] p-6 text-white">
-                <p className="text-sm leading-6 text-white/[0.68]">
-                  <Tx
-                    text={
-                      nextEvent
-                        ? nextEvent.label !== "Current Event"
-                          ? "Official calendar announced. Exact race start time is not yet confirmed."
-                          : "Follow the active event in the Race Live Center."
-                        : archiveUnavailable
-                          ? "Please try again later."
-                          : "Browse completed rounds in the event archive."
-                    }
-                  />
-                </p>
-              </Card>
+              (!nextEvent || nextEvent.label === "Current Event") && (
+                <Card className="bg-white/[0.045] p-6 text-white">
+                  <p className="text-sm leading-6 text-white/[0.68]">
+                    <Tx
+                      text={
+                        nextEvent
+                          ? "Follow the active event in the Race Live Center."
+                          : archiveUnavailable
+                            ? "Please try again later."
+                            : "Browse completed rounds in the event archive."
+                      }
+                    />
+                  </p>
+                </Card>
+              )
             )}
-            <ButtonLink href={nextEvent?.href ?? "/events"} className="mt-5 w-full">
+            <ButtonLink href={nextEvent?.href ?? "/events"} className="w-full">
               <Tx
                 text={
                   nextEvent
