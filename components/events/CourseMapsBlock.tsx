@@ -2,7 +2,12 @@
 
 import { Tx, LocalizedElement } from "@/components/i18n/language-provider";
 import { useMemo, useState } from "react";
-import { Check, Map as MapIcon } from "lucide-react";
+import { Check, ExternalLink, MapPin } from "lucide-react";
+import {
+  locationMapUrls,
+  type CourseMapData,
+  type CourseResource,
+} from "@/lib/events/course-maps";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/cn";
 import type { RacePhase } from "./race-status";
@@ -11,11 +16,12 @@ import type { EventStageCard } from "./types";
 type CourseMapsBlockProps = {
   stages: EventStageCard[];
   racePhase: RacePhase;
+  mapData: CourseMapData;
 };
 
 type StageProgressState = "upcoming" | "completed" | "live";
 
-export function CourseMapsBlock({ stages, racePhase }: CourseMapsBlockProps) {
+export function CourseMapsBlock({ stages, racePhase, mapData }: CourseMapsBlockProps) {
   const [selectedStageId, setSelectedStageId] = useState(stages[0]?.id ?? "");
   const selectedStage = useMemo(
     () => stages.find((stage) => stage.id === selectedStageId) ?? stages[0] ?? null,
@@ -26,145 +32,305 @@ export function CourseMapsBlock({ stages, racePhase }: CourseMapsBlockProps) {
     [racePhase, stages],
   );
 
-  if (stages.length === 0 || !selectedStage) {
-    return (
-      <Card id="course-maps" className="scroll-mt-32 p-5">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
-              <Tx text={"Course Maps"} />
-            </p>
-            <h3 className="mt-1 text-xl font-black">
-              <Tx text={"Course Maps"} />
-            </h3>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-foreground/[0.62]">
-              <Tx
-                text={
-                  "Browse the official stages of this event. Official course maps will appear here after verification."
-                }
-              />
-            </p>
-          </div>
-        </div>
-        <div className="mt-5 rounded-md border border-border bg-surface-muted px-4 py-3 text-sm font-semibold text-foreground/[0.66]">
-          <Tx text={"Course maps will appear once official stage data is verified."} />
-        </div>
-      </Card>
-    );
-  }
-
-  const routeDetails = [
-    { label: "Distance", value: selectedStage.distance },
-    { label: "Terrain", value: selectedStage.terrain },
-    { label: "Elevation", value: selectedStage.elevation },
-  ].filter((item): item is { label: string; value: string } =>
-    hasVerifiedValue(item.value),
-  );
+  const routeDetails = selectedStage
+    ? [
+        { label: "Distance", value: selectedStage.distance },
+        { label: "Terrain", value: selectedStage.terrain },
+        { label: "Elevation", value: selectedStage.elevation },
+      ].filter((item): item is { label: string; value: string } =>
+        hasVerifiedValue(item.value),
+      )
+    : [];
 
   return (
-    <Card id="course-maps" className="scroll-mt-32 overflow-hidden p-5">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
-            <Tx text={"Course Maps"} />
-          </p>
-          <h3 className="mt-1 text-xl font-black">
-            <Tx text={"Course Maps"} />
+    <Card id="course-maps" className="scroll-mt-32 min-w-0 overflow-hidden p-4 sm:p-5">
+      <h2 className="text-xl font-black">
+        <Tx text="Course Maps" />
+      </h2>
+      <CourseResources mapData={mapData} />
+      {selectedStage && stages.length > 0 && (
+        <div className="mt-6 border-t border-border pt-5">
+          <h3 className="font-bold">
+            <Tx text="Stage details" />
           </h3>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-foreground/[0.62]">
-            <Tx
-              text={
-                "Browse the official stages of this event. Official course maps will appear here after verification."
-              }
-            />
-          </p>
+          <LocalizedElement
+            as="div"
+            className="mt-5 overflow-x-auto pb-1"
+            aria-label="Stage progress"
+          >
+            <div className="flex min-w-max items-center gap-2">
+              {stages.map((stage, index) => (
+                <StageProgressItem
+                  key={stage.id}
+                  name={stage.name}
+                  state={stageStates.get(stage.id) ?? "upcoming"}
+                  trailing={index < stages.length - 1}
+                />
+              ))}
+            </div>
+          </LocalizedElement>
+
+          <LocalizedElement
+            as="div"
+            className="mt-4 flex gap-2 overflow-x-auto pb-1"
+            role="tablist"
+            aria-label="Course map stages"
+          >
+            {stages.map((stage) => {
+              const selected = stage.id === selectedStage.id;
+
+              return (
+                <button
+                  key={stage.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => setSelectedStageId(stage.id)}
+                  className={cn(
+                    "min-w-[170px] rounded-md border px-3 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                    selected
+                      ? "border-accent/70 bg-accent/12 text-accent"
+                      : "border-border bg-surface-muted hover:border-accent hover:text-accent",
+                  )}
+                >
+                  <span className="block text-xs font-semibold uppercase tracking-[0.14em]">
+                    <Tx text={"Stage "} />
+                    {stage.order}
+                  </span>
+                  <span className="mt-1 block truncate text-sm font-black">
+                    {stage.name}
+                  </span>
+                  {hasVerifiedValue(stage.distance) ? (
+                    <span className="mt-2 block text-xs text-current/62">
+                      {stage.distance}
+                    </span>
+                  ) : null}
+                </button>
+              );
+            })}
+          </LocalizedElement>
+
+          {routeDetails.length > 0 && (
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              {routeDetails.map((item) => (
+                <RouteDetail key={item.label} label={item.label} value={item.value} />
+              ))}
+            </div>
+          )}
         </div>
-      </div>
+      )}
+    </Card>
+  );
+}
 
-      <LocalizedElement
-        as="div"
-        className="mt-5 overflow-x-auto pb-1"
-        aria-label="Stage progress"
-      >
-        <div className="flex min-w-max items-center gap-2">
-          {stages.map((stage, index) => (
-            <StageProgressItem
-              key={stage.id}
-              name={stage.name}
-              state={stageStates.get(stage.id) ?? "upcoming"}
-              trailing={index < stages.length - 1}
-            />
-          ))}
-        </div>
-      </LocalizedElement>
-
-      <LocalizedElement
-        as="div"
-        className="mt-4 flex gap-2 overflow-x-auto pb-1"
-        role="tablist"
-        aria-label="Course map stages"
-      >
-        {stages.map((stage) => {
-          const selected = stage.id === selectedStage.id;
-
-          return (
-            <button
-              key={stage.id}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              onClick={() => setSelectedStageId(stage.id)}
-              className={cn(
-                "min-w-[170px] rounded-md border px-3 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                selected
-                  ? "border-accent/70 bg-accent/12 text-accent"
-                  : "border-border bg-surface-muted hover:border-accent hover:text-accent",
-              )}
+function CourseResources({ mapData }: { mapData: CourseMapData }) {
+  const { year, location, maps, archives, media, organizerUrl } = mapData;
+  const mapUrls = location ? locationMapUrls(location) : null;
+  const hasCourse = media.length > 0 || maps.some((map) => map.kind === "course");
+  return (
+    <div className="mt-4 grid gap-5">
+      {location && mapUrls && (
+        <div className="overflow-hidden rounded-md border border-border">
+          <div className="flex flex-wrap items-center justify-between gap-3 p-3">
+            <div>
+              <p className="flex items-center gap-2 font-bold">
+                <MapPin className="h-4 w-4 text-accent" aria-hidden="true" />
+                {location.name}
+              </p>
+              <p className="mt-1 text-xs text-foreground/65">
+                <Tx
+                  text={
+                    location.previousEdition
+                      ? "Previous edition area – current venue not confirmed"
+                      : "Race area – not the race route"
+                  }
+                />
+              </p>
+            </div>
+            <a
+              className="inline-flex items-center gap-2 text-sm font-semibold text-accent underline"
+              href={mapUrls.open}
+              target="_blank"
+              rel="noreferrer"
             >
-              <span className="block text-xs font-semibold uppercase tracking-[0.14em]">
-                <Tx text={"Stage "} />
-                {stage.order}
-              </span>
-              <span className="mt-1 block truncate text-sm font-black">{stage.name}</span>
-              {hasVerifiedValue(stage.distance) ? (
-                <span className="mt-2 block text-xs text-current/62">
-                  {stage.distance}
-                </span>
-              ) : null}
-            </button>
-          );
-        })}
-      </LocalizedElement>
-
-      <div
-        className={cn(
-          "mt-5 grid gap-4",
-          routeDetails.length > 0 && "lg:grid-cols-[1.05fr_0.95fr]",
-        )}
-      >
-        <div className="relative min-h-[280px] overflow-hidden rounded-md border border-border bg-black text-white">
-          <div className="absolute inset-0 bg-[linear-gradient(135deg,hsl(0_0%_5%),hsl(0_0%_12%)_48%,hsl(24_72%_18%))]" />
-          <div className="absolute inset-0 opacity-70 [background-image:radial-gradient(circle_at_24%_24%,hsl(24_94%_52%/0.22),transparent_28%),linear-gradient(145deg,transparent_0_44%,hsl(0_0%_100%/0.08)_44%_45%,transparent_45%)]" />
-          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/72 to-transparent p-5">
-            <MapIcon className="h-5 w-5 text-accent" aria-hidden="true" />
-            <h4 className="mt-4 text-2xl font-black">
-              <Tx text={"Official course map coming soon"} />
-            </h4>
-            <p className="mt-2 max-w-md text-sm leading-6 text-white/[0.64]">
-              {selectedStage.name}
-            </p>
+              <Tx text="Open interactive map" />
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </div>
+          <iframe
+            title={`OpenStreetMap – ${location.name}`}
+            src={mapUrls.embed}
+            loading="lazy"
+            className="block h-[300px] w-full border-0 bg-surface-muted sm:h-[400px]"
+            referrerPolicy="no-referrer"
+          />
+          <div className="flex flex-wrap justify-between gap-2 p-3 text-xs text-foreground/65">
+            <a
+              href="https://www.openstreetmap.org/copyright"
+              target="_blank"
+              rel="noreferrer"
+              className="underline"
+            >
+              © OpenStreetMap contributors
+            </a>
+            {location.source.startsWith("https://") && (
+              <a
+                href={location.source}
+                target="_blank"
+                rel="noreferrer"
+                className="underline"
+              >
+                <Tx text="Location source" />
+              </a>
+            )}
           </div>
         </div>
-
-        {routeDetails.length > 0 ? (
-          <div className="grid content-start gap-3">
-            {routeDetails.map((item) => (
-              <RouteDetail key={item.label} label={item.label} value={item.value} />
+      )}
+      <div className="grid gap-3">
+        <h3 className="font-bold">
+          <Tx text="Official maps and route information" /> · {year}
+        </h3>
+        {!hasCourse && (
+          <p className="rounded-md border border-border bg-surface-muted px-3 py-3 text-sm text-foreground/75">
+            <Tx text="An official race route for this edition has not been verified. The area map does not show the course." />
+          </p>
+        )}
+        {media.map((item) => (
+          <div
+            key={item.id}
+            className="overflow-hidden rounded-md border border-border p-3"
+          >
+            {item.type === "IMAGE" && (
+              // Approved map media can be served directly from its authorized asset URL.
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={item.url}
+                alt={item.altText ?? item.title ?? "Official course map"}
+                loading="lazy"
+                className="mx-auto max-h-[680px] w-full object-contain"
+              />
+            )}
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+              <a
+                href={item.url}
+                target="_blank"
+                rel="noreferrer"
+                className="font-semibold text-accent underline"
+              >
+                {item.title ?? <Tx text="Official course map" />}
+              </a>
+              <span className="text-xs text-foreground/65">
+                {[item.creditText ?? item.photographer, item.license]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </span>
+              {item.sourcePageUrl?.startsWith("https://") && (
+                <a
+                  href={item.sourcePageUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-xs underline"
+                >
+                  <Tx text="Source" />
+                </a>
+              )}
+            </div>
+          </div>
+        ))}
+        {maps.map((map) => (
+          <ResourceLink key={map.href} map={map} />
+        ))}
+        {organizerUrl && (
+          <a
+            href={organizerUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="w-fit text-sm font-semibold text-accent underline"
+          >
+            <Tx text="Official event website" />{" "}
+            <ExternalLink className="inline h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+        )}
+      </div>
+      {archives.length > 0 && (
+        <details className="rounded-md border border-border p-3">
+          <summary className="cursor-pointer font-bold">
+            <Tx text="Maps and guides from other editions" /> ({archives.length})
+          </summary>
+          <p className="mt-2 text-xs text-foreground/65">
+            <Tx text="These references are not the route for this edition." />
+          </p>
+          <div className="mt-3 grid gap-2">
+            {archives.map((map) => (
+              <ResourceLink key={map.href} map={map} />
             ))}
           </div>
-        ) : null}
-      </div>
-    </Card>
+        </details>
+      )}
+    </div>
+  );
+}
+
+function ResourceLink({ map }: { map: CourseResource }) {
+  const typeLabel =
+    map.kind === "course"
+      ? "Official course map"
+      : map.kind === "spectator"
+        ? "Spectator map / points"
+        : "Official route guide";
+  const [showPreview, setShowPreview] = useState(false);
+  // Only PDF hosts verified to permit external framing. The FIM site uses
+  // SAMEORIGIN, so its official document is deliberately linked, not framed.
+  const url = new URL(map.href);
+  const previewable =
+    url.pathname.endsWith(".pdf") &&
+    ["www.redbullerzbergrodeo.com", "hixpania.es", "www.motorradreporter.com"].includes(
+      url.hostname,
+    );
+  return (
+    <div className="min-w-0">
+      <a
+        href={map.href}
+        target="_blank"
+        rel="noreferrer"
+        className="flex items-center justify-between gap-3 rounded-md border border-border bg-surface-muted p-3 hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      >
+        <span className="min-w-0">
+          <span className="block text-xs font-semibold text-accent">
+            {map.year} · <Tx text={typeLabel} />
+          </span>
+          <span className="mt-1 block text-sm font-bold">
+            <Tx text={map.title} />
+          </span>
+        </span>
+        <ExternalLink className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+      </a>
+      {previewable && (
+        <div className="mt-2">
+          <button
+            type="button"
+            className="text-sm font-semibold text-accent underline"
+            onClick={() => setShowPreview(!showPreview)}
+            aria-expanded={showPreview}
+          >
+            <Tx text={showPreview ? "Hide map document" : "Preview map document"} />
+          </button>
+          {showPreview && (
+            <div className="mt-2">
+              <iframe
+                src={map.href}
+                title={map.title}
+                referrerPolicy="no-referrer"
+                className="h-[480px] w-full rounded-md border border-border sm:h-[650px]"
+              />
+              <p className="mt-1 text-xs text-foreground/65">
+                <Tx text="If the preview is unavailable, open the original map above." />
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 

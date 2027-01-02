@@ -2,6 +2,8 @@ import { Container } from "@/components/ui/container";
 import { buildManufacturerRows, buildStageCard, winnerName } from "./helpers";
 import { HistoryPanel } from "./HistoryPanel";
 import { RaceOverviewPanel } from "./RaceOverviewPanel";
+import { getEventCourseMaps } from "@/lib/events/course-maps";
+import { CourseMapsBlock } from "./CourseMapsBlock";
 import { ResultsPanel } from "./ResultsPanel";
 import type { RaceStatusView } from "./race-status";
 import type { EventDetail, EventResult } from "./types";
@@ -27,9 +29,42 @@ export function EventDashboard({
     .flatMap((edition) => edition.results)
     .find((result) => result.overallPosition === 1)?.rider;
 
-  const resultsPanel = (
-    <ResultsPanel event={event} stageCards={stageCards} racePhase={raceStatus.phase} />
-  );
+  const mapData = getEventCourseMaps({
+    slug: event.slug,
+    year: event.season.year,
+    city: event.city,
+    latitude: event.latitude === null ? null : Number(event.latitude),
+    longitude: event.longitude === null ? null : Number(event.longitude),
+    officialUrl: event.officialUrl,
+    mediaItems: event.mediaItems.map(
+      ({
+        id,
+        title,
+        type,
+        url,
+        sourcePageUrl,
+        creditText,
+        photographer,
+        license,
+        altText,
+        tags,
+        publicDisplayAllowed,
+      }) => ({
+        id,
+        title,
+        type,
+        url,
+        sourcePageUrl,
+        creditText,
+        photographer,
+        license,
+        altText,
+        tags,
+        publicDisplayAllowed,
+      }),
+    ),
+  });
+  const resultsPanel = <ResultsPanel event={event} />;
   const overviewPanel = (
     <RaceOverviewPanel
       event={event}
@@ -50,6 +85,11 @@ export function EventDashboard({
 
   return (
     <Container className="grid gap-8 py-8">
+      <CourseMapsBlock
+        stages={stageCards}
+        racePhase={raceStatus.phase}
+        mapData={mapData}
+      />
       {resultsPanel}
       {overviewPanel}
       {historyPanel}

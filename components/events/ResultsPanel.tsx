@@ -5,21 +5,11 @@ import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SectionTitle } from "@/components/ui/section-title";
 import { formatOptional } from "@/lib/format";
-import { CourseMapsBlock } from "./CourseMapsBlock";
 import { CompactMessage, MetricCard, OverallResultsTable } from "./dashboard-ui";
 import { mapTimingResults, VERIFIED_DATA_UNAVAILABLE, winnerName } from "./helpers";
-import type { RacePhase } from "./race-status";
-import type { EventDetail, EventResult, EventStageCard } from "./types";
+import type { EventDetail, EventResult } from "./types";
 
-export function ResultsPanel({
-  event,
-  stageCards,
-  racePhase,
-}: {
-  event: EventDetail;
-  stageCards: EventStageCard[];
-  racePhase: RacePhase;
-}) {
+export function ResultsPanel({ event }: { event: EventDetail }) {
   const stagesWithTiming = event.stages.filter((stage) => stage.stageResults.length > 0);
   const classifiedRows = event.results;
   const topClassificationRows = classifiedRows
@@ -78,7 +68,6 @@ export function ResultsPanel({
             )}
           </Card>
         )}
-        <CourseMapsBlock stages={stageCards} racePhase={racePhase} />
 
         <Card className="p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
