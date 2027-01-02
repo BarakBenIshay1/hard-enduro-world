@@ -127,6 +127,8 @@ export async function getHomeNextEvent(now: Date = new Date()) {
       endDate: true,
       status: true,
       liveStatus: true,
+      heroImage: true,
+      season: { select: { year: true } },
       country: {
         select: {
           name: true,
@@ -135,7 +137,7 @@ export async function getHomeNextEvent(now: Date = new Date()) {
     },
   });
 
-  return (
+  const selected =
     events
       .map((event) => ({
         event,
@@ -155,8 +157,24 @@ export async function getHomeNextEvent(now: Date = new Date()) {
         }
 
         return a.event.startDate.getTime() - b.event.startDate.getTime();
-      })[0] ?? null
-  );
+      })[0] ?? null;
+  if (!selected) return null;
+
+  // Use the same public, rights-approved cover as the calendar and event detail.
+  // A media lookup failure must not hide the correctly selected race.
+  const event = selected.event;
+  const covers = await getEventCoverMap([event.id]).catch((error: unknown) => {
+    console.warn("[homepage] Event cover temporarily unavailable", error);
+    return new Map<string, EventCover[]>();
+  });
+  return {
+    ...selected,
+    eventCover: chooseEventCover(
+      covers.get(event.id) ?? [],
+      event.season.year,
+      event.heroImage,
+    ),
+  };
 }
 
 export async function getEventsList() {

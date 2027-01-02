@@ -12,6 +12,7 @@ import {
   Users,
   Zap,
 } from "lucide-react";
+import { EventCover } from "@/components/events/EventCover";
 import { hasVerifiedStartTime } from "@/components/events/race-status";
 import { Countdown } from "@/components/home/countdown";
 import { Reveal } from "@/components/home/reveal";
@@ -39,20 +40,6 @@ export const metadata: Metadata = {
     canonical: "/",
   },
 };
-
-function VisualPlaceholder({ label, className }: { label: string; className?: string }) {
-  return (
-    <div
-      className={`relative overflow-hidden rounded-md border border-white/10 bg-black ${className ?? ""}`}
-    >
-      <div className="absolute inset-0 bg-[linear-gradient(135deg,hsl(0_0%_8%),hsl(24_92%_18%)_48%,hsl(42_70%_28%))]" />
-      <div className="absolute inset-0 bg-[linear-gradient(120deg,transparent,rgba(255,255,255,0.16),transparent)] opacity-[0.45]" />
-      <div className="absolute bottom-4 left-4 rounded-sm border border-white/[0.14] bg-black/[0.42] px-3 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-white/[0.72] backdrop-blur">
-        <Tx text={label} />
-      </div>
-    </div>
-  );
-}
 
 export default async function HomePage() {
   const [nextEventQuery, summaryQuery, standingsQuery, videosQuery, announcedQuery] =
@@ -91,6 +78,8 @@ export default async function HomePage() {
     nextEventResult && !preferAnnounced
       ? {
           name: nextEventResult.event.name,
+          year: nextEventResult.event.season.year,
+          cover: nextEventResult.eventCover,
           country: nextEventResult.event.country?.name ?? "Country not verified",
           dateLabel: formatDateRange(
             nextEventResult.event.startDate,
@@ -108,6 +97,8 @@ export default async function HomePage() {
       : announced
         ? {
             name: announced.eventName,
+            year: new Date(announced.startDate).getUTCFullYear(),
+            cover: null,
             country: announced.country,
             dateLabel: formatAnnouncedRoundDates(announced),
             targetDate: null,
@@ -249,10 +240,24 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      <Container className="grid gap-14 py-16 lg:grid-cols-[1.08fr_0.92fr] lg:items-center">
-        <Reveal>
-          <VisualPlaceholder label="Featured Event" className="aspect-[16/11]" />
-        </Reveal>
+      <Container
+        className={`grid gap-14 py-16 lg:items-center ${nextEvent ? "lg:grid-cols-[1.08fr_0.92fr]" : ""}`}
+      >
+        {nextEvent && (
+          <Reveal>
+            <Card className="overflow-hidden">
+              <EventCover
+                cover={nextEvent.cover}
+                name={nextEvent.name}
+                year={nextEvent.year}
+                country={nextEvent.country}
+                dateLabel={nextEvent.dateLabel}
+                heading="h3"
+                priority
+              />
+            </Card>
+          </Reveal>
+        )}
         <Reveal delay={0.08}>
           <SectionTitle
             eyebrow="Featured Event"
